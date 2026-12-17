@@ -1,0 +1,44 @@
+{
+  "fp": "2026-12-17",
+  "id": "fnd_01M9WFK352AHP90RM05RAMMMGJ",
+  "type": "finding",
+  "created_at": "2026-12-15T09:12:30.114Z",
+  "producer": {
+    "component_id": "finder-7c1d2e90",
+    "role": "finder",
+    "name": "production-log-finder",
+    "version": "1.4.0"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [],
+  "body": {
+    "kind": "production",
+    "title": "Card payment captured twice when Pay is pressed twice",
+    "summary": "Some customers who double-click Pay get two captures for one order. The second capture is refunded by support days later.",
+    "severity": "major",
+    "confidence": 0.9,
+    "fingerprint": "5f0c9a1e7b3d2c44",
+    "observed_at": "2026-12-15T09:10:00Z",
+    "environment": "production",
+    "criterion_ids": [
+      "SCN-CHECKOUT-PAY-CARD#AC1"
+    ],
+    "evidence": [
+      {
+        "kind": "log",
+        "summary": "37 orders in 24 h with two payment captures less than 2 s apart",
+        "refs": [
+          {
+            "kind": "dashboard",
+            "uri": "https://observability.example.com/d/checkout-captures",
+            "label": "Captures per order"
+          }
+        ],
+        "untrusted": true
+      }
+    ],
+    "occurrences": 37
+  }
+}

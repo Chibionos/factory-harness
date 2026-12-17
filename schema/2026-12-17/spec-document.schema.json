@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/spec-document.schema.json",
+  "title": "Spec document",
+  "description": "The full set of scenarios for one product. Owned by the Architect, readable by every component.",
+  "type": "object",
+  "required": ["fp", "product", "revision", "scenarios"],
+  "properties": {
+    "fp": { "$ref": "common.schema.json#/$defs/ProtocolVersion" },
+    "product": { "type": "string" },
+    "revision": { "type": "integer", "minimum": 1, "description": "Incremented on every accepted spec change." },
+    "scenarios": { "type": "array", "items": { "$ref": "scenario.schema.json" } },
+    "ext": { "$ref": "common.schema.json#/$defs/Extensions" }
+  },
+  "additionalProperties": false
+}

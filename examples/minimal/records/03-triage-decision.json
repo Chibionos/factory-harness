@@ -1,0 +1,41 @@
+{
+  "fp": "2026-12-17",
+  "id": "tri_01M9WFNXFK5M160SQ49N4V64C0",
+  "type": "triage_decision",
+  "created_at": "2026-12-15T09:14:02.611Z",
+  "producer": {
+    "component_id": "triage-0b44a1f2",
+    "role": "triage",
+    "name": "impact-triage",
+    "version": "0.3.0"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [
+    {
+      "rel": "derived_from",
+      "id": "fnd_01M9WFK352AHP90RM05RAMMMGJ"
+    }
+  ],
+  "body": {
+    "finding_ids": [
+      "fnd_01M9WFK352AHP90RM05RAMMMGJ"
+    ],
+    "outcome": "accepted",
+    "task_id": "tsk_01M9WFNXD21PQERN8QGNJAJW09",
+    "priority": {
+      "score": 335.31,
+      "rank": 1,
+      "policy": "fp/default-impact-v1",
+      "inputs": {
+        "severity": "major",
+        "reach": "most",
+        "criticality": 5,
+        "confidence": 0.9,
+        "occurrences": 37
+      }
+    },
+    "rationale": "Maps to SCN-CHECKOUT-PAY-CARD#AC1; no open finding or task shares the fingerprint; score 335.31 under fp/default-impact-v1."
+  }
+}

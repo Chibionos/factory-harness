@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/task.schema.json",
+  "title": "Task",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "task"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "title",
+        "kind",
+        "goal",
+        "criterion_ids",
+        "source_finding_ids",
+        "priority",
+        "max_attempts"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "kind": {
+          "type": "string",
+          "anyOf": [
+            {
+              "enum": [
+                "fix",
+                "feature",
+                "cleanup",
+                "investigation",
+                "test",
+                "docs"
+              ]
+            },
+            {
+              "pattern": "^[a-z0-9.-]+/[a-z0-9_-]+$"
+            }
+          ]
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The user-visible outcome the work must produce."
+        },
+        "criterion_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/CriterionId"
+          },
+          "description": "Acceptance criteria the result will be validated against."
+        },
+        "definition_of_done": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Extra checks beyond the acceptance criteria, e.g. a regression test exists."
+        },
+        "source_finding_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/RecordId"
+          }
+        },
+        "priority": {
+          "$ref": "triage-decision.schema.json#/$defs/Priority"
+        },
+        "risk_tags": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/RiskTag"
+          },
+          "uniqueItems": true
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Limits the executor must respect, e.g. which repository or paths it may change."
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 3
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/ExternalRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^tsk_[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  }
+}

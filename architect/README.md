@@ -1,0 +1,108 @@
+# Architect and spec
+
+![The architect: spec, health rollup and the feedback loop](diagram.svg)
+
+The **architect** sits over the four pillars. It owns the **spec**, shows the **health and debt of every scenario**, and **closes the feedback loop**: it looks at what was shipped and what happened after, and feeds that back so the factory gets better and people can see how it's doing.
+
+## The spec
+
+The spec is a clean list of user scenarios ([`spec-document.schema.json`](../schema/2026-12-17/spec-document.schema.json), [`scenario.schema.json`](../schema/2026-12-17/scenario.schema.json)). Every other record in the factory links to it.
+
+A scenario says:
+
+| Field | What it holds |
+|---|---|
+| `id` | Stable ID, e.g. `SCN-CHECKOUT-PAY-CARD`. |
+| `title`, `actor`, `goal` | Who does what, and why. |
+| `preconditions`, `steps` | What has to be true, and what the user does, in order. |
+| `expected` | Acceptance criteria `AC1…ACn`: what the user is supposed to see. Validators judge against these. |
+| `user_impact` | What breaks for the user, `severity_if_broken`, `reach` (all, most, some, few) and `criticality` (1–5). Triage ranks with these. |
+| `risk_tags` | `payments`, `privacy`, `security`, `auth`, `data_loss`, `legal`, `safety`, `accessibility`, or namespaced tags. Gates match on these. |
+| `owners`, `tags`, `related` | Who to ask, grouping, and related scenarios. |
+| `status`, `version` | `draft`, `active` or `deprecated`, and a version that rises with every accepted change. |
+
+```yaml
+- id: SCN-CHECKOUT-PAY-CARD
+  title: Pay for an order by card
+  version: 1
+  status: active
+  actor: signed-in customer
+  steps:
+    - Open the cart and choose Checkout.
+    - Pick a saved card or enter a new one.
+    - Press Pay.
+  expected:
+    - id: AC1
+      statement: The customer is charged exactly once, for the total shown on the Pay button.
+    - id: AC2
+      statement: An order confirmation with the order number appears within 5 seconds of pressing Pay.
+  user_impact:
+    description: Customers cannot buy, or are charged twice.
+    severity_if_broken: critical
+    reach: most
+    criticality: 5
+  risk_tags: [payments]
+```
+
+The full example is in [`examples/minimal/spec.yaml`](../examples/minimal/spec.yaml).
+
+Rules:
+
+- Every component MAY read the spec at any time (`spec/get`, `spec/scenario`). It is the shared definition of "correct".
+- Only the architect proposes changes, as `spec_change` records. The server applies a change only after the `spec_change` handoff (a human gate is RECOMMENDED there), bumps the spec `revision` and the scenario `version`, and notifies every session with `notifications/spec/revised`.
+- A change MUST name the `base_revision` it was written against. The server MUST reject a stale one with `stale_spec_revision`.
+- Active scenario IDs MUST NOT be reused or renamed. Deprecate and replace instead.
+
+## Health rollup
+
+The architect's view is not a separate thing to maintain. It is the ledger grouped by scenario (`architect/rollup`). For each scenario the server MUST be able to report:
+
+| Field | Meaning |
+|---|---|
+| `status` | `red`, `amber` or `green` (rules below), with the `reasons`. |
+| open findings and tasks | Counted by severity and by state. These are the bugs currently affecting the scenario. |
+| `debt_score` | Sum over open tasks of priority score × (1 + age in days / 30). Old, important work weighs more. |
+| last validated, last released | When the scenario last had work pass validation and ship. |
+| `break_rate` | Share of the last N releases touching this scenario that caused a regression, an incident or a flag turned off. N is `break_rate_alert.window_releases` (default 8). |
+| `break_rate_alert` | True when `break_rate` is above `break_rate_alert.limit` (default 0.25). |
+| `flags`, `flags_off` | The scenario's flags and which are off. |
+
+Plus, for the whole factory: findings no scenario fits (`unmapped_findings`) and the latest release train.
+
+Health rules:
+
+- **red**: any open critical or major finding or task, or a regression or failed release inside its observation window;
+- **amber**: open minor or trivial work, work in flight, or an inconclusive validation;
+- **green**: none of the above.
+
+Unmapped findings are a signal that the spec is missing a scenario. The architect SHOULD turn them into proposed scenarios or explain why not.
+
+## The feedback loop
+
+The factory is forward only ([RFC](../RFC.md#3-design-principles)), so it has to learn from what it ships. After every release:
+
+1. During the release's observation window, finders (especially production finders) and the architect watch the released scenarios.
+2. The architect MUST publish `feedback` for each release, with `impact` per scenario: `findings_after`, `incidents`, `flags_disabled`, `break_rate`. Kind `healthy` if nothing went wrong; `regression` or `incident` (linked to a new finding) if it did.
+3. When a policy threshold in `flags.auto_disable` is crossed (for example, one major regression, or a break rate of 0.5), the architect MAY turn the scenario's flag off by itself: a `flag_change` with action `disable`, trigger `auto_threshold` and the `threshold` it crossed. This is not gated by default, because it is the safety valve. The train keeps running.
+4. Every flag flip is followed by `feedback` of kind `flag_flipped`, so flips are part of the record people review.
+5. Findings from feedback flow through triage like any other. Triage MAY raise the priority of scenarios whose `break_rate_alert` is on.
+
+### The factory report
+
+The architect SHOULD publish a human-readable report on a regular schedule, at least once per release train, through the finishers' channels. It SHOULD show, scenario by scenario: status, what shipped, what broke, flags off, break rate and debt, plus unmapped findings and anything waiting on a person at a gate. This is how people review the loop without reading the ledger.
+
+## Architect capabilities
+
+```json
+"capabilities": {
+  "architect": {
+    "report": { "cadence_hours": 8, "channels": ["team-chat"] },
+    "auto_disable_flags": true,
+    "proposes_spec_changes": true
+  }
+}
+```
+
+## Open: spec drift
+
+> **Open, to be designed.** The whole factory trusts the spec. If the live product changes and nobody updates a scenario, validators will pass work that matches a stale spec. The protocol needs a way for the architect to flag scenarios that no longer match what is live, and keep the spec honest. This section is a placeholder; the mechanism is not designed yet.

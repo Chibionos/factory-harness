@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/event.schema.json",
+  "title": "Event",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "event"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "kind",
+        "subject_id"
+      ],
+      "description": "Written only by the Factory Server. Records every state change so the ledger is a complete audit trail.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "state_changed",
+            "gate_requested",
+            "gate_resolved",
+            "lease_granted",
+            "lease_expired",
+            "component_joined",
+            "component_left",
+            "control_changed",
+            "spec_revised",
+            "flag_flipped"
+          ]
+        },
+        "subject_id": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^evt_[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  }
+}

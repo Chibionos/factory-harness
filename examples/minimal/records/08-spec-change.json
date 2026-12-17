@@ -1,0 +1,88 @@
+{
+  "fp": "2026-12-17",
+  "id": "spc_01M9X56A60H5K82KJP31HY9K6J",
+  "type": "spec_change",
+  "created_at": "2026-12-15T15:30:00.000Z",
+  "producer": {
+    "component_id": "architect-1f6a0d33",
+    "role": "architect",
+    "name": "spec-architect",
+    "version": "0.3.0"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [
+    {
+      "rel": "proposes_change_to",
+      "id": "SCN-CHECKOUT-PAY-CARD"
+    },
+    {
+      "rel": "derived_from",
+      "id": "fnd_01M9WFK352AHP90RM05RAMMMGJ"
+    }
+  ],
+  "body": {
+    "action": "modify",
+    "scenario": {
+      "id": "SCN-CHECKOUT-PAY-CARD",
+      "title": "Pay for an order by card",
+      "version": 2,
+      "status": "active",
+      "actor": "signed-in customer",
+      "goal": "Buy what is in the cart with a saved or new card.",
+      "preconditions": [
+        "The cart holds at least one in-stock item.",
+        "The customer has a delivery address."
+      ],
+      "steps": [
+        "Open the cart and choose Checkout.",
+        "Pick a saved card or enter a new card number, expiry date and security code.",
+        "Complete the bank's verification step if one is shown.",
+        "Press Pay."
+      ],
+      "expected": [
+        {
+          "id": "AC1",
+          "statement": "The customer is charged exactly once, for the total shown on the Pay button.",
+          "how_to_observe": "The payment sandbox shows one capture per order id, even after a double press."
+        },
+        {
+          "id": "AC2",
+          "statement": "An order confirmation with the order number appears within 5 seconds of pressing Pay.",
+          "how_to_observe": "End-to-end checkout test measures time from Pay to the confirmation page."
+        },
+        {
+          "id": "AC3",
+          "statement": "When the card is declined, the customer sees why in plain words and can try another card without rebuilding the cart.",
+          "how_to_observe": "Use the sandbox's always-decline card and check the message and the cart."
+        },
+        {
+          "id": "AC4",
+          "statement": "Pressing Pay more than once places one order and shows one confirmation.",
+          "how_to_observe": "End-to-end checkout test that presses Pay twice within 200 ms."
+        }
+      ],
+      "user_impact": {
+        "description": "Customers cannot buy, or are charged twice; revenue stops and trust drops.",
+        "severity_if_broken": "critical",
+        "reach": "most",
+        "criticality": 5
+      },
+      "risk_tags": [
+        "payments"
+      ],
+      "owners": [
+        "checkout-team"
+      ],
+      "tags": [
+        "checkout"
+      ],
+      "related": [
+        "SCN-SEARCH-FIND-PRODUCT"
+      ]
+    },
+    "base_revision": 1,
+    "reason": "The double-capture finding showed the spec did not say what a repeated press should do; AC4 makes it explicit."
+  }
+}

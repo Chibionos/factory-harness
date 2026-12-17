@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/spec-change.schema.json",
+  "title": "Spec change",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "spec_change"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "action",
+        "scenario",
+        "reason",
+        "base_revision"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "add",
+            "modify",
+            "deprecate"
+          ]
+        },
+        "scenario": {
+          "$ref": "scenario.schema.json"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Spec revision this change was written against. The server rejects a change whose base is stale."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^spc_[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  }
+}

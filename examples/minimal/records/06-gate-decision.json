@@ -1,0 +1,29 @@
+{
+  "fp": "2026-12-17",
+  "id": "gat_01M9WXRJKN26CWGW9W136ZDGQ5",
+  "type": "gate_decision",
+  "created_at": "2026-12-15T13:20:09.845Z",
+  "producer": {
+    "principal": "release-manager@example.com",
+    "display_name": "Example release manager"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [
+    {
+      "rel": "gates",
+      "id": "tsk_01M9WFNXD21PQERN8QGNJAJW09"
+    }
+  ],
+  "body": {
+    "gate_id": "human-release-high-risk",
+    "handoff": "release",
+    "subject_id": "tsk_01M9WFNXD21PQERN8QGNJAJW09",
+    "decision": "approve",
+    "reason": "Validation evidence covers the double press and the gap is confirmed closed.",
+    "conditions": [
+      "Ship behind the checkout.idempotent-capture flag at 100% after a 10% hour."
+    ]
+  }
+}

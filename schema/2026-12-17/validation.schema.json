@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/validation.schema.json",
+  "title": "Validation",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "validation"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "task_id",
+        "result_id",
+        "verdict",
+        "criteria",
+        "gap_closed"
+      ],
+      "properties": {
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/RecordId"
+        },
+        "result_id": {
+          "$ref": "common.schema.json#/$defs/RecordId"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive"
+          ]
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "criterion_id",
+              "status",
+              "evidence"
+            ],
+            "properties": {
+              "criterion_id": {
+                "$ref": "common.schema.json#/$defs/CriterionId"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail",
+                  "not_tested"
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/Evidence"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "gap_closed": {
+          "type": "object",
+          "required": [
+            "status"
+          ],
+          "description": "Proof that the work closed the gap the source findings described: it failed before and passes after.",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "confirmed",
+                "not_confirmed",
+                "not_applicable"
+              ]
+            },
+            "before": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/Evidence"
+              }
+            },
+            "after": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/Evidence"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "status"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail",
+                  "skipped"
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/Evidence"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^val_[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  }
+}

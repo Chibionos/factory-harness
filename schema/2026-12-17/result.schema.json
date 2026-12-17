@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/result.schema.json",
+  "title": "Result",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "result"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "task_id",
+        "attempt",
+        "lease_id",
+        "outcome",
+        "summary"
+      ],
+      "properties": {
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/RecordId"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lease_id": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "submitted",
+            "cannot_complete",
+            "needs_input"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/ExternalRef"
+          }
+        },
+        "claims": {
+          "type": "array",
+          "description": "What the executor believes it achieved, per criterion. Claims are inputs to validation, never a verdict.",
+          "items": {
+            "type": "object",
+            "required": [
+              "criterion_id",
+              "statement"
+            ],
+            "properties": {
+              "criterion_id": {
+                "$ref": "common.schema.json#/$defs/CriterionId"
+              },
+              "statement": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "question": {
+          "type": "string",
+          "description": "Required when outcome is needs_input."
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "needs_input"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "question"
+        ]
+      }
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^res_[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  }
+}

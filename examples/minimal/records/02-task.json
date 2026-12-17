@@ -1,0 +1,58 @@
+{
+  "fp": "2026-12-17",
+  "id": "tsk_01M9WFNXD21PQERN8QGNJAJW09",
+  "type": "task",
+  "created_at": "2026-12-15T09:14:02.530Z",
+  "producer": {
+    "component_id": "triage-0b44a1f2",
+    "role": "triage",
+    "name": "impact-triage",
+    "version": "0.3.0"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [
+    {
+      "rel": "derived_from",
+      "id": "fnd_01M9WFK352AHP90RM05RAMMMGJ"
+    },
+    {
+      "rel": "addresses",
+      "id": "SCN-CHECKOUT-PAY-CARD#AC1"
+    }
+  ],
+  "body": {
+    "title": "Fix: Card payment captured twice when Pay is pressed twice",
+    "kind": "fix",
+    "goal": "The customer is charged exactly once, for the total shown on the Pay button.",
+    "criterion_ids": [
+      "SCN-CHECKOUT-PAY-CARD#AC1"
+    ],
+    "definition_of_done": [
+      "A regression test reproduces the finding and passes after the change."
+    ],
+    "source_finding_ids": [
+      "fnd_01M9WFK352AHP90RM05RAMMMGJ"
+    ],
+    "priority": {
+      "score": 335.31,
+      "rank": 1,
+      "policy": "fp/default-impact-v1",
+      "inputs": {
+        "severity": "major",
+        "reach": "most",
+        "criticality": 5,
+        "confidence": 0.9,
+        "occurrences": 37
+      }
+    },
+    "risk_tags": [
+      "payments"
+    ],
+    "constraints": [
+      "Change only the checkout service and its payment client."
+    ],
+    "max_attempts": 3
+  }
+}

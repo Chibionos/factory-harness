@@ -1,0 +1,43 @@
+{
+  "fp": "2026-12-17",
+  "id": "fbk_01MA4QH6TGSF8817RYBH2T4J4T",
+  "type": "feedback",
+  "created_at": "2026-12-18T14:05:12.400Z",
+  "producer": {
+    "component_id": "architect-1f6a0d33",
+    "role": "architect",
+    "name": "spec-architect",
+    "version": "0.3.0"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [
+    {
+      "rel": "observed_after",
+      "id": "rel_01M9X066B6FRAY7Y9MTHF4ZAMK"
+    }
+  ],
+  "body": {
+    "kind": "healthy",
+    "release_id": "rel_01M9X066B6FRAY7Y9MTHF4ZAMK",
+    "summary": "No order has had more than one capture in the 72 hours since 2026.12.15-1.",
+    "evidence": [
+      {
+        "kind": "metric",
+        "untrusted": true,
+        "summary": "Orders with more than one capture: 0 since release (was 37 per day)."
+      }
+    ],
+    "impact": [
+      {
+        "scenario_id": "SCN-CHECKOUT-PAY-CARD",
+        "findings_after": 0,
+        "incidents": 0,
+        "flags_disabled": 0,
+        "break_rate": 0.0,
+        "window_releases": 3
+      }
+    ]
+  }
+}

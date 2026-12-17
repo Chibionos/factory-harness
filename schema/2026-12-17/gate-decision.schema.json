@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/gate-decision.schema.json",
+  "title": "Gate decision",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "gate_decision"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "gate_id",
+        "handoff",
+        "subject_id",
+        "decision",
+        "reason"
+      ],
+      "properties": {
+        "gate_id": {
+          "type": "string",
+          "description": "Name of the gate in the factory policy, e.g. human-review-payments."
+        },
+        "handoff": {
+          "$ref": "common.schema.json#/$defs/Handoff"
+        },
+        "subject_id": {
+          "$ref": "common.schema.json#/$defs/RecordId",
+          "description": "The record waiting at the gate."
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approve",
+            "reject",
+            "request_changes"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Conditions attached to an approval, e.g. release behind a flag."
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^gat_[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  }
+}

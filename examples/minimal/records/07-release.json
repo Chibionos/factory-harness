@@ -1,0 +1,80 @@
+{
+  "fp": "2026-12-17",
+  "id": "rel_01M9X066B6FRAY7Y9MTHF4ZAMK",
+  "type": "release",
+  "created_at": "2026-12-15T14:02:33.190Z",
+  "producer": {
+    "component_id": "finisher-3d8e6b52",
+    "role": "finisher",
+    "name": "merge-and-announce",
+    "version": "0.3.0"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [
+    {
+      "rel": "derived_from",
+      "id": "tsk_01M9WFNXD21PQERN8QGNJAJW09"
+    },
+    {
+      "rel": "derived_from",
+      "id": "val_01M9WP2J2JXFQGM176M998FFN5"
+    }
+  ],
+  "body": {
+    "task_ids": [
+      "tsk_01M9WFNXD21PQERN8QGNJAJW09"
+    ],
+    "validation_ids": [
+      "val_01M9WP2J2JXFQGM176M998FFN5"
+    ],
+    "kind": "merge",
+    "status": "released",
+    "train": {
+      "id": "train-2026-12-15-3",
+      "sequence": 3,
+      "cadence_hours": 8,
+      "departed_at": "2026-12-15T14:00:00Z"
+    },
+    "flags": [
+      {
+        "flag_key": "checkout-pay-card",
+        "scenario_id": "SCN-CHECKOUT-PAY-CARD",
+        "state": "on"
+      }
+    ],
+    "version": "2026.12.15-1",
+    "artifacts": [
+      {
+        "kind": "pull_request",
+        "uri": "https://git.example.com/shop/checkout/pull/4182",
+        "label": "PR #4182"
+      },
+      {
+        "kind": "commit",
+        "uri": "https://git.example.com/shop/checkout/commit/9b1e4c7",
+        "label": "9b1e4c7"
+      }
+    ],
+    "notes": [
+      {
+        "scenario_id": "SCN-CHECKOUT-PAY-CARD",
+        "note": "Pressing Pay twice no longer charges your card twice."
+      }
+    ],
+    "deliveries": [
+      {
+        "audience": "customers",
+        "channel": "changelog",
+        "status": "delivered"
+      },
+      {
+        "audience": "support team",
+        "channel": "team chat",
+        "status": "delivered"
+      }
+    ],
+    "observation_window_hours": 72
+  }
+}

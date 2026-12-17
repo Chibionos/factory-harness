@@ -1,0 +1,83 @@
+{
+  "fp": "2026-12-17",
+  "id": "val_01M9WP2J2JXFQGM176M998FFN5",
+  "type": "validation",
+  "created_at": "2026-12-15T11:05:48.370Z",
+  "producer": {
+    "component_id": "validator-a91f3c07",
+    "role": "validator",
+    "name": "scenario-validator",
+    "version": "0.3.0"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [
+    {
+      "rel": "validates",
+      "id": "res_01M9WMNN6AWWPGGHNNGEZNTXJ7"
+    }
+  ],
+  "body": {
+    "task_id": "tsk_01M9WFNXD21PQERN8QGNJAJW09",
+    "result_id": "res_01M9WMNN6AWWPGGHNNGEZNTXJ7",
+    "verdict": "pass",
+    "criteria": [
+      {
+        "criterion_id": "SCN-CHECKOUT-PAY-CARD#AC1",
+        "status": "pass",
+        "evidence": [
+          {
+            "kind": "test_output",
+            "untrusted": false,
+            "summary": "Payment sandbox shows one capture per order id after 200 scripted double presses on the PR #4182 build.",
+            "steps": [
+              "The payment sandbox shows one capture per order id, even after a double press."
+            ],
+            "refs": [
+              {
+                "kind": "build",
+                "uri": "https://ci.example.com/builds/88213",
+                "label": "Build 88213"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "gap_closed": {
+      "status": "confirmed",
+      "before": [
+        {
+          "kind": "log",
+          "summary": "37 orders in 24 h with two payment captures less than 2 s apart",
+          "refs": [
+            {
+              "kind": "dashboard",
+              "uri": "https://observability.example.com/d/checkout-captures",
+              "label": "Captures per order"
+            }
+          ],
+          "untrusted": true
+        }
+      ],
+      "after": [
+        {
+          "kind": "reproduction",
+          "untrusted": false,
+          "summary": "Replayed the double press against the PR #4182 build: one capture, one order."
+        }
+      ]
+    },
+    "checks": [
+      {
+        "name": "unit-tests",
+        "status": "pass"
+      },
+      {
+        "name": "regression-test-present",
+        "status": "pass"
+      }
+    ]
+  }
+}

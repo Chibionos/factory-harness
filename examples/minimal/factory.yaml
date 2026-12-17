@@ -1,0 +1,91 @@
+# Factory config for the reference server (reference/factory_server.py).
+# Same content as factory.json, except that `spec` names the YAML spec here.
+# Paths are relative to this file.
+fp: "2026-12-17"
+
+server:
+  name: minimal-factory
+  host: 127.0.0.1
+  port: 8787
+
+spec: spec.yaml          # factory.json points at spec.json; the server falls back to it without PyYAML
+ledger: ledger.jsonl     # append-only audit log, one record per line
+
+policies:
+  lease_ttl_seconds: 300
+  max_attempts: 3
+  session_timeout_seconds: 90
+  observation_window_hours: 72
+  ranking_policy: fp/default-impact-v1
+  wip_limits:            # most leases held at once per stage
+    triage: 10
+    execute: 4
+    validate: 4
+    release: 1
+    review: 10
+  freeze_windows: []     # e.g. [{start: "2026-12-24T00:00:00Z", end: "2026-12-27T00:00:00Z"}] blocks release claims
+  budgets: {}            # per-component spend limits; reported, not enforced by the reference server
+  release_train:         # forward-only: a train departs every cadence_hours; nothing is rolled back
+    cadence_hours: 8
+  flags:
+    # The architect may turn a scenario's flag off by itself (trigger auto_threshold) only when one of
+    # these rules is crossed. Not gated: turning a feature off is the factory's safety valve.
+    auto_disable:
+      - {metric: regressions, limit: 1, severity_at_least: major}   # one major or critical regression
+      - {metric: break_rate, limit: 0.5}                            # half of the recent releases broke it
+  break_rate_alert:      # rollup flags a scenario whose break_rate is above limit over the last N releases
+    limit: 0.25
+    window_releases: 8
+
+# People who may decide at human gates. A real deployment authenticates them through
+# its identity provider; the reference server checks the name against this list and,
+# when the named environment variable is set, a token the gate client passes along.
+reviewers:
+  - principal: release-manager@example.com
+    display_name: Example release manager
+    token_env: FP_REVIEWER_TOKEN
+
+gates:
+  - id: human-release-high-risk
+    handoff: release
+    kind: human
+    when:
+      risk_tags_any: [payments, privacy, security, auth, data_loss]
+    reviewers: [release-manager@example.com]
+    quorum: 1
+    timeout_hours: 24
+    on_timeout: hold
+    on_reject: cancel
+  - id: human-flag-enable-high-risk
+    handoff: flag_flip   # a person approves turning a flag back on for money or personal data
+    kind: human
+    when:
+      risk_tags_any: [payments, privacy]
+      kinds_any: [enable, set_rollout]   # for flag changes, kinds_any matches the flag action
+    reviewers: [release-manager@example.com]
+    quorum: 1
+    timeout_hours: 8
+    on_timeout: hold
+    on_reject: cancel    # the flag stays as it was
+  - id: human-spec-change
+    handoff: spec_change
+    kind: human
+    when: {}
+    reviewers: [release-manager@example.com]
+    quorum: 1
+    timeout_hours: 72
+    on_timeout: hold
+    on_reject: cancel
+
+# Components that may connect. A token is read from the named environment variable;
+# when that variable is unset, no token is required (fine on localhost, not elsewhere).
+components:
+  allow_unlisted: true
+  entries:
+    - {name: demo-architect, role: architect, token_env: FP_TOKEN_ARCHITECT}
+    - {name: demo-finder, role: finder, token_env: FP_TOKEN_FINDER}
+    - {name: demo-triage, role: triage, token_env: FP_TOKEN_TRIAGE}
+    - {name: demo-executor, role: executor, token_env: FP_TOKEN_EXECUTOR}
+    - {name: demo-validator, role: validator, token_env: FP_TOKEN_VALIDATOR}
+    - {name: demo-gate, role: gate, token_env: FP_TOKEN_GATE}
+    - {name: demo-finisher, role: finisher, token_env: FP_TOKEN_FINISHER}

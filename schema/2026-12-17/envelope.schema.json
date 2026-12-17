@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/envelope.schema.json",
+  "title": "Record envelope",
+  "description": "Every record in the Factory Protocol shares this envelope. The body is defined per record type.",
+  "type": "object",
+  "required": [
+    "fp",
+    "id",
+    "type",
+    "created_at",
+    "producer",
+    "scenario_ids",
+    "links",
+    "body"
+  ],
+  "properties": {
+    "fp": {
+      "$ref": "common.schema.json#/$defs/ProtocolVersion"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/RecordId"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "finding",
+        "triage_decision",
+        "task",
+        "result",
+        "validation",
+        "gate_decision",
+        "release",
+        "flag_change",
+        "feedback",
+        "spec_change",
+        "event"
+      ]
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/Timestamp"
+    },
+    "producer": {
+      "description": "Who wrote the record: a registered component or an authenticated human.",
+      "oneOf": [
+        {
+          "$ref": "common.schema.json#/$defs/ComponentRef"
+        },
+        {
+          "$ref": "common.schema.json#/$defs/HumanRef"
+        }
+      ]
+    },
+    "scenario_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/ScenarioId"
+      },
+      "uniqueItems": true,
+      "description": "Scenarios this record concerns. MUST be non-empty, except on unmapped findings, their triage decisions, and server events about sessions or the whole factory."
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/Link"
+      }
+    },
+    "body": {
+      "type": "object"
+    },
+    "ext": {
+      "$ref": "common.schema.json#/$defs/Extensions"
+    }
+  },
+  "additionalProperties": false
+}

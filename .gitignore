@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+
+# Ledgers written by the reference server and the demo
+*.jsonl
+*.jsonl.bak
+*.jsonl.*.bak
+
+# macOS
+.DS_Store

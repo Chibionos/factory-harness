@@ -1,0 +1,28 @@
+{
+  "fp": "2026-12-17",
+  "id": "evt_01MA4QH6W4QA6VEN3PAGY7DNQ0",
+  "type": "event",
+  "created_at": "2026-12-18T14:05:12.452Z",
+  "producer": {
+    "component_id": "server",
+    "role": "server",
+    "name": "minimal-factory",
+    "version": "0.1.0"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [
+    {
+      "rel": "produced_by",
+      "id": "fbk_01MA4QH6TGSF8817RYBH2T4J4T"
+    }
+  ],
+  "body": {
+    "kind": "state_changed",
+    "subject_id": "tsk_01M9WFNXD21PQERN8QGNJAJW09",
+    "from": "released",
+    "to": "closed",
+    "reason": "healthy after the observation window"
+  }
+}

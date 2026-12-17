@@ -1,0 +1,89 @@
+# Triage
+
+![The triage funnel](diagram.svg)
+
+**Triage sits between finders and executors.** Many finders, running all the time, produce duplicates and noise. Triage removes duplicates, maps each finding to a scenario, ranks by user impact, and decides what is worth doing. Its output is a short, ordered queue of tasks.
+
+## What triage MUST do
+
+For every finding it claims from the `triage` queue, triage MUST publish exactly one `triage_decision` with one outcome:
+
+| Outcome | When | Also |
+|---|---|---|
+| `accepted` | New, real, worth doing. | Publish a new `task` and put its ID in `task_id`. |
+| `attached` | The same problem already has an open task. | `task_id` names that task. |
+| `duplicate` | The same problem is already an open finding. | `duplicate_of` names it. |
+| `rejected` | Not a real problem, or not worth fixing. | Say why in `rationale`. |
+| `deferred` | Real, but not now. | `defer_until`. |
+| `unmapped` | No scenario fits. | Goes to the architect as a possible spec gap. |
+
+Every decision MUST include a `rationale` a person can read.
+
+### Removing duplicates
+
+Triage MUST treat findings with the same `fingerprint` as an open finding or an open task as the same problem (`duplicate` or `attached`). It MAY also merge findings that are clearly the same problem with different fingerprints, and SHOULD say so in the rationale.
+
+### Mapping to scenarios
+
+Triage SHOULD keep the finder's scenario mapping, MAY correct it, and MUST put at least one scenario on every task. If it cannot find one, the outcome is `unmapped`.
+
+### Ranking
+
+Triage MUST record the `priority` it computed, with the `inputs` and the `policy` name, so anyone can recompute it. The default policy, `fp/default-impact-v1`, is:
+
+```
+score = severity_weight × reach_weight × criticality × confidence × (1 + log2(occurrences))
+
+severity_weight: critical 8, major 4, minor 2, trivial 1      (from the finding)
+reach_weight:    all 4, most 3, some 2, few 1                 (from the scenario's user_impact)
+criticality:     1–5                                          (highest among the task's scenarios)
+```
+
+Ties go to the older finding. A factory MAY use another policy and MUST name it. Triage MAY raise the score of scenarios whose `break_rate_alert` is on, and MUST say so in `inputs`.
+
+## Structure of a task
+
+Schema: [`task.schema.json`](../schema/2026-12-17/task.schema.json). A task is what executors work from, so it must stand alone.
+
+```json
+{
+  "type": "task",
+  "scenario_ids": ["SCN-CHECKOUT-PAY-CARD"],
+  "links": [
+    { "rel": "derived_from", "id": "fnd_01JFQ6V3J8T5ZK2N4R7W9XB0CD" },
+    { "rel": "addresses", "id": "SCN-CHECKOUT-PAY-CARD#AC1" }
+  ],
+  "body": {
+    "title": "Charge exactly once when Pay is pressed twice",
+    "kind": "fix",
+    "goal": "A double press on Pay results in exactly one capture and one order.",
+    "criterion_ids": ["SCN-CHECKOUT-PAY-CARD#AC1"],
+    "definition_of_done": ["A regression test reproduces the double press and passes."],
+    "source_finding_ids": ["fnd_01JFQ6V3J8T5ZK2N4R7W9XB0CD"],
+    "priority": {
+      "score": 335.31,
+      "policy": "fp/default-impact-v1",
+      "inputs": { "severity": "major", "reach": "most", "criticality": 5, "confidence": 0.9, "occurrences": 37 }
+    },
+    "risk_tags": ["payments"],
+    "constraints": ["Change only the checkout service."],
+    "max_attempts": 3
+  }
+}
+```
+
+A task MUST name the acceptance criteria it will be validated against (`criterion_ids`). A task SHOULD copy the risk tags of its scenarios, so gates can match without a lookup.
+
+## Capabilities
+
+```json
+"capabilities": { "triage": { "ranking_policy": "fp/default-impact-v1", "merges_by": ["fingerprint", "similarity"] } }
+```
+
+## Inputs and outputs
+
+| In | Out |
+|---|---|
+| Findings in the `triage` queue (`work/claim stage=triage`), the spec, open tasks. | One `triage_decision` per finding; a `task` for each accepted finding, through the `dispatch` handoff. |
+
+Template: [`reference/stubs/triage.py`](../reference/stubs/triage.py).

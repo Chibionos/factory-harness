@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/feedback.schema.json",
+  "title": "Feedback",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "feedback"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "kind",
+        "summary",
+        "release_id"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "healthy",
+            "regression",
+            "incident",
+            "metric_shift",
+            "user_report",
+            "flag_flipped"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release_id": {
+          "$ref": "common.schema.json#/$defs/RecordId"
+        },
+        "severity": {
+          "$ref": "common.schema.json#/$defs/Severity"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Evidence"
+          }
+        },
+        "finding_id": {
+          "$ref": "common.schema.json#/$defs/RecordId",
+          "description": "Required for regression and incident: the finding that carries the problem into triage."
+        },
+        "impact": {
+          "type": "array",
+          "description": "Measured impact of the release, one entry per affected scenario.",
+          "items": {
+            "type": "object",
+            "required": [
+              "scenario_id"
+            ],
+            "properties": {
+              "scenario_id": {
+                "$ref": "common.schema.json#/$defs/ScenarioId"
+              },
+              "findings_after": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "incidents": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "flags_disabled": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "break_rate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Share of the last N releases touching this scenario that caused a regression or a flag turned off."
+              },
+              "window_releases": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "flag_change_id": {
+          "$ref": "common.schema.json#/$defs/RecordId"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "regression",
+                  "incident"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "finding_id",
+              "severity"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "flag_flipped"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "flag_change_id"
+            ]
+          }
+        }
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^fbk_[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  }
+}

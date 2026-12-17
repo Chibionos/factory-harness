@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/finding.schema.json",
+  "title": "Finding",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "finding"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "kind",
+        "title",
+        "summary",
+        "severity",
+        "confidence",
+        "fingerprint",
+        "observed_at",
+        "evidence"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "Which kind of finder produced it. Namespaced kinds are allowed.",
+          "anyOf": [
+            {
+              "enum": [
+                "code",
+                "exploratory",
+                "production",
+                "user_report",
+                "spec_gap",
+                "security"
+              ]
+            },
+            {
+              "pattern": "^[a-z0-9.-]+/[a-z0-9_-]+$"
+            }
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "$ref": "common.schema.json#/$defs/Severity"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fingerprint": {
+          "type": "string",
+          "minLength": 8,
+          "description": "Stable hash of what makes this finding the same problem, used by triage to remove duplicates."
+        },
+        "observed_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "environment": {
+          "type": "string",
+          "description": "Where it was observed, e.g. production, staging, main@abc123."
+        },
+        "criterion_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/CriterionId"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Evidence"
+          }
+        },
+        "occurrences": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^fnd_[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  }
+}

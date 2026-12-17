@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/triage-decision.schema.json",
+  "title": "Triage decision",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "triage_decision"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "finding_ids",
+        "outcome",
+        "rationale"
+      ],
+      "properties": {
+        "finding_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/RecordId"
+          }
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "accepted",
+            "attached",
+            "duplicate",
+            "rejected",
+            "deferred",
+            "unmapped"
+          ]
+        },
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/RecordId",
+          "description": "Task created (accepted) or joined (attached)."
+        },
+        "duplicate_of": {
+          "$ref": "common.schema.json#/$defs/RecordId"
+        },
+        "defer_until": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "priority": {
+          "$ref": "#/$defs/Priority"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "accepted",
+                  "attached"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "task_id",
+              "priority"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "duplicate"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "duplicate_of"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "deferred"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "defer_until"
+            ]
+          }
+        }
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^tri_[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  },
+  "$defs": {
+    "Priority": {
+      "type": "object",
+      "required": [
+        "score",
+        "inputs"
+      ],
+      "properties": {
+        "score": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "inputs": {
+          "type": "object",
+          "description": "The values the score was computed from, so anyone can recompute it.",
+          "properties": {
+            "severity": {
+              "$ref": "common.schema.json#/$defs/Severity"
+            },
+            "reach": {
+              "type": "string",
+              "enum": [
+                "all",
+                "most",
+                "some",
+                "few"
+              ]
+            },
+            "criticality": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "occurrences": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "age_days": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": true
+        },
+        "policy": {
+          "type": "string",
+          "description": "Name of the ranking policy used, e.g. fp/default-impact-v1."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

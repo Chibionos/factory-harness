@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/flag-change.schema.json",
+  "title": "Flag change",
+  "description": "Turns one feature flag on, off or to a partial rollout. Flags are the factory's only undo: there are no rollbacks.",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "flag_change"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^flg_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "scenario_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/ScenarioId"
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "flag_key",
+        "action",
+        "trigger",
+        "reason"
+      ],
+      "properties": {
+        "flag_key": {
+          "$ref": "common.schema.json#/$defs/FlagKey"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "create",
+            "enable",
+            "disable",
+            "set_rollout"
+          ]
+        },
+        "rollout_percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "release",
+            "auto_threshold",
+            "human",
+            "fix_released"
+          ],
+          "description": "release: the finisher created it while shipping. auto_threshold: the architect turned it off because a policy threshold was crossed. human: a person flipped it through a gate client. fix_released: turned back on because a later release shipped the fix."
+        },
+        "threshold": {
+          "type": "object",
+          "required": [
+            "metric",
+            "observed",
+            "limit"
+          ],
+          "properties": {
+            "metric": {
+              "type": "string"
+            },
+            "observed": {
+              "type": "number"
+            },
+            "limit": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "release_id": {
+          "$ref": "common.schema.json#/$defs/RecordId"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trigger": {
+                "const": "auto_threshold"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "threshold"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "trigger": {
+                "enum": [
+                  "release",
+                  "fix_released"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "release_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "set_rollout"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rollout_percent"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

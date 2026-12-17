@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/release.schema.json",
+  "title": "Release",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "release"
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "task_ids",
+        "validation_ids",
+        "kind",
+        "notes",
+        "status",
+        "train",
+        "flags"
+      ],
+      "properties": {
+        "task_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/RecordId"
+          }
+        },
+        "validation_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "common.schema.json#/$defs/RecordId"
+          }
+        },
+        "kind": {
+          "type": "string",
+          "anyOf": [
+            {
+              "enum": [
+                "merge",
+                "deploy",
+                "config",
+                "docs",
+                "announcement_only"
+              ]
+            },
+            {
+              "pattern": "^[a-z0-9.-]+/[a-z0-9_-]+$"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "released",
+            "failed"
+          ],
+          "description": "Forward-only: there is no rolled_back. A release that could not ship is failed and its tasks wait for the next train. A shipped change is undone only by turning its flag off."
+        },
+        "version": {
+          "type": "string"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/ExternalRef"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Release notes, one per affected scenario, written for people.",
+          "items": {
+            "type": "object",
+            "required": [
+              "scenario_id",
+              "note"
+            ],
+            "properties": {
+              "scenario_id": {
+                "$ref": "common.schema.json#/$defs/ScenarioId"
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "deliveries": {
+          "type": "array",
+          "description": "Who was told, where, and whether it arrived.",
+          "items": {
+            "type": "object",
+            "required": [
+              "audience",
+              "channel",
+              "status"
+            ],
+            "properties": {
+              "audience": {
+                "type": "string"
+              },
+              "channel": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "delivered",
+                  "failed",
+                  "skipped",
+                  "held"
+                ]
+              },
+              "ref": {
+                "$ref": "common.schema.json#/$defs/ExternalRef"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "observation_window_hours": {
+          "type": "number",
+          "minimum": 0,
+          "default": 72
+        },
+        "train": {
+          "type": "object",
+          "required": [
+            "id",
+            "sequence",
+            "cadence_hours"
+          ],
+          "description": "The release train this release rode.",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "sequence": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "cadence_hours": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "default": 8
+            },
+            "departed_at": {
+              "$ref": "common.schema.json#/$defs/Timestamp"
+            }
+          },
+          "additionalProperties": false
+        },
+        "flags": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Every shipped change sits behind at least one feature flag, each bound to a scenario.",
+          "items": {
+            "type": "object",
+            "required": [
+              "flag_key",
+              "scenario_id",
+              "state"
+            ],
+            "properties": {
+              "flag_key": {
+                "$ref": "common.schema.json#/$defs/FlagKey"
+              },
+              "scenario_id": {
+                "$ref": "common.schema.json#/$defs/ScenarioId"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off",
+                  "partial"
+                ]
+              },
+              "rollout_percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rel_[0-9A-HJKMNP-TV-Z]{26}$"
+    }
+  }
+}

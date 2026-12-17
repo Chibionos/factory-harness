@@ -1,0 +1,29 @@
+{
+  "fp": "2026-12-17",
+  "id": "flg_01M9X066BJ4R2N8QK3W7ZTD5XE",
+  "type": "flag_change",
+  "created_at": "2026-12-15T14:02:33.410Z",
+  "producer": {
+    "component_id": "finisher-3d8e6b52",
+    "role": "finisher",
+    "name": "merge-and-announce",
+    "version": "0.3.0"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [
+    {
+      "rel": "released_in",
+      "id": "rel_01M9X066B6FRAY7Y9MTHF4ZAMK"
+    }
+  ],
+  "body": {
+    "flag_key": "checkout-pay-card",
+    "action": "create",
+    "trigger": "release",
+    "rollout_percent": 100,
+    "release_id": "rel_01M9X066B6FRAY7Y9MTHF4ZAMK",
+    "reason": "Every shipped change sits behind a flag: the double-capture fix on train-2026-12-15-3, on for everyone."
+  }
+}

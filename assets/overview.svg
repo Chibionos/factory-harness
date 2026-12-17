@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1010" width="1200" height="1010" role="img" aria-labelledby="fp-title fp-desc" xmlns:c2pa="http://c2pa.org/manifest">
+<title id="fp-title">The Factory Protocol at a glance</title>
+<desc id="fp-desc">Finders, triage, executors, validators and finishers plug into one Factory Server. The Architect owns the Spec of scenarios. Human gates can sit at each of eight handoffs. Releases leave on a forward-only train every 8 hours; every change sits behind a feature flag bound to one scenario, the only undo. Measured impact per scenario, including break rate, loops back to finders and the Architect.</desc>
+<defs><marker id="ah-finder" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#0F766E"/></marker><marker id="ah-triage" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#B45309"/></marker><marker id="ah-executor" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#1D4ED8"/></marker><marker id="ah-validator" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#6D28D9"/></marker><marker id="ah-finisher" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#15803D"/></marker><marker id="ah-architect" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#1E3A5F"/></marker><marker id="ah-gate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#D9412F"/></marker><marker id="ah-server" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#4B5563"/></marker><marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#1F2937"/></marker><marker id="ah-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#6B7280"/></marker><marker id="ah-white" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#9AA1AC"/></marker><marker id="ah-hred" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#DC2626"/></marker><marker id="ah-hamber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#D97706"/></marker><marker id="ah-hgreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0.5 L10,5 L0,9.5 L2.6,5 z" fill="#16A34A"/></marker><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#E3E1D8"/></pattern></defs>
+<rect x="0" y="0" width="1200" height="1010" fill="#FAFAF7"/>
+<rect x="0" y="0" width="1200" height="1010" fill="url(#dots)"/>
+<rect x="6" y="6" width="1188" height="998" rx="18" fill="none" stroke="#E2E0D8" stroke-width="1.5"/>
+<g font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" fill="#1F2937">
+<text x="40" y="52" font-size="26" font-weight="700" fill="#1F2937">The Factory Protocol at a glance</text>
+<text x="40" y="78" font-size="15" fill="#5B6472">Every piece plugs into one server. Every record links to a scenario.</text>
+<text x="1160" y="50" font-size="12" text-anchor="end" fill="#8A919C" letter-spacing="0.6">FACTORY PROTOCOL · REV 2026-12-17</text>
+<rect x="60.0" y="108.0" width="250.0" height="132.0" rx="12" fill="#1E3A5F" fill-opacity="0.14"/>
+<rect x="56.0" y="104.0" width="250.0" height="132.0" rx="12" fill="#E4EAF3" stroke="#1E3A5F" stroke-width="2"/>
+<text x="181.0" y="140.8" font-size="17" font-weight="700" fill="#1E3A5F" text-anchor="middle">Architect</text>
+<text x="181.0" y="160.1" font-size="13" fill="#1F2937" text-anchor="middle">owns the Spec</text>
+<text x="181.0" y="178.0" font-size="13" fill="#1F2937" text-anchor="middle">reads the health rollup</text>
+<text x="181.0" y="195.9" font-size="13" fill="#1F2937" text-anchor="middle">turns a flag off past a limit</text>
+<text x="181.0" y="212.8" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1F2937" text-anchor="middle">proposes spec_change</text>
+<rect x="340.0" y="108.0" width="820.0" height="132.0" rx="12" fill="#1E3A5F" fill-opacity="0.14"/>
+<rect x="336.0" y="104.0" width="820.0" height="132.0" rx="12" fill="#F2F5FA" stroke="#1E3A5F" stroke-width="2"/>
+<text x="354.0" y="130.0" font-size="15" font-weight="700" fill="#1E3A5F" text-anchor="start">Spec · the scenario spine</text>
+<text x="1140.0" y="130.0" font-size="13" fill="#5B6472" text-anchor="end">health = rollup over the ledger, by scenario</text>
+<rect x="354.0" y="144.0" width="252.0" height="80.0" rx="10" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+<text x="368.0" y="167.0" font-size="13" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="start">SCN-CHECKOUT-PAY-CARD</text>
+<circle cx="588.0" cy="163.0" r="6.5" fill="#DC2626"/>
+<rect x="368.0" y="179.0" width="43.3" height="20.0" rx="10.0" fill="#EEF2F8" stroke="#1E3A5F" stroke-width="1.5"/>
+<text x="389.6" y="193.3" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="middle">#AC1</text>
+<rect x="417.3" y="179.0" width="43.3" height="20.0" rx="10.0" fill="#EEF2F8" stroke="#1E3A5F" stroke-width="1.5"/>
+<text x="438.9" y="193.3" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="middle">#AC2</text>
+<rect x="466.6" y="179.0" width="43.3" height="20.0" rx="10.0" fill="#EEF2F8" stroke="#1E3A5F" stroke-width="1.5"/>
+<text x="488.2" y="193.3" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="middle">#AC3</text>
+<text x="368.0" y="214.0" font-size="12" fill="#5B6472" text-anchor="start">2 open · debt 14.5</text>
+<rect x="617.0" y="144.0" width="252.0" height="80.0" rx="10" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+<text x="631.0" y="167.0" font-size="13" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="start">SCN-ACCOUNT-EXPORT-DATA</text>
+<circle cx="851.0" cy="163.0" r="6.5" fill="#D97706"/>
+<rect x="631.0" y="179.0" width="43.3" height="20.0" rx="10.0" fill="#EEF2F8" stroke="#1E3A5F" stroke-width="1.5"/>
+<text x="652.6" y="193.3" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="middle">#AC1</text>
+<rect x="680.3" y="179.0" width="43.3" height="20.0" rx="10.0" fill="#EEF2F8" stroke="#1E3A5F" stroke-width="1.5"/>
+<text x="701.9" y="193.3" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="middle">#AC2</text>
+<rect x="729.6" y="179.0" width="43.3" height="20.0" rx="10.0" fill="#EEF2F8" stroke="#1E3A5F" stroke-width="1.5"/>
+<text x="751.2" y="193.3" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="middle">#AC3</text>
+<text x="631.0" y="214.0" font-size="12" fill="#5B6472" text-anchor="start">1 in flight · debt 3.2</text>
+<rect x="880.0" y="144.0" width="252.0" height="80.0" rx="10" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="1.5"/>
+<text x="894.0" y="167.0" font-size="13" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="start">SCN-SEARCH-FIND-PRODUCT</text>
+<circle cx="1114.0" cy="163.0" r="6.5" fill="#16A34A"/>
+<rect x="894.0" y="179.0" width="43.3" height="20.0" rx="10.0" fill="#EEF2F8" stroke="#1E3A5F" stroke-width="1.5"/>
+<text x="915.6" y="193.3" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="middle">#AC1</text>
+<rect x="943.3" y="179.0" width="43.3" height="20.0" rx="10.0" fill="#EEF2F8" stroke="#1E3A5F" stroke-width="1.5"/>
+<text x="964.9" y="193.3" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="middle">#AC2</text>
+<text x="894.0" y="214.0" font-size="12" fill="#5B6472" text-anchor="start">all clear · debt 0</text>
+<rect x="60.0" y="300.0" width="1100.0" height="104.0" rx="16" fill="#4B5563" fill-opacity="0.14"/>
+<rect x="56.0" y="296.0" width="1100.0" height="104.0" rx="16" fill="#EDEFF2" stroke="#4B5563" stroke-width="2"/>
+<text x="78.0" y="334.0" font-size="20" font-weight="700" fill="#4B5563" text-anchor="start">Factory Server</text>
+<text x="78.0" y="357.0" font-size="13" fill="#1F2937" text-anchor="start">the plug-in bus: one ledger, routes every record</text>
+<text x="78.0" y="377.0" font-size="12" fill="#5B6472" text-anchor="start">JSON-RPC over HTTP · one session per component</text>
+<rect x="470.0" y="334.0" width="162.3" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.5"/>
+<text x="551.1" y="352.7" font-size="13" font-weight="600" fill="#4B5563" text-anchor="middle">Ledger (append-only)</text>
+<rect x="642.3" y="334.0" width="55.4" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.5"/>
+<text x="670.0" y="352.7" font-size="13" font-weight="600" fill="#4B5563" text-anchor="middle">Spec</text>
+<rect x="707.7" y="334.0" width="130.8" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.5"/>
+<text x="773.1" y="352.7" font-size="13" font-weight="600" fill="#4B5563" text-anchor="middle">Queues + leases</text>
+<rect x="848.5" y="334.0" width="93.3" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.5"/>
+<text x="895.2" y="352.7" font-size="13" font-weight="600" fill="#4B5563" text-anchor="middle">Gate holds</text>
+<rect x="951.8" y="334.0" width="137.2" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.5"/>
+<text x="1020.4" y="352.7" font-size="13" font-weight="600" fill="#4B5563" text-anchor="middle">Policies + control</text>
+<line x1="181.0" y1="240.0" x2="181.0" y2="292.0" stroke="#1E3A5F" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>
+<circle cx="181.0" cy="240.0" r="4.5" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/>
+<circle cx="181.0" cy="292.0" r="4.5" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/>
+<g transform="translate(181.0,266.0) scale(1.0)"><circle r="15" fill="#FAFAF7"/><path d="M0,-12 L10,-8 L10,0 C10,6.5 5.5,10.5 0,12.5 C-5.5,10.5 -10,6.5 -10,0 L-10,-8 Z" fill="#D9412F" stroke="#D9412F" stroke-width="1.5"/><path d="M-4.5,0.5 L-1,4 L5,-3.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="201.0" y="270.3" font-size="12" font-weight="700" fill="#D9412F" text-anchor="start">spec_change</text>
+<line x1="126.0" y1="404.0" x2="126.0" y2="466.0" stroke="#4B5563" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>
+<circle cx="126.0" cy="404.0" r="4.5" fill="#FFFFFF" stroke="#4B5563" stroke-width="2"/>
+<circle cx="126.0" cy="466.0" r="4.5" fill="#FFFFFF" stroke="#4B5563" stroke-width="2"/>
+<line x1="344.0" y1="404.0" x2="344.0" y2="466.0" stroke="#4B5563" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>
+<circle cx="344.0" cy="404.0" r="4.5" fill="#FFFFFF" stroke="#4B5563" stroke-width="2"/>
+<circle cx="344.0" cy="466.0" r="4.5" fill="#FFFFFF" stroke="#4B5563" stroke-width="2"/>
+<line x1="562.0" y1="404.0" x2="562.0" y2="466.0" stroke="#4B5563" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>
+<circle cx="562.0" cy="404.0" r="4.5" fill="#FFFFFF" stroke="#4B5563" stroke-width="2"/>
+<circle cx="562.0" cy="466.0" r="4.5" fill="#FFFFFF" stroke="#4B5563" stroke-width="2"/>
+<line x1="786.0" y1="404.0" x2="786.0" y2="466.0" stroke="#4B5563" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>
+<circle cx="786.0" cy="404.0" r="4.5" fill="#FFFFFF" stroke="#4B5563" stroke-width="2"/>
+<circle cx="786.0" cy="466.0" r="4.5" fill="#FFFFFF" stroke="#4B5563" stroke-width="2"/>
+<line x1="1086.0" y1="404.0" x2="1086.0" y2="466.0" stroke="#4B5563" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>
+<circle cx="1086.0" cy="404.0" r="4.5" fill="#FFFFFF" stroke="#4B5563" stroke-width="2"/>
+<circle cx="1086.0" cy="466.0" r="4.5" fill="#FFFFFF" stroke="#4B5563" stroke-width="2"/>
+<text x="136.0" y="440.0" font-size="12" fill="#5B6472" text-anchor="start">one session each</text>
+<rect x="60.0" y="474.0" width="140.0" height="130.0" rx="12" fill="#0F766E" fill-opacity="0.14"/>
+<rect x="56.0" y="470.0" width="140.0" height="130.0" rx="12" fill="#E2F3EF" stroke="#0F766E" stroke-width="2"/>
+<text x="126.0" y="498.0" font-size="17" font-weight="700" fill="#0F766E" text-anchor="middle">Finders</text>
+<rect x="103.1" y="513.5" width="45.7" height="21.0" rx="10.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<text x="126.0" y="528.3" font-size="12" font-weight="600" fill="#0F766E" text-anchor="middle">code</text>
+<rect x="81.9" y="538.5" width="88.1" height="21.0" rx="10.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<text x="126.0" y="553.3" font-size="12" font-weight="600" fill="#0F766E" text-anchor="middle">exploratory</text>
+<rect x="85.4" y="563.5" width="81.2" height="21.0" rx="10.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<text x="126.0" y="578.3" font-size="12" font-weight="600" fill="#0F766E" text-anchor="middle">production</text>
+<rect x="278.0" y="474.0" width="140.0" height="130.0" rx="12" fill="#B45309" fill-opacity="0.14"/>
+<rect x="274.0" y="470.0" width="140.0" height="130.0" rx="12" fill="#FCEFD9" stroke="#B45309" stroke-width="2"/>
+<text x="344.0" y="523.0" font-size="17" font-weight="700" fill="#B45309" text-anchor="middle">Triage</text>
+<text x="344.0" y="542.3" font-size="13" fill="#1F2937" text-anchor="middle">dedupe + rank</text>
+<text x="344.0" y="560.2" font-size="13" fill="#1F2937" text-anchor="middle">findings → tasks</text>
+<rect x="496.0" y="474.0" width="140.0" height="130.0" rx="12" fill="#1D4ED8" fill-opacity="0.14"/>
+<rect x="492.0" y="470.0" width="140.0" height="130.0" rx="12" fill="#E5ECFC" stroke="#1D4ED8" stroke-width="2"/>
+<text x="562.0" y="514.0" font-size="17" font-weight="700" fill="#1D4ED8" text-anchor="middle">Executors</text>
+<text x="562.0" y="533.3" font-size="13" fill="#1F2937" text-anchor="middle">claim a task</text>
+<text x="562.0" y="551.3" font-size="13" fill="#1F2937" text-anchor="middle">do the work</text>
+<text x="562.0" y="569.2" font-size="13" fill="#1F2937" text-anchor="middle">submit a result</text>
+<rect x="720.0" y="474.0" width="140.0" height="130.0" rx="12" fill="#6D28D9" fill-opacity="0.14"/>
+<rect x="716.0" y="470.0" width="140.0" height="130.0" rx="12" fill="#EEE7FC" stroke="#6D28D9" stroke-width="2"/>
+<text x="786.0" y="514.0" font-size="17" font-weight="700" fill="#6D28D9" text-anchor="middle">Validators</text>
+<text x="786.0" y="533.3" font-size="13" fill="#1F2937" text-anchor="middle">independent check</text>
+<text x="786.0" y="551.3" font-size="13" fill="#1F2937" text-anchor="middle">against the</text>
+<text x="786.0" y="569.2" font-size="13" fill="#1F2937" text-anchor="middle">scenario's criteria</text>
+<rect x="1020.0" y="474.0" width="140.0" height="130.0" rx="12" fill="#15803D" fill-opacity="0.14"/>
+<rect x="1016.0" y="470.0" width="140.0" height="130.0" rx="12" fill="#E3F3E8" stroke="#15803D" stroke-width="2"/>
+<text x="1086.0" y="514.0" font-size="17" font-weight="700" fill="#15803D" text-anchor="middle">Finishers</text>
+<text x="1086.0" y="533.3" font-size="13" font-style="italic" fill="#1F2937" text-anchor="middle">“the filter”</text>
+<text x="1086.0" y="551.3" font-size="13" fill="#1F2937" text-anchor="middle">ship on the train,</text>
+<text x="1086.0" y="569.2" font-size="13" fill="#1F2937" text-anchor="middle">flag it, tell people</text>
+<path d="M198.0,535.0 L270.0,535.0" fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M416.0,535.0 L488.0,535.0" fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M634.0,535.0 L712.0,535.0" fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M858.0,535.0 L1012.0,535.0" fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<g transform="translate(235.0,535.0) scale(1.0)"><circle r="15" fill="#FAFAF7"/><path d="M0,-12 L10,-8 L10,0 C10,6.5 5.5,10.5 0,12.5 C-5.5,10.5 -10,6.5 -10,0 L-10,-8 Z" fill="#D9412F" stroke="#D9412F" stroke-width="1.5"/><path d="M-4.5,0.5 L-1,4 L5,-3.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="235.0" y="564.0" font-size="12" font-weight="700" fill="#D9412F" text-anchor="middle">intake</text>
+<g transform="translate(453.0,535.0) scale(1.0)"><circle r="15" fill="#FAFAF7"/><path d="M0,-12 L10,-8 L10,0 C10,6.5 5.5,10.5 0,12.5 C-5.5,10.5 -10,6.5 -10,0 L-10,-8 Z" fill="#D9412F" stroke="#D9412F" stroke-width="1.5"/><path d="M-4.5,0.5 L-1,4 L5,-3.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="453.0" y="564.0" font-size="12" font-weight="700" fill="#D9412F" text-anchor="middle">dispatch</text>
+<g transform="translate(674.0,535.0) scale(1.0)"><circle r="15" fill="#FAFAF7"/><path d="M0,-12 L10,-8 L10,0 C10,6.5 5.5,10.5 0,12.5 C-5.5,10.5 -10,6.5 -10,0 L-10,-8 Z" fill="#D9412F" stroke="#D9412F" stroke-width="1.5"/><path d="M-4.5,0.5 L-1,4 L5,-3.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="674.0" y="564.0" font-size="12" font-weight="700" fill="#D9412F" text-anchor="middle">submission</text>
+<g transform="translate(896.0,535.0) scale(1.0)"><circle r="15" fill="#FAFAF7"/><path d="M0,-12 L10,-8 L10,0 C10,6.5 5.5,10.5 0,12.5 C-5.5,10.5 -10,6.5 -10,0 L-10,-8 Z" fill="#D9412F" stroke="#D9412F" stroke-width="1.5"/><path d="M-4.5,0.5 L-1,4 L5,-3.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="896.0" y="564.0" font-size="12" font-weight="700" fill="#D9412F" text-anchor="middle">verdict</text>
+<g transform="translate(976.0,535.0) scale(1.0)"><circle r="15" fill="#FAFAF7"/><path d="M0,-12 L10,-8 L10,0 C10,6.5 5.5,10.5 0,12.5 C-5.5,10.5 -10,6.5 -10,0 L-10,-8 Z" fill="#D9412F" stroke="#D9412F" stroke-width="1.5"/><path d="M-4.5,0.5 L-1,4 L5,-3.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="976.0" y="564.0" font-size="12" font-weight="700" fill="#D9412F" text-anchor="middle">release</text>
+<rect x="704.0" y="674.0" width="200.0" height="80.0" rx="12" fill="#15803D" fill-opacity="0.14"/>
+<rect x="700.0" y="670.0" width="200.0" height="80.0" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
+<text x="800.0" y="697.3" font-size="15" font-weight="700" fill="#15803D" text-anchor="middle">Outside audiences</text>
+<text x="800.0" y="715.9" font-size="13" fill="#1F2937" text-anchor="middle">team chat · changelog</text>
+<text x="800.0" y="733.9" font-size="13" fill="#1F2937" text-anchor="middle">customers</text>
+<path d="M1036.0,602.0 L1036.0,625.0 Q1036.0,635.0 1026.0,635.0 L810.0,635.0 Q800.0,635.0 800.0,645.0 L800.0,666.0" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-finisher)"/>
+<g transform="translate(950.0,635.0) scale(1.0)"><circle r="15" fill="#FAFAF7"/><path d="M0,-12 L10,-8 L10,0 C10,6.5 5.5,10.5 0,12.5 C-5.5,10.5 -10,6.5 -10,0 L-10,-8 Z" fill="#D9412F" stroke="#D9412F" stroke-width="1.5"/><path d="M-4.5,0.5 L-1,4 L5,-3.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="950.0" y="614.0" font-size="12" font-weight="700" fill="#D9412F" text-anchor="middle">publish</text>
+<text x="812.0" y="656.0" font-size="12" font-weight="600" fill="#15803D" text-anchor="start">tells</text>
+<path d="M1100.0,602.0 L1100.0,774.0" fill="none" stroke="#15803D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-finisher)"/>
+<text x="1108.0" y="700.0" font-size="12" font-weight="600" fill="#15803D" text-anchor="start">ships</text>
+<rect x="60.0" y="782.0" width="1100.0" height="168.0" rx="16" fill="#15803D" fill-opacity="0.14"/>
+<rect x="56.0" y="778.0" width="1100.0" height="168.0" rx="16" fill="#F3FAF5" stroke="#15803D" stroke-width="2"/>
+<text x="76.0" y="806.0" font-size="17" font-weight="700" fill="#15803D" text-anchor="start">Release train</text>
+<text x="196.0" y="806.0" font-size="13" fill="#1F2937" text-anchor="start">forward only: no rollbacks, leaves every 8 h, never stops</text>
+<path d="M80.0,882.0 L660.0,882.0" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-finisher)"/>
+<text x="668.0" y="886.0" font-size="12" font-weight="700" fill="#15803D" text-anchor="start">production</text>
+<line x1="110" y1="876" x2="110" y2="888" stroke="#15803D" stroke-width="2"/>
+<text x="110.0" y="904.0" font-size="12" fill="#5B6472" text-anchor="middle">0 h</text>
+<rect x="76.0" y="838.0" width="68.0" height="26.0" rx="7" fill="#FFFFFF" stroke="#15803D" stroke-width="1.5"/>
+<text x="110.0" y="856.0" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#15803D" text-anchor="middle">#41</text>
+<line x1="215" y1="876" x2="215" y2="888" stroke="#15803D" stroke-width="2"/>
+<text x="215.0" y="904.0" font-size="12" fill="#5B6472" text-anchor="middle">8 h</text>
+<rect x="181.0" y="838.0" width="68.0" height="26.0" rx="7" fill="#FFFFFF" stroke="#15803D" stroke-width="1.5"/>
+<text x="215.0" y="856.0" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#15803D" text-anchor="middle">#42</text>
+<line x1="320" y1="876" x2="320" y2="888" stroke="#15803D" stroke-width="2"/>
+<text x="320.0" y="904.0" font-size="12" fill="#5B6472" text-anchor="middle">16 h</text>
+<rect x="286.0" y="838.0" width="68.0" height="26.0" rx="7" fill="#FFFFFF" stroke="#15803D" stroke-width="1.5"/>
+<text x="320.0" y="856.0" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#15803D" text-anchor="middle">#43</text>
+<line x1="425" y1="876" x2="425" y2="888" stroke="#15803D" stroke-width="2"/>
+<text x="425.0" y="904.0" font-size="12" fill="#5B6472" text-anchor="middle">24 h</text>
+<rect x="391.0" y="838.0" width="68.0" height="26.0" rx="7" fill="#FFFFFF" stroke="#15803D" stroke-width="1.5"/>
+<text x="425.0" y="856.0" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#15803D" text-anchor="middle">#44</text>
+<line x1="530" y1="876" x2="530" y2="888" stroke="#15803D" stroke-width="2"/>
+<text x="530.0" y="904.0" font-size="12" fill="#5B6472" text-anchor="middle">32 h</text>
+<rect x="496.0" y="838.0" width="68.0" height="26.0" rx="7" fill="#FFFFFF" stroke="#15803D" stroke-width="1.5"/>
+<text x="530.0" y="856.0" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#15803D" text-anchor="middle">#45</text>
+<line x1="635" y1="876" x2="635" y2="888" stroke="#15803D" stroke-width="2"/>
+<text x="635.0" y="904.0" font-size="12" fill="#5B6472" text-anchor="middle">40 h</text>
+<rect x="601.0" y="838.0" width="68.0" height="26.0" rx="7" fill="#FFFFFF" stroke="#15803D" stroke-width="1.5"/>
+<text x="635.0" y="856.0" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#15803D" text-anchor="middle">#46</text>
+<circle cx="270.0" cy="882.0" r="6" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"/>
+<path d="M270,890 C270,922 320,922 320,922" fill="none" stroke="#D9412F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="326.0" y="926.0" font-size="12" font-weight="600" fill="#D9412F" text-anchor="start">bug seen → its flag goes off → the fix rides the next train</text>
+<rect x="760.0" y="790.0" width="380.0" height="144.0" rx="12" fill="#FFFFFF" stroke="#B5DCC2" stroke-width="1.5"/>
+<text x="776.0" y="814.0" font-size="14" font-weight="700" fill="#15803D" text-anchor="start">Flags: the only undo</text>
+<text x="920.0" y="814.0" font-size="12" fill="#5B6472" text-anchor="start">one per scenario</text>
+<g transform="translate(1058.0,809.0) scale(0.85)"><circle r="15" fill="#FAFAF7"/><path d="M0,-12 L10,-8 L10,0 C10,6.5 5.5,10.5 0,12.5 C-5.5,10.5 -10,6.5 -10,0 L-10,-8 Z" fill="#D9412F" stroke="#D9412F" stroke-width="1.5"/><path d="M-4.5,0.5 L-1,4 L5,-3.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="1075.8" y="813.3" font-size="12" font-weight="700" fill="#D9412F" text-anchor="start">flag_flip</text>
+<text x="776.0" y="846.0" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="start">SCN-CHECKOUT-PAY-CARD</text>
+<rect x="1022" y="834" width="34" height="17" rx="8.5" fill="#FBD5D0" stroke="#DC2626" stroke-width="1.5"/>
+<circle cx="1031.0" cy="842.5" r="5.5" fill="#DC2626"/>
+<text x="1066.0" y="846.0" font-size="12" font-weight="700" fill="#DC2626" text-anchor="start">auto-off</text>
+<text x="776.0" y="870.0" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="start">SCN-ACCOUNT-EXPORT-DATA</text>
+<rect x="1022" y="858" width="34" height="17" rx="8.5" fill="#BBE5C8" stroke="#15803D" stroke-width="1.5"/>
+<circle cx="1047.0" cy="866.5" r="5.5" fill="#15803D"/>
+<text x="1066.0" y="870.0" font-size="12" font-weight="700" fill="#15803D" text-anchor="start">on</text>
+<text x="776.0" y="894.0" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#1E3A5F" text-anchor="start">SCN-SEARCH-FIND-PRODUCT</text>
+<rect x="1022" y="882" width="34" height="17" rx="8.5" fill="#BBE5C8" stroke="#15803D" stroke-width="1.5"/>
+<circle cx="1047.0" cy="890.5" r="5.5" fill="#15803D"/>
+<text x="1066.0" y="894.0" font-size="12" font-weight="700" fill="#15803D" text-anchor="start">on</text>
+<text x="776.0" y="918.0" font-size="12" fill="#5B6472" text-anchor="start">Architect turns one off past a threshold; humans flip via a gate.</text>
+<path d="M1100.0,948.0 L1100.0,964.0 Q1100.0,978.0 1086.0,978.0 L44.0,978.0 Q30.0,978.0 30.0,964.0 L30.0,546.0 Q30.0,535.0 41.0,535.0 L52.0,535.0" fill="none" stroke="#1E3A5F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6" marker-end="url(#ah-architect)"/>
+<path d="M30.0,540.0 L30.0,181.0 Q30.0,170.0 41.0,170.0 L52.0,170.0" fill="none" stroke="#1E3A5F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6" marker-end="url(#ah-architect)"/>
+<rect x="268.3" y="967.0" width="583.4" height="19.5" rx="4" fill="#FAFAF7"/>
+<text x="560.0" y="982.2" font-size="13" font-weight="700" fill="#1E3A5F" text-anchor="middle">feedback loop: impact per scenario (findings_after, incidents, flags_disabled, break_rate)</text>
+<g transform="translate(76.0,682.0) scale(0.8)"><circle r="15" fill="#FAFAF7"/><path d="M0,-12 L10,-8 L10,0 C10,6.5 5.5,10.5 0,12.5 C-5.5,10.5 -10,6.5 -10,0 L-10,-8 Z" fill="#D9412F" stroke="#D9412F" stroke-width="1.5"/><path d="M-4.5,0.5 L-1,4 L5,-3.5" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="96.0" y="687.0" font-size="13" fill="#1F2937" text-anchor="start">human gate at one of eight handoffs (policy decides where)</text>
+<path d="M64.0,712.0 L88.0,712.0" fill="none" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="96.0" y="717.0" font-size="13" fill="#1F2937" text-anchor="start">record flow (every record goes through the server)</text>
+<line x1="64" y1="742" x2="88" y2="742" stroke="#4B5563" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>
+<text x="96.0" y="747.0" font-size="13" fill="#1F2937" text-anchor="start">plug: one session per component, any language</text>
+</g><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTplYTE1Y2FhZS1iNWUzLTQ2OTUtOWFmNC1hMmZlOWVkMzg0YTQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaIH1PHdYA/BcP6ldMwPXPiYAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo3N2ZmNWVmMi02ZjEzLTQ0MTctYmI1My0xYzUwMDI0MzdhMzFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoIRDxmVjsRQXlswPQRLzQ9QAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg/reLgSvWwYvb/wMEj3YQ5vWqbzTLo6PnBlventGe5LOkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaAqz0P6J67OMb2bM2I9QTXIAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIO5hFrHErkR6ROBxaCCJHrJhDqQGrZfJCGenVsrbzoH4ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GXQEZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmVhMTVjYWFlLWI1ZTMtNDY5NS05YWY0LWEyZmU5ZWQzODRhNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjZmYjIxMWI2LTQ0NWYtNDU3OS05ZWVkLTEyYjBmODg5N2UxMXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD+t4uBK9bBi9v/AwSPdhDm9apvNMujo+cGW96e0Z7ks6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggqnjifHTOGrgg3F89t3onTwDk6sA82k4v3A89WKUAGtSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggHQGmEpci6xPliVbDkcKtmHMMZGgXlUyKzE27wWXmKTh0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQK7uQfp16j4fyD+YnQ+dWzkE/Q3FdR7PrAXvM3j3s4A6dhQZIl+NyYowjKFQFib5AG8iBgN2wVZIVli88AtINy4=</c2pa:manifest></metadata></svg>

@@ -1,0 +1,151 @@
+{
+  "fp": "2026-12-17",
+  "server": {
+    "name": "minimal-factory",
+    "host": "127.0.0.1",
+    "port": 8787
+  },
+  "spec": "spec.json",
+  "ledger": "ledger.jsonl",
+  "policies": {
+    "lease_ttl_seconds": 300,
+    "max_attempts": 3,
+    "session_timeout_seconds": 90,
+    "observation_window_hours": 72,
+    "ranking_policy": "fp/default-impact-v1",
+    "wip_limits": {
+      "triage": 10,
+      "execute": 4,
+      "validate": 4,
+      "release": 1,
+      "review": 10
+    },
+    "freeze_windows": [],
+    "budgets": {},
+    "release_train": {
+      "cadence_hours": 8
+    },
+    "flags": {
+      "auto_disable": [
+        {
+          "metric": "regressions",
+          "limit": 1,
+          "severity_at_least": "major"
+        },
+        {
+          "metric": "break_rate",
+          "limit": 0.5
+        }
+      ]
+    },
+    "break_rate_alert": {
+      "limit": 0.25,
+      "window_releases": 8
+    }
+  },
+  "reviewers": [
+    {
+      "principal": "release-manager@example.com",
+      "display_name": "Example release manager",
+      "token_env": "FP_REVIEWER_TOKEN"
+    }
+  ],
+  "gates": [
+    {
+      "id": "human-release-high-risk",
+      "handoff": "release",
+      "kind": "human",
+      "when": {
+        "risk_tags_any": [
+          "payments",
+          "privacy",
+          "security",
+          "auth",
+          "data_loss"
+        ]
+      },
+      "reviewers": [
+        "release-manager@example.com"
+      ],
+      "quorum": 1,
+      "timeout_hours": 24,
+      "on_timeout": "hold",
+      "on_reject": "cancel"
+    },
+    {
+      "id": "human-flag-enable-high-risk",
+      "handoff": "flag_flip",
+      "kind": "human",
+      "when": {
+        "risk_tags_any": [
+          "payments",
+          "privacy"
+        ],
+        "kinds_any": [
+          "enable",
+          "set_rollout"
+        ]
+      },
+      "reviewers": [
+        "release-manager@example.com"
+      ],
+      "quorum": 1,
+      "timeout_hours": 8,
+      "on_timeout": "hold",
+      "on_reject": "cancel"
+    },
+    {
+      "id": "human-spec-change",
+      "handoff": "spec_change",
+      "kind": "human",
+      "when": {},
+      "reviewers": [
+        "release-manager@example.com"
+      ],
+      "quorum": 1,
+      "timeout_hours": 72,
+      "on_timeout": "hold",
+      "on_reject": "cancel"
+    }
+  ],
+  "components": {
+    "allow_unlisted": true,
+    "entries": [
+      {
+        "name": "demo-architect",
+        "role": "architect",
+        "token_env": "FP_TOKEN_ARCHITECT"
+      },
+      {
+        "name": "demo-finder",
+        "role": "finder",
+        "token_env": "FP_TOKEN_FINDER"
+      },
+      {
+        "name": "demo-triage",
+        "role": "triage",
+        "token_env": "FP_TOKEN_TRIAGE"
+      },
+      {
+        "name": "demo-executor",
+        "role": "executor",
+        "token_env": "FP_TOKEN_EXECUTOR"
+      },
+      {
+        "name": "demo-validator",
+        "role": "validator",
+        "token_env": "FP_TOKEN_VALIDATOR"
+      },
+      {
+        "name": "demo-gate",
+        "role": "gate",
+        "token_env": "FP_TOKEN_GATE"
+      },
+      {
+        "name": "demo-finisher",
+        "role": "finisher",
+        "token_env": "FP_TOKEN_FINISHER"
+      }
+    ]
+  }
+}
