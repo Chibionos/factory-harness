@@ -132,34 +132,35 @@
       "description": "Detection mode (measuring RFC 4.10, change 23): the change that introduced the fault, so a finder can be run blind on it, and the catch it should make.",
       "required": [
         "introduced_by",
+        "merged_at",
         "expected_catch"
       ],
       "properties": {
         "introduced_by": {
+          "description": "The introducing change, in the same shape a finding uses (common.schema.json#/$defs/IntroducedBy). A bench case MUST give its commit: the finder sees the code at that commit.",
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/IntroducedBy"
+            },
+            {
+              "required": [
+                "commit"
+              ]
+            }
+          ]
+        },
+        "merged_at": {
+          "$ref": "common.schema.json#/$defs/Timestamp",
+          "description": "Anything dated after this is hidden from the finder and taints a catch if cited."
+        },
+        "at_merge": {
           "type": "object",
-          "description": "The introducing change as it was at merge. The finder sees only this.",
-          "required": [
-            "commit",
-            "merged_at"
-          ],
+          "description": "What the finder may read, as it was at merge. Paths are relative to the bench.",
           "properties": {
             "repo_url": {
               "type": "string",
               "minLength": 1,
               "description": "Defaults to repo.url."
-            },
-            "commit": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{7,40}$",
-              "description": "The merge commit. The finder sees the code at this commit."
-            },
-            "pull_request": {
-              "type": "string",
-              "description": "Pull request number or URL, if the change had one."
-            },
-            "merged_at": {
-              "$ref": "common.schema.json#/$defs/Timestamp",
-              "description": "Anything dated after this is hidden from the finder and taints a catch if cited."
             },
             "diff": {
               "type": "string",

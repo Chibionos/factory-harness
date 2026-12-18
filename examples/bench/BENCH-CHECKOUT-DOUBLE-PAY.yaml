@@ -9,9 +9,15 @@ expected_outcome: fix
 case_kind: bug_fix
 detection:
   introduced_by:
+    refs:
+      - kind: pull_request
+        uri: https://git.example.com/shop/checkout/pull/412
+        label: "PR #412 Cart refactor"
     commit: 9b41e07
-    pull_request: "412"
-    merged_at: "2026-12-10T15:42:00Z"
+    method: blame
+    note: The lines the fix changed in submit_payment() were last changed by 9b41e07.
+  merged_at: "2026-12-10T15:42:00Z"
+  at_merge:
     diff: changes/double-pay.diff
     description: changes/double-pay.md
     ticket: changes/double-pay-ticket.md

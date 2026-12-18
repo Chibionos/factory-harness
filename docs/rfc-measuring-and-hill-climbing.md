@@ -340,7 +340,7 @@ The observer proposes; it never approves its own proposals.
 
 The score in 4.1 asks whether a factory configuration solves a case end to end. It doesn't ask whether a finder would have flagged the fault before it shipped. A code reviewer or an exploratory finder that plans test scenarios is scored in **detection mode**.
 
-A bench case MAY carry a `detection` object. It names the change that introduced the fault, at merge time: the repository, the merge commit, the pull request if there was one, and `merged_at`. It also says what a finding must name to count (`expected_catch`: the location and the mechanism of the root cause) and MAY set a `severity_threshold`. Without one, the bench's threshold applies. An example is [BENCH-CHECKOUT-DOUBLE-PAY](../examples/bench/BENCH-CHECKOUT-DOUBLE-PAY.yaml).
+A bench case MAY carry a `detection` object. It names the change that introduced the fault in `introduced_by`, the same shape a finding uses (see [finders](../finders/README.md)), with its commit required. It gives `merged_at` and, in `at_merge`, what the finder may read as it was at merge: the diff, the description and the linked ticket. It also says what a finding must name to count (`expected_catch`: the location and the mechanism of the root cause) and MAY set a `severity_threshold`. Without one, the bench's threshold applies. An example is [BENCH-CHECKOUT-DOUBLE-PAY](../examples/bench/BENCH-CHECKOUT-DOUBLE-PAY.yaml).
 
 **Blind run.** The bench runs the finder on the introducing change as it was at merge.
 
