@@ -31,7 +31,9 @@ Checks
      threshold, ...) must be rejected by the schemas;
   8. plugins (plugins/README.md): every examples/plugins/*/ (or each --plugin DIR)
      has a valid plugin.json, its examples/input.json is valid plugin input, and
-     running the plugin on that input prints an answer valid for its kind.
+     running the plugin on that input prints an answer valid for its kind;
+  9. bench cases: every examples/bench/*.yaml or *.json is valid against
+     bench-case.schema.json and its scenario and criterion ids are in the spec.
 Exit status is 1 when any check fails.
 """
 from __future__ import annotations
@@ -386,6 +388,17 @@ def check_plugin(folder: Path, validator):
     check(not errs, f"{label}: answer valid for kind {manifest['kind']}" + ("" if not errs else ": " + "; ".join(errs[:3])))
 
 
+def check_bench(validator, spec):
+    scn_ids, crit_ids = spec_index(spec)
+    for path in sorted((ROOT / "examples" / "bench").glob("*.[jy]*")):
+        case = load(path)
+        errs = schema_errors(validator("bench-case"), case)
+        check(not errs, f"{path.name} valid against bench-case.schema.json" + ("" if not errs else ": " + "; ".join(errs[:3])))
+        refs = list(case.get("scenario_ids", [])) + list(case.get("detection", {}).get("expected_catch", {}).get("criterion_ids", []))
+        unresolved = [x for x in refs if x not in scn_ids and x not in crit_ids]
+        check(not unresolved, f"{path.name}: scenario and criterion ids are in the spec" + (f"; unresolved {unresolved}" if unresolved else ""))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--example", default=str(EXAMPLE), help="example directory (default examples/minimal)")
@@ -432,6 +445,9 @@ def main(argv=None):
         extra = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(decisions.glob("*.json"))]
         check_records(extra, "examples/minimal/decisions", validator, spec, context=records)
         check_decision_negative(extra, validator)
+
+    print("\nBench cases")
+    check_bench(validator, spec)
 
     print("\nPlugins")
     for d in sorted((ROOT / "examples" / "plugins").glob("*/")):

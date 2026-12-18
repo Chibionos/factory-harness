@@ -127,6 +127,97 @@
         "additionalProperties": false
       }
     },
+    "detection": {
+      "type": "object",
+      "description": "Detection mode (measuring RFC 4.10, change 23): the change that introduced the fault, so a finder can be run blind on it, and the catch it should make.",
+      "required": [
+        "introduced_by",
+        "expected_catch"
+      ],
+      "properties": {
+        "introduced_by": {
+          "type": "object",
+          "description": "The introducing change as it was at merge. The finder sees only this.",
+          "required": [
+            "commit",
+            "merged_at"
+          ],
+          "properties": {
+            "repo_url": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Defaults to repo.url."
+            },
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{7,40}$",
+              "description": "The merge commit. The finder sees the code at this commit."
+            },
+            "pull_request": {
+              "type": "string",
+              "description": "Pull request number or URL, if the change had one."
+            },
+            "merged_at": {
+              "$ref": "common.schema.json#/$defs/Timestamp",
+              "description": "Anything dated after this is hidden from the finder and taints a catch if cited."
+            },
+            "diff": {
+              "type": "string",
+              "description": "Path, relative to the bench, of the change's diff."
+            },
+            "description": {
+              "type": "string",
+              "description": "Path of the change's description as it was at merge."
+            },
+            "ticket": {
+              "type": "string",
+              "description": "Path of the linked ticket as it was at merge."
+            }
+          },
+          "additionalProperties": false
+        },
+        "expected_catch": {
+          "type": "object",
+          "description": "What a finding must name to score caught. Hidden from the finder.",
+          "required": [
+            "location",
+            "mechanism"
+          ],
+          "properties": {
+            "location": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Where the root cause is: file and function, or the step of a flow."
+            },
+            "mechanism": {
+              "type": "string",
+              "minLength": 1,
+              "description": "How the fault happens, specific enough to tell a match from a vague hit."
+            },
+            "criterion_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/CriterionId"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "severity_threshold": {
+          "$ref": "common.schema.json#/$defs/Severity",
+          "description": "Lowest severity a finding needs to score caught. Defaults to the bench's threshold."
+        },
+        "finder_kinds": {
+          "type": "array",
+          "description": "Finder kinds the case is meant for, e.g. code or exploratory. Omit for any.",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
     "hidden_checks": {
       "type": "object",
       "required": [
