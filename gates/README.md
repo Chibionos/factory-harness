@@ -70,6 +70,17 @@ A payments task reaches `release`. One listed reviewer must approve it. If nobod
 | `request_changes` | A task goes to `changes_requested`. |
 | `reject` | Per `on_reject`: `cancel` (terminal) or `return` (to `changes_requested`). A rejected flag change leaves the flag as it was. |
 
+## Budget holds
+
+A budget with `on_exceed: escalate` holds a run that does not fit for people, using the same machinery as a human gate. A budget hold is not a gate at a handoff. See [budgets](../control-plane/README.md#budgets).
+
+1. The server writes `budget_exceeded`. That event is the subject of the hold.
+2. It writes `gate_requested` with `gate_id` `budget:<id>`, `gate_kind` `human`, and as `handoff` the one the run's answer would cross: `intake` for a finder, `dispatch` for triage, `submission` for an executor, `verdict` for a validator, `publish` for a finisher, `spec_change` for an architect. It sends `notifications/gate/requested`.
+3. A listed reviewer publishes a `gate_decision` for `budget:<id>` that `gates` the event.
+4. On `approve`, once `quorum` approvals are in, the next reservation that names the hold (`hold_id`) may go over that budget once. On `reject` or `request_changes`, or a timeout with `on_timeout: reject`, the server pauses the budget's scope. With `on_timeout: hold` the request stays open.
+
+While a hold is open, other reservations that do not fit the same budget fail with the same hold. No new request is opened for each run.
+
 ## Who may decide
 
 - At a **human** gate, the `gate_decision` MUST come from an authenticated person on the gate's `reviewers` list. The gate component publishes on that person's behalf (`as_principal` in the reference binding) and the server records the person, not the component, as the producer. The server MUST reject decisions from anyone else.

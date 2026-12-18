@@ -121,7 +121,7 @@ The server MUST check every publish and claim against the session's grants and f
 | finisher | `release`, `flag_change` (create, and re-enable when a fix ships) | `release` | `gates/check` |
 | observer *(proposed)* | `finding`, `feedback` (kind `metric_shift` only) | — | — |
 
-Every role may call `ping`, `session/close`, `subscriptions/set`, `records/get`, `records/query`, `spec/get`, `spec/scenario` and `flags/list`. A factory configuration MAY narrow grants. It MUST NOT widen them so that a role could validate its own work or decide at a human gate without a person.
+Every role may call `ping`, `session/close`, `subscriptions/set`, `records/get`, `records/query`, `spec/get`, `spec/scenario` and `flags/list`. Every role but `gate` may call `budgets/reserve` and `budgets/settle` for its own runs. A factory configuration MAY narrow grants. It MUST NOT widen them so that a role could validate its own work or decide at a human gate without a person.
 
 ## Methods
 
@@ -150,6 +150,8 @@ All methods are JSON-RPC 2.0. Requests go from component to server unless marked
 | `control/resume` | `scope`, `target?` | `{}` | |
 | `control/policy` | — | `{policies, gates}` | |
 | `components/trigger` | `component`, `guidance`, `scenario_ids?` | `{event_id}` | Architect sessions (and people through the control plane) only. Starts a run of the named finder with this guidance. See [plugins/](../plugins/README.md#9-architect-triggers). |
+| `budgets/reserve` | `component`, `estimate`, `environment?`, `change?`, `item_id?`, `hold_id?` | `{reservation_id, remaining}` | Before a plugin run. Fails with `over_budget` or `paused`. See [control-plane/](../control-plane/README.md#budgets). |
+| `budgets/settle` | `reservation_id`, `usage?` | `{}` | After the run. `usage` is the plugin's, with environment units under `environment`. |
 
 ### Notifications (server to component)
 
@@ -166,7 +168,7 @@ All methods are JSON-RPC 2.0. Requests go from component to server unless marked
 
 ### Events
 
-Every `event` record is written by the server. Its `body.kind` says what happened and `body.data` carries the details. The kinds below have required `data` fields in [`event.schema.json`](../schema/2026-12-17/event.schema.json); the last three are *proposed* by [docs/rfc-measuring-and-hill-climbing.md](../docs/rfc-measuring-and-hill-climbing.md) (changes 2, 7 and 16).
+Every `event` record is written by the server. Its `body.kind` says what happened and `body.data` carries the details. The kinds below have required `data` fields in [`event.schema.json`](../schema/2026-12-17/event.schema.json); `record_rejected`, `train_departed` and `config_revised` are *proposed* by [docs/rfc-measuring-and-hill-climbing.md](../docs/rfc-measuring-and-hill-climbing.md) (changes 2, 7 and 16).
 
 | Kind | Required `data` | Optional `data` | Written when |
 |---|---|---|---|
@@ -176,6 +178,11 @@ Every `event` record is written by the server. Its `body.kind` says what happene
 | `train_departed` | `train_id`, `sequence`, `scheduled_at`, `departed_at`, `release_ids` (may be empty) | `scorecard` | Every scheduled train, empty or not. |
 | `component_triggered` | `component`, `guidance` | `scenario_ids`, `by` | An architect triggers a finder with `components/trigger`. `subject_id` is the target component's name. |
 | `config_revised` | `revision`, `parent_revision`, `commit`, `knob` | `value`, `task_id`, `restores_revision` | The factory configuration changes. |
+| `budget_reserved` | `reservation_id`, `component`, `amounts`, `budget_ids` | `environment`, `change` | A reservation fits every budget that applies. |
+| `budget_spent` | `reservation_id`, `component`, `amounts`, `budget_ids` | `reserved`, `environment`, `change` | A run is settled. `amounts` is its reported usage, or its reservation if it reported none. |
+| `budget_exceeded` | `budget_id`, `unit`, `limit`, `spent`, `on_exceed` | `requested`, `overrun`, `reservation_id`, `component`, `environment`, `change` | A reservation does not fit, or settled usage passes a limit. The subject of a [budget hold](../gates/README.md#budget-holds). |
+
+Budget events name the component as `subject_id` and carry the scenarios of the claimed item, if there is one.
 
 ## Publishing and subscribing
 
@@ -229,6 +236,7 @@ Errors use JSON-RPC error objects. Besides the standard codes, the protocol defi
 | -32008 | `stale_spec_revision` | A spec change was written against an older spec revision. |
 | -32009 | `not_found` | No such record, lease or request. |
 | -32010 | `conflict` | The request conflicts with current state, for example a train that doesn't move forward. |
+| -32011 | `over_budget` | The run does not fit a budget. `data` has `budget_id`, `on_exceed` and, for a hold, `hold_id`. |
 
 ## Deployment
 

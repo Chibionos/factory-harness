@@ -80,6 +80,12 @@ A claim is what the executor thinks changed. A validation is what a different co
 
 A passing task validation MUST cover each assigned criterion with evidence. For a task with source findings it MUST include a confirmed gap with before and after observations. A verdict without that proof MUST NOT advance the task. The [validator contract](validators/) defines the no-finding exception and the mapping from plugin output to records.
 
+### Budgets
+
+A run spends in two ways. Its agents use models, and its checks cause side effects in the system under test, such as test charges in a payment sandbox. A factory MAY cap both with [budgets](control-plane/README.md#budgets): factory-wide per period, per environment, per component, per change and per run. A run must fit every budget that applies. The host reserves an estimate before the run and settles the reported usage after it, and the server records both in the ledger.
+
+A run that does not fit is paused or held for a person. It is never replaced by a cheaper plan or skipped silently. A budget hold reuses the gate machinery but is not a gate at a handoff.
+
 ## Status of this document
 
 This is a draft. Anything may change before the first stable revision. Sections marked **Open** are known gaps that are not yet designed.
@@ -106,6 +112,8 @@ JSON Schemas use draft 2020-12. Where prose and a schema disagree, the schema wi
 | **Handoff** | A point where work passes from one stage to the next. There are eight: `intake`, `dispatch`, `submission`, `verdict`, `release`, `publish`, `flag_flip`, `spec_change`. |
 | **Gate** | A hold at a handoff that needs an approval (human or automated) before work continues. |
 | **Lease** | Time-limited, exclusive claim on a piece of work by one component. |
+| **Environment** | A system under test that runs act on, such as a staging site or a payment sandbox. Named in the composition. |
+| **Budget** | A limit on what runs may spend: `agent` budgets count the factory's own model use, `environment` budgets count side effects in an environment. Exceeding one pauses work or holds it for a person. |
 | **Release train** | The fixed schedule on which validated work ships, every 8 hours by default. |
 | **Feature flag** | A switch bound to one scenario behind which shipped changes sit. The only way to undo a shipped change. |
 | **Plugin** | A separately built piece that does one role's work, or keeps the spec (`spec_store`), or delivers answers (`sink`). A folder with `plugin.json` and a program that reads one JSON document on stdin and writes one on stdout. See [plugins/](plugins/README.md). |
