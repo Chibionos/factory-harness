@@ -1,5 +1,8 @@
 {
   "fp": "2026-12-17",
+  "profiles": [
+    "factory-budgets/1"
+  ],
   "server": {
     "name": "minimal-factory",
     "host": "127.0.0.1",
@@ -44,7 +47,8 @@
         "scope": "environment",
         "target": "payments-sandbox",
         "period": "day",
-        "on_exceed": "pause"
+        "on_exceed": "pause",
+        "hard": true
       },
       "sandbox-charges-per-change": {
         "kind": "environment",

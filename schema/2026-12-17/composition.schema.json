@@ -5,6 +5,14 @@
   "description": "The part of a factory configuration that puts plugins together. Implementations MAY add keys.",
   "type": "object",
   "properties": {
+    "profiles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      },
+      "description": "Optional profiles this composition opts into, e.g. factory-budgets/1 (see control-plane/budgets.md)."
+    },
     "libraries": {
       "type": "array",
       "items": {
@@ -64,7 +72,7 @@
           },
           "environment": {
             "type": "string",
-            "description": "The environment under test this component's runs act on, e.g. payments-sandbox. Environment budgets for it apply."
+            "description": "Budgets profile (factory-budgets/1). The environment under test this component's runs act on, e.g. payments-sandbox. Environment budgets for it apply."
           }
         }
       }
@@ -91,7 +99,7 @@
     },
     "budgets": {
       "type": "object",
-      "description": "Spending limits by budget ID. The same shape is used by policies.budgets in a server's factory configuration. See control-plane/README.md#budgets.",
+      "description": "Budgets profile (factory-budgets/1). Spending limits by budget ID. The same shape is used by policies.budgets in a server's factory configuration. A conforming budget is a declared limit, not proof of enforcement. See control-plane/budgets.md.",
       "propertyNames": {
         "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
       },
@@ -184,6 +192,11 @@
             }
           },
           "additionalProperties": false
+        },
+        "hard": {
+          "type": "boolean",
+          "default": false,
+          "description": "Environment budgets only. True asks for a hard cap enforced at the operation boundary, not from plugin-reported usage. A server that cannot enforce it there rejects the configuration."
         }
       },
       "additionalProperties": false,
@@ -287,8 +300,53 @@
               "escalate"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "hard": {
+                "const": true
+              }
+            },
+            "required": [
+              "hard"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "environment"
+              }
+            }
+          }
         }
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "budgets": {
+            "minProperties": 1
+          }
+        },
+        "required": [
+          "budgets"
+        ]
+      },
+      "then": {
+        "required": [
+          "profiles"
+        ],
+        "properties": {
+          "profiles": {
+            "contains": {
+              "const": "factory-budgets/1"
+            }
+          }
+        }
+      }
+    }
+  ]
 }

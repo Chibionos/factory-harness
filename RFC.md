@@ -8,6 +8,7 @@
 | **Reference implementation** | [`reference/`](reference/) |
 | **Plugin contract** | [`plugins/`](plugins/README.md) (`factory-plugin/1`) |
 | **Assembly** | [Library and Architect profile](plugins/assembly.md) (`factory-assembly/1`) |
+| **Budgets** | [Agent and environment spend profile](control-plane/budgets.md) (`factory-budgets/1`) |
 | **Try it** | [One working factory](examples/assembly/) · [Brief for a coding agent](plugins/build.md) |
 
 ## Abstract
@@ -82,9 +83,7 @@ A passing task validation MUST cover each assigned criterion with evidence. For 
 
 ### Budgets
 
-A run spends in two ways. Its agents use models, and its checks cause side effects in the system under test, such as test charges in a payment sandbox. A factory MAY cap both with [budgets](control-plane/README.md#budgets): factory-wide per period, per environment, per component, per change and per run. A run must fit every budget that applies. The host reserves an estimate before the run and settles the reported usage after it, and the server records both in the ledger.
-
-A run that does not fit is paused or held for a person. It is never replaced by a cheaper plan or skipped silently. A budget hold reuses the gate machinery but is not a gate at a handoff.
+A run spends in two ways. Its agents use models, and its checks cause side effects in the system under test, such as test charges in a payment sandbox. The optional [budgets profile](control-plane/budgets.md) (`factory-budgets/1`) lets a factory declare limits on both, reserve and settle spend around each run, and pause or hold work that does not fit. It also says what a server must prove before it claims to enforce a limit. Without the profile, the core has no budget rules.
 
 ## Status of this document
 
@@ -112,8 +111,8 @@ JSON Schemas use draft 2020-12. Where prose and a schema disagree, the schema wi
 | **Handoff** | A point where work passes from one stage to the next. There are eight: `intake`, `dispatch`, `submission`, `verdict`, `release`, `publish`, `flag_flip`, `spec_change`. |
 | **Gate** | A hold at a handoff that needs an approval (human or automated) before work continues. |
 | **Lease** | Time-limited, exclusive claim on a piece of work by one component. |
-| **Environment** | A system under test that runs act on, such as a staging site or a payment sandbox. Named in the composition. |
-| **Budget** | A limit on what runs may spend: `agent` budgets count the factory's own model use, `environment` budgets count side effects in an environment. Exceeding one pauses work or holds it for a person. |
+| **Environment** | A system under test that runs act on, such as a staging site or a payment sandbox. Named in the composition under the budgets profile. |
+| **Budget** | *Optional profile.* A declared limit on what runs may spend: `agent` budgets count the factory's own model use, `environment` budgets count side effects in an environment. See [control-plane/budgets.md](control-plane/budgets.md). |
 | **Release train** | The fixed schedule on which validated work ships, every 8 hours by default. |
 | **Feature flag** | A switch bound to one scenario behind which shipped changes sit. The only way to undo a shipped change. |
 | **Plugin** | A separately built piece that does one role's work, or keeps the spec (`spec_store`), or delivers answers (`sink`). A folder with `plugin.json` and a program that reads one JSON document on stdin and writes one on stdout. See [plugins/](plugins/README.md). |
@@ -243,6 +242,7 @@ Items here are not designed yet, or are proposed and not yet accepted. Decided i
 - **Factory report.** A standard format for the human-readable factory report is suggested but not normative.
 - **Measuring and hill climbing (proposed).** The observer role, the measurement catalog, the bench and the hill-climbing loop are proposed in [docs/rfc-measuring-and-hill-climbing.md](docs/rfc-measuring-and-hill-climbing.md). Its sixteen protocol additions (section 7 there) now have schemas in [`schema/2026-12-17/`](schema/2026-12-17/); they are optional and additive, so they do not need a new revision. No server or component enforces them yet. Its open questions are in its section 8.
 - **Plugin libraries.** The assembly profile resolves local folders and pins exact plugin versions. Signed distribution, version ranges, a shared registry and long-running plugins remain open.
+- **Budgets.** The [budgets profile](control-plane/budgets.md) is opt-in and says what a server must prove before it advertises enforced budgets. A reconciliation method, how an operation boundary reports its count, and hard caps on agent spend remain open. The reference server does not implement the profile.
 - **Decision models at the gates (proposed).** The decision interface, the decider ladder and decision traces are proposed in [docs/rfc-decision-models.md](docs/rfc-decision-models.md), with schemas in [`common.schema.json`](schema/2026-12-17/common.schema.json) (`DecisionQuestion`, `DecisionAnswer`, `DecisionTrace`) and [`decider-policy.schema.json`](schema/2026-12-17/decider-policy.schema.json). Its open questions are in its section 11.
 
 ## 11. Decided in this revision

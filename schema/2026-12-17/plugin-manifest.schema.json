@@ -105,7 +105,7 @@
     },
     "consumes": {
       "type": "object",
-      "description": "What a run may spend. See control-plane/README.md#budgets.",
+      "description": "Budgets profile (factory-budgets/1). What a run may spend. See control-plane/budgets.md.",
       "properties": {
         "environment": {
           "type": "array",

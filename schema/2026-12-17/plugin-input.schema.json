@@ -120,7 +120,7 @@
     },
     "budget": {
       "type": "object",
-      "description": "Set when the factory has budgets. The plugin SHOULD stop within remaining.",
+      "description": "Budgets profile (factory-budgets/1). Set by the host for every run under the profile. The plugin SHOULD stop within remaining.",
       "required": [
         "remaining"
       ],

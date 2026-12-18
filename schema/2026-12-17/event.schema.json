@@ -477,10 +477,28 @@
                   },
                   "amounts": {
                     "$ref": "common.schema.json#/$defs/BudgetAmounts",
-                    "description": "The reported usage, or the reservation when the run reported none."
+                    "description": "What counts as spent. basis says where it came from."
                   },
                   "reserved": {
                     "$ref": "common.schema.json#/$defs/BudgetAmounts"
+                  },
+                  "basis": {
+                    "enum": [
+                      "reported",
+                      "metered",
+                      "unsettled",
+                      "reconciled"
+                    ],
+                    "default": "reported",
+                    "description": "reported: the plugin's usage, or the reservation if it reported none. metered: the operation boundary's count for a hard budget. unsettled: the full reservation, after the lease or reservation expired without a settle. reconciled: a corrected amount that replaces the earlier budget_spent for the same reservation."
+                  },
+                  "reported": {
+                    "$ref": "common.schema.json#/$defs/BudgetAmounts",
+                    "description": "The plugin's reported usage, when amounts came from elsewhere."
+                  },
+                  "metered": {
+                    "$ref": "common.schema.json#/$defs/BudgetAmounts",
+                    "description": "The operation boundary's count, for hard budgets."
                   }
                 }
               }
