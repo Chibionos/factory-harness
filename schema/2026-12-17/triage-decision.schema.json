@@ -53,6 +53,9 @@
         "rationale": {
           "type": "string",
           "minLength": 1
+        },
+        "decision_traces": {
+          "$ref": "common.schema.json#/$defs/DecisionTraces"
         }
       },
       "additionalProperties": false,

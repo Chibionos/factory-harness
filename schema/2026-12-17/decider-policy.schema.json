@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/decider-policy.schema.json",
+  "title": "Decider policy",
+  "description": "Configuration of one decider: the question, the state it reads, the ladder of tiers and what to do when every tier is unsure. Used as gates[].decider and decision_points[].decider in the factory configuration. See docs/rfc-decision-models.md section 5.",
+  "$defs": {
+    "Decider": {
+      "type": "object",
+      "required": [
+        "question",
+        "state",
+        "tiers",
+        "on_unsure"
+      ],
+      "properties": {
+        "question": {
+          "$ref": "common.schema.json#/$defs/DecisionQuestion"
+        },
+        "state": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "anyOf": [
+              {
+                "enum": [
+                  "subject",
+                  "scenario",
+                  "criteria",
+                  "finding",
+                  "task",
+                  "result",
+                  "validation",
+                  "open_findings_same_fingerprint",
+                  "open_tasks_same_scenario",
+                  "candidate_scenarios",
+                  "lanes"
+                ]
+              },
+              {
+                "pattern": "^[a-z0-9.-]+/[a-z0-9_-]+$"
+              }
+            ]
+          }
+        },
+        "tiers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "tier",
+              "model"
+            ],
+            "properties": {
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "decision_model",
+                  "llm"
+                ]
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "yes_at_least": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.85
+              },
+              "no_at_most": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.15
+              },
+              "min_confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.8
+              },
+              "min_confidence_for": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "noul_outcomes": {
+          "type": "object",
+          "required": [
+            "yes",
+            "no"
+          ],
+          "properties": {
+            "yes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "no": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "score_outcomes": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[0-9](-[0-9])?$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Level index or inclusive range (\"0-1\") to outcome. Every level MUST map to exactly one outcome."
+        },
+        "on_unsure": {
+          "type": "string",
+          "enum": [
+            "human",
+            "hold",
+            "reject",
+            "return"
+          ]
+        },
+        "human": {
+          "type": "object",
+          "required": [
+            "reviewers"
+          ],
+          "properties": {
+            "reviewers": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "quorum": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "timeout_hours": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "default": 24
+            }
+          },
+          "additionalProperties": false
+        },
+        "audit_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.05
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "on_unsure": {
+                "const": "human"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "human"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "question": {
+                "properties": {
+                  "type": {
+                    "const": "noul"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "noul_outcomes"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "question": {
+                "properties": {
+                  "type": {
+                    "const": "score"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "score_outcomes"
+            ]
+          }
+        }
+      ]
+    },
+    "DecisionPoint": {
+      "type": "object",
+      "required": [
+        "id",
+        "decider"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^([a-z]+:[a-z_]+|[a-z0-9.-]+/[a-z0-9_:-]+)$"
+        },
+        "decider": {
+          "$ref": "#/$defs/Decider"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "decision_points": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DecisionPoint"
+      }
+    }
+  }
+}

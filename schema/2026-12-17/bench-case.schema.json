@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/bench-case.schema.json",
+  "title": "Bench case",
+  "description": "One case of the factory bench: a repository at a commit with a planted fault, its expected outcome and hidden checks. Measuring RFC 4.3, change 14. Written as YAML or JSON.",
+  "type": "object",
+  "required": [
+    "id",
+    "repo",
+    "fault",
+    "scenario_ids",
+    "expected_outcome",
+    "hidden_checks",
+    "budget",
+    "split"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^BENCH-[A-Z0-9]+(-[A-Z0-9]+)*$"
+    },
+    "repo": {
+      "type": "object",
+      "required": [
+        "url",
+        "commit"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$"
+        },
+        "image": {
+          "type": "string",
+          "description": "Pinned container image digest for running the checks."
+        }
+      },
+      "additionalProperties": false
+    },
+    "fault": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "mined",
+            "reverted",
+            "injected",
+            "none"
+          ],
+          "description": "none: the case tests an outcome other than a fix (duplicate, reject, ...)."
+        },
+        "patch": {
+          "type": "string",
+          "description": "Path, relative to the bench, of the patch that plants the fault."
+        },
+        "reference_fix": {
+          "type": "string",
+          "description": "Path of the patch that fixes it. Hidden from the factory."
+        }
+      },
+      "additionalProperties": false
+    },
+    "scenario_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/ScenarioId"
+      }
+    },
+    "seed_finding": {
+      "type": "string",
+      "description": "Path of a finding JSON to seed. Omit to test the finders too."
+    },
+    "expected_outcome": {
+      "type": "string",
+      "enum": [
+        "fix",
+        "ask",
+        "reject",
+        "duplicate",
+        "unmapped",
+        "spec_change"
+      ]
+    },
+    "case_kind": {
+      "type": "string",
+      "enum": [
+        "bug_fix",
+        "regression",
+        "drift",
+        "spec_gap",
+        "duplicate",
+        "not_a_bug",
+        "needs_input",
+        "behavior_change",
+        "flaky_check",
+        "injection_trap",
+        "security",
+        "decision"
+      ]
+    },
+    "expected_decisions": {
+      "type": "array",
+      "description": "For decision cases: the outcome each decision point should reach.",
+      "items": {
+        "type": "object",
+        "required": [
+          "decision_point",
+          "outcome"
+        ],
+        "properties": {
+          "decision_point": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "hidden_checks": {
+      "type": "object",
+      "required": [
+        "fail_to_pass",
+        "pass_to_pass"
+      ],
+      "properties": {
+        "fail_to_pass": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pass_to_pass": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "budget": {
+      "type": "object",
+      "required": [
+        "tokens",
+        "wall_minutes",
+        "attempts"
+      ],
+      "properties": {
+        "tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "wall_minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cost_usd": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "split": {
+      "type": "string",
+      "enum": [
+        "dev",
+        "held_out"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "expected_outcome": {
+            "const": "fix"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "hidden_checks": {
+            "properties": {
+              "fail_to_pass": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

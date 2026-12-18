@@ -31,7 +31,10 @@
             "component_left",
             "control_changed",
             "spec_revised",
-            "flag_flipped"
+            "flag_flipped",
+            "record_rejected",
+            "train_departed",
+            "config_revised"
           ]
         },
         "subject_id": {
@@ -47,10 +50,287 @@
           "type": "string"
         },
         "data": {
-          "type": "object"
+          "type": "object",
+          "description": "Kind-specific data. Required fields per kind are listed in server/README.md#events."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "gate_requested"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "gate_id",
+                  "gate_kind",
+                  "handoff"
+                ],
+                "properties": {
+                  "gate_id": {
+                    "type": "string"
+                  },
+                  "gate_kind": {
+                    "type": "string",
+                    "enum": [
+                      "human",
+                      "automated"
+                    ]
+                  },
+                  "handoff": {
+                    "$ref": "common.schema.json#/$defs/Handoff"
+                  },
+                  "escalated_from": {
+                    "type": "string",
+                    "enum": [
+                      "automated"
+                    ],
+                    "description": "Set when an automated gate's decider was unsure and escalated to people."
+                  },
+                  "advice": {
+                    "$ref": "common.schema.json#/$defs/DecisionTrace",
+                    "description": "A decider's advisory trace shown to people at a human gate. Never a decision."
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "gate_resolved"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "gate_id",
+                  "gate_kind",
+                  "handoff",
+                  "decision",
+                  "timed_out"
+                ],
+                "properties": {
+                  "gate_id": {
+                    "type": "string"
+                  },
+                  "gate_kind": {
+                    "type": "string",
+                    "enum": [
+                      "human",
+                      "automated"
+                    ]
+                  },
+                  "handoff": {
+                    "$ref": "common.schema.json#/$defs/Handoff"
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "approve",
+                      "reject",
+                      "request_changes",
+                      "timeout"
+                    ]
+                  },
+                  "timed_out": {
+                    "type": "boolean"
+                  },
+                  "decided_by_tier": {
+                    "$ref": "common.schema.json#/$defs/DecisionTier"
+                  },
+                  "gate_decision_id": {
+                    "$ref": "common.schema.json#/$defs/RecordId"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "record_rejected"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "error_code",
+                  "error_name",
+                  "rule",
+                  "record_type"
+                ],
+                "properties": {
+                  "error_code": {
+                    "type": "integer"
+                  },
+                  "error_name": {
+                    "type": "string"
+                  },
+                  "rule": {
+                    "type": "string",
+                    "description": "The rule that refused it, e.g. validator_independence, missing_scenario, deprecated_scenario, undeclared_behavior_change, stale_spec_revision, forbidden_grant."
+                  },
+                  "record_type": {
+                    "type": "string"
+                  },
+                  "producer_component_id": {
+                    "type": "string"
+                  },
+                  "record_digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "train_departed"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "train_id",
+                  "sequence",
+                  "scheduled_at",
+                  "departed_at",
+                  "release_ids"
+                ],
+                "properties": {
+                  "train_id": {
+                    "type": "string"
+                  },
+                  "sequence": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "scheduled_at": {
+                    "$ref": "common.schema.json#/$defs/Timestamp"
+                  },
+                  "departed_at": {
+                    "$ref": "common.schema.json#/$defs/Timestamp"
+                  },
+                  "release_ids": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/RecordId"
+                    },
+                    "description": "Empty for an empty train."
+                  },
+                  "scorecard": {
+                    "$ref": "common.schema.json#/$defs/ExternalRef",
+                    "description": "The observer's scorecard for this train (change 13)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "config_revised"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "revision",
+                  "parent_revision",
+                  "commit",
+                  "knob"
+                ],
+                "properties": {
+                  "revision": {
+                    "$ref": "common.schema.json#/$defs/ConfigRevision"
+                  },
+                  "parent_revision": {
+                    "$ref": "common.schema.json#/$defs/ConfigRevision"
+                  },
+                  "commit": {
+                    "type": "string",
+                    "minLength": 7
+                  },
+                  "knob": {
+                    "type": "string",
+                    "description": "Dotted path of the setting changed, e.g. gates.auto-verdict.decider.tiers.0.min_confidence."
+                  },
+                  "value": {
+                    "description": "The new value."
+                  },
+                  "task_id": {
+                    "$ref": "common.schema.json#/$defs/RecordId"
+                  },
+                  "restores_revision": {
+                    "$ref": "common.schema.json#/$defs/ConfigRevision",
+                    "description": "Set when this revision undoes a change by restoring an earlier value."
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "id": {
       "type": "string",

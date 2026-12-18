@@ -5,6 +5,96 @@
   "allOf": [
     {
       "$ref": "envelope.schema.json"
+    },
+    {
+      "if": {
+        "properties": {
+          "body": {
+            "properties": {
+              "decision_trace": {
+                "properties": {
+                  "decided_by": {
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "human"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "tier"
+                    ]
+                  }
+                },
+                "required": [
+                  "decided_by"
+                ]
+              }
+            },
+            "required": [
+              "decision_trace"
+            ]
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "then": {
+        "properties": {
+          "producer": {
+            "required": [
+              "principal"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "body": {
+            "properties": {
+              "decision_trace": {
+                "properties": {
+                  "decided_by": {
+                    "properties": {
+                      "tier": {
+                        "enum": [
+                          "decision_model",
+                          "llm",
+                          "policy"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "tier"
+                    ]
+                  }
+                },
+                "required": [
+                  "decided_by"
+                ]
+              }
+            },
+            "required": [
+              "decision_trace"
+            ]
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "then": {
+        "properties": {
+          "producer": {
+            "required": [
+              "component_id"
+            ]
+          }
+        }
+      }
     }
   ],
   "properties": {
@@ -50,6 +140,10 @@
             "type": "string"
           },
           "description": "Conditions attached to an approval, e.g. release behind a flag."
+        },
+        "decision_trace": {
+          "$ref": "common.schema.json#/$defs/DecisionTrace",
+          "description": "How the decision was made, when a decider took part (docs/rfc-decision-models.md)."
         }
       },
       "additionalProperties": false

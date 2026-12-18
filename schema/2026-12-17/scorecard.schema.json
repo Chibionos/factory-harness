@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/scorecard.schema.json",
+  "title": "Scorecard",
+  "description": "The observer's per-train scorecard, attached to the train_departed event and the train's releases as an ExternalRef (kind artifact). Measuring RFC section 5, change 13.",
+  "type": "object",
+  "required": [
+    "train",
+    "window",
+    "metric_definitions_revision",
+    "factory_config_revision",
+    "north_star",
+    "guardrails",
+    "slowest_stage",
+    "crossings"
+  ],
+  "properties": {
+    "train": {
+      "type": "object",
+      "required": [
+        "id",
+        "sequence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        },
+        "to": {
+          "$ref": "common.schema.json#/$defs/Timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "metric_definitions_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "factory_config_revision": {
+      "$ref": "common.schema.json#/$defs/ConfigRevision"
+    },
+    "north_star": {
+      "type": "object",
+      "required": [
+        "metric",
+        "p50_hours",
+        "p90_hours"
+      ],
+      "properties": {
+        "metric": {
+          "const": "time_to_verified_fix"
+        },
+        "p50_hours": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "p90_hours": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "trend_7d": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "trend_28d": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "guardrails": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric",
+          "status"
+        ],
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "limit_rule": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "warn",
+              "breached",
+              "no_data"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "slowest_stage": {
+      "type": "object",
+      "required": [
+        "stage"
+      ],
+      "properties": {
+        "stage": {
+          "type": "string",
+          "enum": [
+            "triage",
+            "execute",
+            "validate",
+            "gate",
+            "release"
+          ]
+        },
+        "p90_wait_hours": {
+          "type": "number",
+          "minimum": 0
+        },
+        "p90_work_hours": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "crossings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric",
+          "observed",
+          "limit"
+        ],
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "observed": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "scenario_id": {
+            "$ref": "common.schema.json#/$defs/ScenarioId"
+          },
+          "feedback_id": {
+            "$ref": "common.schema.json#/$defs/RecordId"
+          },
+          "finding_id": {
+            "$ref": "common.schema.json#/$defs/RecordId"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "deciders": {
+      "type": "array",
+      "description": "Per decision point (docs/rfc-decision-models.md section 8).",
+      "items": {
+        "type": "object",
+        "required": [
+          "decision_point",
+          "decisions",
+          "fallback_rate"
+        ],
+        "properties": {
+          "decision_point": {
+            "type": "string"
+          },
+          "decisions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fallback_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "human_escalation_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "tier1_agreement": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "tier1_ece": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "overturned_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "p90_latency_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cost_usd": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "hill_climbing": {
+      "type": "object",
+      "properties": {
+        "winners": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/RecordId"
+          }
+        },
+        "losers": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/RecordId"
+          }
+        },
+        "pending_gate": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/RecordId"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

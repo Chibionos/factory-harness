@@ -39,6 +39,9 @@
         "reason": {
           "type": "string",
           "minLength": 1
+        },
+        "decision_traces": {
+          "$ref": "common.schema.json#/$defs/DecisionTraces"
         }
       },
       "additionalProperties": false
@@ -47,5 +50,6 @@
       "type": "string",
       "pattern": "^spc_[0-9A-HJKMNP-TV-Z]{26}$"
     }
-  }
+  },
+  "description": "A change to the spec. A spec_change that settles drift or unmapped findings SHOULD link them with rel derived_from (change 5)."
 }

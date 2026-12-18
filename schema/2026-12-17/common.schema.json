@@ -16,7 +16,7 @@
     "ScenarioId": {
       "type": "string",
       "pattern": "^SCN-[A-Z0-9]+(-[A-Z0-9]+)*$",
-      "description": "Stable, human-readable scenario identifier, e.g. SCN-CHECKOUT-PAY-CARD."
+      "description": "Stable, human-readable scenario identifier, e.g. SCN-CHECKOUT-PAY-CARD. IDs starting SCN-FACTORY- are reserved for the factory's own scenarios, which hold observer and decider thresholds (measuring RFC change 9)."
     },
     "CriterionId": {
       "type": "string",
@@ -288,6 +288,537 @@
       "type": "string",
       "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
       "description": "Feature flag key, e.g. checkout.pay-card.double-submit-guard."
+    },
+    "ConfigRevision": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Monotonic factory configuration revision kept by the server (measuring RFC change 12, 16)."
+    },
+    "Usage": {
+      "type": "object",
+      "description": "What producing this record cost, as reported by its producer (measuring RFC change 1). A claim, not a measurement.",
+      "properties": {
+        "model": {
+          "type": "string",
+          "description": "Model ID in the provider's namespace, e.g. typesafe-ai/jev."
+        },
+        "input_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wall_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost_usd": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "DecisionType": {
+      "type": "string",
+      "enum": [
+        "noul",
+        "choice",
+        "score"
+      ],
+      "description": "The three question types decision models share. noul: yes/no, answered with P(yes). choice: one option of a named set. score: a level on an ordered scale. See docs/rfc-decision-models.md."
+    },
+    "DecisionQuestion": {
+      "type": "object",
+      "required": [
+        "name",
+        "type",
+        "instructions"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "type": {
+          "$ref": "common.schema.json#/$defs/DecisionType"
+        },
+        "instructions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "criteria": {
+          "description": "noul: optional {true, false}. choice: option key -> description, 1 to 255 keys. score: 2 to 10 level labels, lowest first."
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "noul"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "criteria": {
+                "type": "object",
+                "properties": {
+                  "true": {
+                    "type": "string"
+                  },
+                  "false": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "choice"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "criteria"
+            ],
+            "properties": {
+              "criteria": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 255,
+                "propertyNames": {
+                  "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "score"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "criteria"
+            ],
+            "properties": {
+              "criteria": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 10,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "DecisionAnswer": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "description": "One tier's answer, in the same shape whichever model gave it.",
+      "properties": {
+        "type": {
+          "$ref": "common.schema.json#/$defs/DecisionType"
+        },
+        "noul": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "P(yes). noul only."
+        },
+        "choice": {
+          "type": "string",
+          "description": "Selected option key. choice only."
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Expected level index. score only."
+        },
+        "confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Concentration of probabilities for choice and score. null when the model gives none (any LLM). Never treat null as high."
+        },
+        "probabilities": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "abstained": {
+          "type": "boolean",
+          "description": "True when an LLM tier picked the added abstain option."
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "noul"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "noul"
+                ]
+              },
+              {
+                "required": [
+                  "abstained"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "choice"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "choice"
+                ]
+              },
+              {
+                "required": [
+                  "abstained"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "score"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "score"
+                ]
+              },
+              {
+                "required": [
+                  "abstained"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "DecisionTier": {
+      "type": "string",
+      "enum": [
+        "decision_model",
+        "llm",
+        "human",
+        "policy"
+      ],
+      "description": "decision_model: tier 1. llm: tier 2. human: a person decided after the model tiers were unsure. policy: the decider's on_unsure outcome (hold, reject, return)."
+    },
+    "DecisionAttempt": {
+      "type": "object",
+      "required": [
+        "tier",
+        "model",
+        "outcome",
+        "latency_ms"
+      ],
+      "properties": {
+        "tier": {
+          "type": "string",
+          "enum": [
+            "decision_model",
+            "llm"
+          ]
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "answer": {
+          "$ref": "common.schema.json#/$defs/DecisionAnswer"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "decided",
+            "unsure",
+            "refused",
+            "error"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "noul_in_band",
+            "confidence_below",
+            "confidence_unavailable",
+            "abstained",
+            "refused",
+            "timeout",
+            "malformed",
+            "provider_error"
+          ]
+        },
+        "latency_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "usage": {
+          "$ref": "common.schema.json#/$defs/Usage"
+        },
+        "audit": {
+          "type": "boolean",
+          "default": false,
+          "description": "True for an audit sample: recorded, never changes the outcome."
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "decided"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "answer"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "unsure",
+                  "refused",
+                  "error"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      ]
+    },
+    "DecisionTrace": {
+      "type": "object",
+      "required": [
+        "decision_point",
+        "question",
+        "state_digest",
+        "decided_by",
+        "outcome",
+        "attempts",
+        "thresholds",
+        "fell_back"
+      ],
+      "description": "How one decision was made: every tier's attempt, which tier decided, and the thresholds in force. See docs/rfc-decision-models.md section 7.",
+      "properties": {
+        "decision_point": {
+          "type": "string",
+          "pattern": "^(gate:[A-Za-z0-9._-]+|[a-z]+:[a-z_]+|[a-z0-9.-]+/[a-z0-9_:-]+)$",
+          "description": "gate:<gate_id>, a well-known ID such as triage:outcome, or a namespaced ID."
+        },
+        "question": {
+          "$ref": "common.schema.json#/$defs/DecisionQuestion"
+        },
+        "state_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "decided_by": {
+          "type": "object",
+          "required": [
+            "tier"
+          ],
+          "properties": {
+            "tier": {
+              "$ref": "common.schema.json#/$defs/DecisionTier"
+            },
+            "model": {
+              "type": "string"
+            },
+            "principal": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "tier": {
+                    "enum": [
+                      "decision_model",
+                      "llm"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "model"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "tier": {
+                    "const": "human"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "principal"
+                ]
+              }
+            }
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The outcome the decision point took; for a gate, equal to body.decision."
+        },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/DecisionAttempt"
+          }
+        },
+        "thresholds": {
+          "type": "object",
+          "description": "Thresholds in force, copied from the decider policy.",
+          "properties": {
+            "yes_at_least": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "no_at_most": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "min_confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "min_confidence_for": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "fell_back": {
+          "type": "boolean"
+        },
+        "policy_ref": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DecisionTraces": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/DecisionTrace"
+      },
+      "description": "Decisions that produced this record, one per decision point (docs/rfc-decision-models.md)."
+    },
+    "TaskKind": {
+      "type": "string",
+      "description": "Recommended kinds (measuring RFC change 6) plus the earlier ones and namespaced kinds.",
+      "anyOf": [
+        {
+          "enum": [
+            "fix",
+            "regression_fix",
+            "drift_fix",
+            "feature",
+            "chore",
+            "factory",
+            "cleanup",
+            "investigation",
+            "test",
+            "docs"
+          ]
+        },
+        {
+          "pattern": "^[a-z0-9.-]+/[a-z0-9_-]+$"
+        }
+      ]
     }
   }
 }

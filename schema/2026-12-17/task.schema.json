@@ -29,22 +29,7 @@
           "maxLength": 200
         },
         "kind": {
-          "type": "string",
-          "anyOf": [
-            {
-              "enum": [
-                "fix",
-                "feature",
-                "cleanup",
-                "investigation",
-                "test",
-                "docs"
-              ]
-            },
-            {
-              "pattern": "^[a-z0-9.-]+/[a-z0-9_-]+$"
-            }
-          ]
+          "$ref": "common.schema.json#/$defs/TaskKind"
         },
         "goal": {
           "type": "string",
@@ -99,9 +84,55 @@
           "items": {
             "$ref": "common.schema.json#/$defs/ExternalRef"
           }
+        },
+        "decision_traces": {
+          "$ref": "common.schema.json#/$defs/DecisionTraces"
+        },
+        "factory_change": {
+          "type": "object",
+          "required": [
+            "knob",
+            "value",
+            "baseline_config_revision"
+          ],
+          "description": "Required on a task of kind factory: the one knob the candidate changes (measuring RFC 4.5).",
+          "properties": {
+            "knob": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value": {},
+            "baseline_config_revision": {
+              "$ref": "common.schema.json#/$defs/ConfigRevision"
+            },
+            "big_jump": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "additionalProperties": false
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "factory"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "factory_change"
+            ]
+          }
+        }
+      ]
     },
     "id": {
       "type": "string",

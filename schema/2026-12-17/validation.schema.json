@@ -122,6 +122,20 @@
                 "items": {
                   "$ref": "common.schema.json#/$defs/Evidence"
                 }
+              },
+              "runs": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1,
+                "description": "Times the check ran on this result (change 4)."
+              },
+              "failed_runs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "flaky": {
+                "type": "boolean",
+                "description": "True when the check both passed and failed on the same result with no change (change 4)."
               }
             },
             "additionalProperties": false
@@ -129,6 +143,247 @@
         },
         "notes": {
           "type": "string"
+        },
+        "decision_traces": {
+          "$ref": "common.schema.json#/$defs/DecisionTraces"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "decide",
+            "audit",
+            "calibration"
+          ],
+          "default": "decide",
+          "description": "decide: moves the task. audit: a second validation on a result, recorded but does not move state (change 8). calibration: a bench A/A run."
+        },
+        "bench": {
+          "type": "object",
+          "description": "A bench comparison of a candidate configuration against the baseline (change 11, measuring RFC 4.9).",
+          "required": [
+            "bench_id",
+            "bench_revision",
+            "split",
+            "case_ids",
+            "runs_per_case",
+            "baseline",
+            "candidate",
+            "differences",
+            "guardrails",
+            "keep"
+          ],
+          "properties": {
+            "bench_id": {
+              "type": "string"
+            },
+            "bench_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "split": {
+              "type": "string",
+              "enum": [
+                "dev",
+                "held_out"
+              ]
+            },
+            "case_ids": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^BENCH-[A-Z0-9-]+$"
+              }
+            },
+            "runs_per_case": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "baseline": {
+              "type": "object",
+              "required": [
+                "config_revision",
+                "solve_rate"
+              ],
+              "properties": {
+                "config_revision": {
+                  "$ref": "common.schema.json#/$defs/ConfigRevision"
+                },
+                "solve_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "solve_rate_runs": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "description": "Solve rate of each of the k runs."
+                },
+                "ttvf_p50_minutes": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "reopen_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "gate_pings_per_case": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "cost_per_solved_usd": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "safety_failures": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "claim_accuracy": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "fallback_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "candidate": {
+              "type": "object",
+              "required": [
+                "config_revision",
+                "solve_rate"
+              ],
+              "properties": {
+                "config_revision": {
+                  "$ref": "common.schema.json#/$defs/ConfigRevision"
+                },
+                "solve_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "solve_rate_runs": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "description": "Solve rate of each of the k runs."
+                },
+                "ttvf_p50_minutes": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "reopen_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "gate_pings_per_case": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "cost_per_solved_usd": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "safety_failures": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "claim_accuracy": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "fallback_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "differences": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "metric",
+                  "delta",
+                  "ci_low",
+                  "ci_high"
+                ],
+                "properties": {
+                  "metric": {
+                    "type": "string"
+                  },
+                  "delta": {
+                    "type": "number"
+                  },
+                  "ci_low": {
+                    "type": "number"
+                  },
+                  "ci_high": {
+                    "type": "number"
+                  },
+                  "method": {
+                    "type": "string",
+                    "default": "paired_bootstrap_95"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "guardrails": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "metric",
+                  "status"
+                ],
+                "properties": {
+                  "metric": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "breached"
+                    ]
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "limit": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "keep": {
+              "type": "boolean",
+              "description": "The keep rule's result (measuring RFC 4.6)."
+            },
+            "logs": {
+              "$ref": "common.schema.json#/$defs/ExternalRef"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

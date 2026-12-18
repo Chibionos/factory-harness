@@ -15,8 +15,7 @@
       "type": "object",
       "required": [
         "kind",
-        "summary",
-        "release_id"
+        "summary"
       ],
       "properties": {
         "kind": {
@@ -28,7 +27,8 @@
             "metric_shift",
             "user_report",
             "flag_flipped",
-            "scenario_verified"
+            "scenario_verified",
+            "operator_pulse"
           ]
         },
         "summary": {
@@ -91,6 +91,69 @@
         },
         "flag_change_id": {
           "$ref": "common.schema.json#/$defs/RecordId"
+        },
+        "decision_traces": {
+          "$ref": "common.schema.json#/$defs/DecisionTraces"
+        },
+        "metric": {
+          "type": "object",
+          "required": [
+            "metric",
+            "observed",
+            "limit"
+          ],
+          "description": "For metric_shift: the metric that crossed its threshold.",
+          "properties": {
+            "metric": {
+              "type": "string"
+            },
+            "observed": {
+              "type": "number"
+            },
+            "limit": {
+              "type": "number"
+            },
+            "window_from": {
+              "$ref": "common.schema.json#/$defs/Timestamp"
+            },
+            "window_to": {
+              "$ref": "common.schema.json#/$defs/Timestamp"
+            },
+            "metric_definitions_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "slice": {
+              "type": "object",
+              "description": "What the metric was grouped by, e.g. {decision_point: gate:auto-verdict}.",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "pulse": {
+          "type": "object",
+          "required": [
+            "question",
+            "answer"
+          ],
+          "description": "For operator_pulse: one person's answer (change 10).",
+          "properties": {
+            "question": {
+              "type": "string"
+            },
+            "answer": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "comment": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false,
@@ -124,6 +187,42 @@
           "then": {
             "required": [
               "flag_change_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "enum": [
+                    "metric_shift",
+                    "operator_pulse"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "release_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "operator_pulse"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "pulse"
             ]
           }
         }

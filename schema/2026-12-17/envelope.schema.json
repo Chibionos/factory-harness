@@ -70,6 +70,14 @@
     },
     "ext": {
       "$ref": "common.schema.json#/$defs/Extensions"
+    },
+    "usage": {
+      "$ref": "common.schema.json#/$defs/Usage",
+      "description": "Optional on any record an agent produced (change 1)."
+    },
+    "factory_config_revision": {
+      "$ref": "common.schema.json#/$defs/ConfigRevision",
+      "description": "Set by the server on every record it accepts: the configuration revision in force (change 12). A producer MUST NOT set it; the server overwrites it."
     }
   },
   "additionalProperties": false
