@@ -1,0 +1,32 @@
+{
+  "fp": "2026-12-17",
+  "id": "evt_01M9WVC2V4R9S2J5T8P1N7A3B6",
+  "type": "event",
+  "created_at": "2026-12-15T14:40:03.240Z",
+  "producer": {
+    "component_id": "server",
+    "role": "server"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [
+    {
+      "rel": "derived_from",
+      "id": "gat_01M9WVC2T8N5Q1G7S3M0K6Y4W2"
+    }
+  ],
+  "body": {
+    "kind": "gate_resolved",
+    "subject_id": "tsk_01M9WFNXD21PQERN8QGNJAJW09",
+    "data": {
+      "gate_id": "auto-verdict",
+      "gate_kind": "human",
+      "handoff": "verdict",
+      "decision": "approve",
+      "timed_out": false,
+      "decided_by_tier": "human",
+      "gate_decision_id": "gat_01M9WVC2T8N5Q1G7S3M0K6Y4W2"
+    }
+  }
+}

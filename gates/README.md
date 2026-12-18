@@ -68,6 +68,7 @@ When several gates match one move, the subject MUST pass all of them.
 
 - At a **human** gate, the `gate_decision` MUST come from an authenticated person on the gate's `reviewers` list. The gate component publishes on that person's behalf (`as_principal` in the reference binding) and the server records the person, not the component, as the producer. The server MUST reject decisions from anyone else.
 - At an **automated** gate, a gate component with a declared check decides. Its decision is a record like any other.
+- *Proposed:* an automated gate MAY declare a `decider`: a decision model (such as Jev) answers first, an LLM answers when it is not sure, and the gate escalates to a person or holds when neither is sure. The decision then carries a `decision_trace` saying which tier decided. A decider never decides a human gate and never decides alone at a high-risk gate. See [docs/rfc-decision-models.md](../docs/rfc-decision-models.md).
 - No component may decide at a gate on its own work.
 
 ## Structure of a gate decision

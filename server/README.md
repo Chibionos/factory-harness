@@ -115,6 +115,7 @@ The server MUST check every publish and claim against the session's grants and f
 | validator | `validation` | `validate` | — |
 | gate | `gate_decision`, `flag_change` (human only) | `review` | `gates/pending` |
 | finisher | `release`, `flag_change` (create, and re-enable when a fix ships) | `release` | `gates/check` |
+| observer *(proposed)* | `finding`, `feedback` (kind `metric_shift` only) | — | — |
 
 Every role may call `ping`, `session/close`, `subscriptions/set`, `records/get`, `records/query`, `spec/get`, `spec/scenario` and `flags/list`. A factory configuration MAY narrow grants. It MUST NOT widen them so that a role could validate its own work or decide at a human gate without a person.
 
@@ -156,6 +157,18 @@ All methods are JSON-RPC 2.0. Requests go from component to server unless marked
 | `notifications/gate/resolved` | `request`, `decision` | A gate request is decided or times out. |
 | `notifications/control` | `action`, `scope`, `target` | A pause, resume or policy change. |
 | `notifications/spec/revised` | `revision` | The spec changed. Components SHOULD reload it. |
+
+### Events
+
+Every `event` record is written by the server. Its `body.kind` says what happened and `body.data` carries the details. The kinds below have required `data` fields in [`event.schema.json`](../schema/2026-12-17/event.schema.json); the last three are *proposed* by [docs/rfc-measuring-and-hill-climbing.md](../docs/rfc-measuring-and-hill-climbing.md) (changes 2, 7 and 16).
+
+| Kind | Required `data` | Optional `data` | Written when |
+|---|---|---|---|
+| `gate_requested` | `gate_id`, `gate_kind` (`human` \| `automated`), `handoff` | `escalated_from` (`automated`), `advice` | Work is held at a gate, or an automated gate escalates to a person. |
+| `gate_resolved` | `gate_id`, `gate_kind`, `handoff`, `decision` (`approve` \| `reject` \| `request_changes` \| `timeout`), `timed_out` | `decided_by_tier`, `gate_decision_id` | A gate request is decided or times out. |
+| `record_rejected` | `error_code`, `error_name`, `rule`, `record_type` | `producer_component_id`, `record_digest` | The server refuses a published record. |
+| `train_departed` | `train_id`, `sequence`, `scheduled_at`, `departed_at`, `release_ids` (may be empty) | `scorecard` | Every scheduled train, empty or not. |
+| `config_revised` | `revision`, `parent_revision`, `commit`, `knob` | `value`, `task_id`, `restores_revision` | The factory configuration changes. |
 
 ## Publishing and subscribing
 

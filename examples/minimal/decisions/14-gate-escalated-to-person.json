@@ -1,0 +1,83 @@
+{
+  "fp": "2026-12-17",
+  "id": "gat_01M9WVC2T8N5Q1G7S3M0K6Y4W2",
+  "type": "gate_decision",
+  "created_at": "2026-12-15T14:40:03.118Z",
+  "producer": {
+    "principal": "release-manager@example.com",
+    "display_name": "Example release manager"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [
+    {
+      "rel": "gates",
+      "id": "tsk_01M9WFNXD21PQERN8QGNJAJW09"
+    }
+  ],
+  "body": {
+    "gate_id": "auto-verdict",
+    "handoff": "verdict",
+    "subject_id": "tsk_01M9WFNXD21PQERN8QGNJAJW09",
+    "decision": "approve",
+    "reason": "Escalated: both model tiers were unsure. Reviewed the double-press evidence myself; AC1 to AC3 pass.",
+    "decision_trace": {
+      "decision_point": "gate:auto-verdict",
+      "question": {
+        "name": "verdict",
+        "type": "choice",
+        "instructions": "Should this validated fix go on to release? Judge only against the acceptance criteria and the evidence.",
+        "criteria": {
+          "approve": "Every criterion passed with direct evidence and the gap is confirmed closed.",
+          "request_changes": "Something is missing or weak but fixable by the executor.",
+          "reject": "The work does not address the scenario or is unsafe."
+        }
+      },
+      "state_digest": "sha256:c3343b74299bb0f86321ad8d95531cfb182d7b3a4b05231a52f2901875eb4de5",
+      "decided_by": {
+        "tier": "human",
+        "principal": "release-manager@example.com"
+      },
+      "outcome": "approve",
+      "fell_back": true,
+      "thresholds": {
+        "min_confidence": 0.8,
+        "min_confidence_for": {
+          "approve": 0.9
+        }
+      },
+      "attempts": [
+        {
+          "tier": "decision_model",
+          "model": "typesafe-ai/jev",
+          "outcome": "unsure",
+          "reason": "confidence_below",
+          "latency_ms": 405,
+          "answer": {
+            "type": "choice",
+            "choice": "request_changes",
+            "confidence": 0.41,
+            "probabilities": {
+              "approve": 0.44,
+              "request_changes": 0.47,
+              "reject": 0.09
+            }
+          }
+        },
+        {
+          "tier": "llm",
+          "model": "example/heavy-model",
+          "outcome": "unsure",
+          "reason": "abstained",
+          "latency_ms": 9137,
+          "answer": {
+            "type": "choice",
+            "abstained": true,
+            "confidence": null
+          }
+        }
+      ]
+    }
+  }
+}

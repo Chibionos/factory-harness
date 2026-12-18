@@ -1,0 +1,107 @@
+{
+  "fp": "2026-12-17",
+  "id": "tri_01M9WVD5V2P7R3H9T1N8M4Z6X0",
+  "type": "triage_decision",
+  "created_at": "2026-12-15T09:20:44.902Z",
+  "producer": {
+    "component_id": "triage-0b44a1f2",
+    "role": "triage",
+    "name": "impact-triage",
+    "version": "0.4.0"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [
+    {
+      "rel": "derived_from",
+      "id": "fnd_01M9WFK352AHP90RM05RAMMMGJ"
+    }
+  ],
+  "body": {
+    "finding_ids": [
+      "fnd_01M9WFK352AHP90RM05RAMMMGJ"
+    ],
+    "outcome": "duplicate",
+    "duplicate_of": "fnd_01M9WFK352AHP90RM05RAMMMGJ",
+    "rationale": "Same fingerprint as an open finding; the decision model chose duplicate at confidence 0.93.",
+    "decision_traces": [
+      {
+        "decision_point": "triage:outcome",
+        "state_digest": "sha256:c038c85935196b39b5c4df7e9a5e15367843c9ed701ffe3136d8fa5293b15925",
+        "question": {
+          "name": "outcome",
+          "type": "choice",
+          "instructions": "What should happen to this finding?",
+          "criteria": {
+            "accepted": "New, real and worth doing.",
+            "duplicate": "The same problem as an open finding listed in the context.",
+            "rejected": "Not a real problem, or not worth fixing.",
+            "deferred": "Real, but not worth doing now.",
+            "unmapped": "No scenario in the context fits."
+          }
+        },
+        "decided_by": {
+          "tier": "decision_model",
+          "model": "typesafe-ai/jev"
+        },
+        "outcome": "duplicate",
+        "fell_back": false,
+        "thresholds": {
+          "min_confidence": 0.75
+        },
+        "attempts": [
+          {
+            "tier": "decision_model",
+            "model": "typesafe-ai/jev",
+            "outcome": "decided",
+            "latency_ms": 377,
+            "answer": {
+              "type": "choice",
+              "choice": "duplicate",
+              "confidence": 0.93,
+              "probabilities": {
+                "accepted": 0.031,
+                "duplicate": 0.952,
+                "rejected": 0.009,
+                "deferred": 0.006,
+                "unmapped": 0.002
+              }
+            }
+          }
+        ]
+      },
+      {
+        "decision_point": "finder:duplicate",
+        "state_digest": "sha256:1029e8b614721352a040b3e49cdd4a50107cbd40207aa9167acee8803da22ac1",
+        "question": {
+          "name": "same_problem",
+          "type": "noul",
+          "instructions": "Is the new finding the same problem as the open finding shown?"
+        },
+        "decided_by": {
+          "tier": "decision_model",
+          "model": "typesafe-ai/jev"
+        },
+        "outcome": "yes",
+        "fell_back": false,
+        "thresholds": {
+          "yes_at_least": 0.85,
+          "no_at_most": 0.15
+        },
+        "attempts": [
+          {
+            "tier": "decision_model",
+            "model": "typesafe-ai/jev",
+            "outcome": "decided",
+            "latency_ms": 251,
+            "answer": {
+              "type": "noul",
+              "noul": 0.97
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

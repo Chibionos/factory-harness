@@ -10,7 +10,9 @@ used only here. Schemas are resolved locally from schema/<revision>/ through a
 referencing Registry; nothing is fetched from the network.
 
 Checks
-  1. every examples/minimal/records/*.json against its record schema;
+  1. every examples/minimal/records/*.json against its record schema, and the
+     decision-model examples in examples/minimal/decisions/*.json
+     (docs/rfc-decision-models.md), whose links may point at the main records;
   2. spec.yaml and spec.json against spec-document.schema.json;
   3. yaml/json pairs hold the same content (factory.* may differ only in the
      extension of its `spec` path);
@@ -108,8 +110,9 @@ def spec_index(spec, records=()):
     return scn, crit
 
 
-def check_records(records, label, validator, spec):
-    by_id = {r.get("id"): r for r in records}
+def check_records(records, label, validator, spec, context=()):
+    """Check records; context records count for link resolution but are not checked again."""
+    by_id = {r.get("id"): r for r in list(context) + list(records)}
     scn_ids, crit_ids = spec_index(spec, records)
     print(f"\n{label}: {len(records)} records against their schemas")
     for r in records:
@@ -291,6 +294,31 @@ def check_negative(records, validator):
         check(not errs, f"accepted: {what}" + ("" if not errs else ": " + "; ".join(errs[:3])))
 
 
+DECISION_NEGATIVE = [
+    ("a person's gate decision signed by a component", "gat_01M9WVC2T8N5Q1G7S3M0K6Y4W2",
+     _set(["producer"], {"component_id": "gate-auto-4c2e9a10", "role": "gate"})),
+    ("a model's gate decision signed by a person", "gat_01M9WVA0R3K6T2E8Q5N1H7C4D9",
+     _set(["producer"], {"principal": "release-manager@example.com"})),
+    ("a decided attempt without its answer", "gat_01M9WVA0R3K6T2E8Q5N1H7C4D9",
+     _set(["body", "decision_trace", "attempts", 0, "answer"], _DELETE)),
+    ("an unsure attempt without a reason", "gat_01M9WVB7S1M4P8F2R6K3J9X5V0",
+     _set(["body", "decision_trace", "attempts", 0, "reason"], _DELETE)),
+    ("a choice question with no options", "gat_01M9WVA0R3K6T2E8Q5N1H7C4D9",
+     _set(["body", "decision_trace", "question", "criteria"], {})),
+    ("a decision trace without state_digest", "tri_01M9WVD5V2P7R3H9T1N8M4Z6X0",
+     _set(["body", "decision_traces", 0, "state_digest"], _DELETE)),
+]
+
+
+def check_decision_negative(records, validator):
+    print("\nNegative checks: decision traces")
+    by_id = {r["id"]: r for r in records}
+    for what, rid, mutate in DECISION_NEGATIVE:
+        doc = copy.deepcopy(by_id[rid])
+        mutate(doc)
+        check(bool(schema_errors(validator(SCHEMA_FOR[doc["type"]]), doc)), f"rejected: {what}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--example", default=str(EXAMPLE), help="example directory (default examples/minimal)")
@@ -324,6 +352,12 @@ def main(argv=None):
           ("" if set(SCHEMA_FOR) <= types else f"; missing {sorted(set(SCHEMA_FOR) - types)}"))
     check_records(records, "examples/minimal/records", validator, spec)
     check_negative(records, validator)
+
+    decisions = example / "decisions"
+    if decisions.is_dir():
+        extra = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(decisions.glob("*.json"))]
+        check_records(extra, "examples/minimal/decisions", validator, spec, context=records)
+        check_decision_negative(extra, validator)
 
     for ledger in a.records:
         lines = [json.loads(line) for line in Path(ledger).read_text(encoding="utf-8").splitlines() if line.strip()]

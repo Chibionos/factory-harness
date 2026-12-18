@@ -41,6 +41,12 @@ JSON Schemas use draft 2020-12. Where prose and a schema disagree, the schema wi
 | **Lease** | Time-limited, exclusive claim on a piece of work by one component. |
 | **Release train** | The fixed schedule on which validated work ships, every 8 hours by default. |
 | **Feature flag** | A switch bound to one scenario behind which shipped changes sit. The only way to undo a shipped change. |
+| **Observer** | *Proposed.* A read-only role that measures the factory from the ledger and reports through findings and `metric_shift` feedback. See [docs/rfc-measuring-and-hill-climbing.md](docs/rfc-measuring-and-hill-climbing.md). |
+| **Factory configuration revision** | *Proposed.* The ID of the factory configuration in force when a record was written (`factory_config_revision`), so every measure can be split by configuration. |
+| **Bench** | *Proposed.* A fixed set of past cases (`BENCH-…`) that a candidate factory configuration is scored against before it ships. |
+| **Decision point** | *Proposed.* A named place where the factory makes a choice from a fixed set of options: a gate (`gate:<id>`) or a step such as `triage:outcome`. See [docs/rfc-decision-models.md](docs/rfc-decision-models.md). |
+| **Decision model** | A model that answers one structured question with calibrated probabilities instead of free text. Three question types: `noul` (yes/no, answered as P(yes)), `choice` (one option from a set) and `score` (a level on an ordered scale). Jev from TypeSafe is one. |
+| **Decider** | *Proposed.* The policy at a decision point: the question, the ladder of tiers (`decision_model`, then `llm`), the thresholds, and what happens when no tier is sure (`on_unsure`). |
 
 ## 3. Design principles
 
@@ -83,6 +89,7 @@ The server is one service you bring up on one machine; every component connects 
 | finisher | releasable tasks | `release`, `flag_change` | [finishers/](finishers/) |
 | architect | everything | `spec_change`, `feedback`, `flag_change` (automatic off) | [architect/](architect/) |
 | server | everything | `event`, ids, state, leases, holds | [server/](server/) |
+| observer *(proposed)* | the ledger | `finding`, `feedback` (`metric_shift`) | [docs/observer-role.md](docs/observer-role.md) |
 
 An implementation MAY run several roles in one process, but each role MUST hold its own session, so the ledger shows which role did what. The validator and executor that handle the same task MUST be different components.
 
@@ -98,6 +105,8 @@ Each part is specified in its own folder. Read them in this order.
 6. [gates/](gates/README.md): the gate primitive and gate policy.
 7. [control-plane/](control-plane/README.md): pausing, routing and policies.
 8. [docs/rfc-measuring-and-hill-climbing.md](docs/rfc-measuring-and-hill-climbing.md): how the factory measures itself from the ledger, the observer role, the bench and the hill-climbing loop (proposal).
+9. [docs/rfc-decision-models.md](docs/rfc-decision-models.md): decision models (such as Jev) at the gates and other decision points, the fallback ladder from decision model to LLM to person, and decision traces in the ledger (proposal).
+10. [docs/build-guide.md](docs/build-guide.md): the order to build the two proposals in, with an acceptance check for each step.
 
 ## 6. Conformance
 
@@ -135,11 +144,17 @@ At initialization the client sends the newest revision it supports. If the serve
 
 ## 10. Open issues
 
-- **Spec drift (resolved in this revision).** The architect keeps the spec honest; there is no separate role. The spec has one home and changes only through approved `spec_change` records. The server MUST reject a `task`, `result` or `release` that cites a missing or `deprecated` scenario. A `result` that changes behavior MUST set `behavior_change` and cite its `spec_change_ids`, and a validator MUST fail an undeclared behavior change. A `drift` finder SHOULD run every active scenario's acceptance checks against the live product each train, publishing a `drift` finding per mismatch and `scenario_verified` feedback per scenario that passes. Scenarios not verified within `spec_freshness.max_unverified_trains` trains are `stale` in the rollup. See [architect/](architect/README.md#spec-drift).
-- Ledger replay and snapshot formats for restarting a server are not yet specified.
-- A standard format for the human-readable factory report is suggested but not normative.
-- **Measuring and hill climbing (proposed).** The observer role, the measurement catalog, the bench and the hill-climbing loop are proposed in [docs/rfc-measuring-and-hill-climbing.md](docs/rfc-measuring-and-hill-climbing.md). They need sixteen protocol additions, listed in its section 7, whose schemas are not yet written.
+Items here are not designed yet, or are proposed and not yet accepted. Decided items are in section 11.
 
-## 11. Acknowledgements
+- **Ledger replay.** Replay and snapshot formats for restarting a server are not yet specified.
+- **Factory report.** A standard format for the human-readable factory report is suggested but not normative.
+- **Measuring and hill climbing (proposed).** The observer role, the measurement catalog, the bench and the hill-climbing loop are proposed in [docs/rfc-measuring-and-hill-climbing.md](docs/rfc-measuring-and-hill-climbing.md). Its sixteen protocol additions (section 7 there) now have schemas in [`schema/2026-12-17/`](schema/2026-12-17/); they are optional and additive, so they do not need a new revision. No server or component enforces them yet. Its open questions are in its section 8.
+- **Decision models at the gates (proposed).** The decision interface, the decider ladder and decision traces are proposed in [docs/rfc-decision-models.md](docs/rfc-decision-models.md), with schemas in [`common.schema.json`](schema/2026-12-17/common.schema.json) (`DecisionQuestion`, `DecisionAnswer`, `DecisionTrace`) and [`decider-policy.schema.json`](schema/2026-12-17/decider-policy.schema.json). Its open questions are in its section 11.
+
+## 11. Decided in this revision
+
+- **Spec drift.** The architect keeps the spec honest; there is no separate role. The spec has one home and changes only through approved `spec_change` records. The server MUST reject a `task`, `result` or `release` that cites a missing or `deprecated` scenario. A `result` that changes behavior MUST set `behavior_change` and cite its `spec_change_ids`, and a validator MUST fail an undeclared behavior change. A `drift` finder SHOULD run every active scenario's acceptance checks against the live product each train, publishing a `drift` finding per mismatch and `scenario_verified` feedback per scenario that passes. Scenarios not verified within `spec_freshness.max_unverified_trains` trains are `stale` in the rollup. See [architect/](architect/README.md#spec-drift).
+
+## 12. Acknowledgements
 
 The structure of this document, the client-server model and the date-based revisions follow the [Model Context Protocol](https://modelcontextprotocol.io) specification.

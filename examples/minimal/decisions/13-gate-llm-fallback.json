@@ -1,0 +1,98 @@
+{
+  "fp": "2026-12-17",
+  "id": "gat_01M9WVB7S1M4P8F2R6K3J9X5V0",
+  "type": "gate_decision",
+  "created_at": "2026-12-15T13:02:10.551Z",
+  "producer": {
+    "component_id": "gate-auto-4c2e9a10",
+    "role": "gate",
+    "name": "auto-verdict-gate",
+    "version": "0.1.0"
+  },
+  "scenario_ids": [
+    "SCN-CHECKOUT-PAY-CARD"
+  ],
+  "links": [
+    {
+      "rel": "gates",
+      "id": "tsk_01M9WFNXD21PQERN8QGNJAJW09"
+    }
+  ],
+  "body": {
+    "gate_id": "auto-verdict",
+    "handoff": "verdict",
+    "subject_id": "tsk_01M9WFNXD21PQERN8QGNJAJW09",
+    "decision": "request_changes",
+    "reason": "Decision model unsure (confidence 0.58 below 0.80); the LLM chose request_changes: AC3 has no evidence for the declined-card path.",
+    "decision_trace": {
+      "decision_point": "gate:auto-verdict",
+      "question": {
+        "name": "verdict",
+        "type": "choice",
+        "instructions": "Should this validated fix go on to release? Judge only against the acceptance criteria and the evidence.",
+        "criteria": {
+          "approve": "Every criterion passed with direct evidence and the gap is confirmed closed.",
+          "request_changes": "Something is missing or weak but fixable by the executor.",
+          "reject": "The work does not address the scenario or is unsafe."
+        }
+      },
+      "state_digest": "sha256:eb9288e554d89722626059d09269feadcaf7cdb08034aaeb964277bd7569f86b",
+      "decided_by": {
+        "tier": "llm",
+        "model": "example/heavy-model"
+      },
+      "outcome": "request_changes",
+      "fell_back": true,
+      "thresholds": {
+        "min_confidence": 0.8,
+        "min_confidence_for": {
+          "approve": 0.9
+        }
+      },
+      "attempts": [
+        {
+          "tier": "decision_model",
+          "model": "typesafe-ai/jev",
+          "outcome": "unsure",
+          "reason": "confidence_below",
+          "latency_ms": 398,
+          "answer": {
+            "type": "choice",
+            "choice": "approve",
+            "confidence": 0.58,
+            "probabilities": {
+              "approve": 0.61,
+              "request_changes": 0.36,
+              "reject": 0.03
+            }
+          },
+          "usage": {
+            "model": "typesafe-ai/jev",
+            "input_tokens": 1912,
+            "output_tokens": 1,
+            "wall_ms": 398,
+            "cost_usd": 0.0004
+          }
+        },
+        {
+          "tier": "llm",
+          "model": "example/heavy-model",
+          "outcome": "decided",
+          "latency_ms": 8421,
+          "answer": {
+            "type": "choice",
+            "choice": "request_changes",
+            "confidence": null
+          },
+          "usage": {
+            "model": "example/heavy-model",
+            "input_tokens": 6230,
+            "output_tokens": 214,
+            "wall_ms": 8421,
+            "cost_usd": 0.041
+          }
+        }
+      ]
+    }
+  }
+}

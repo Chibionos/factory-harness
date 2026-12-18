@@ -311,7 +311,7 @@ Every record a decision produced carries the trace of how it was decided. Gate d
 ```json
 {
   "type": "gate_decision",
-  "producer": { "component_id": "cmp_gate-auto", "role": "gate" },
+  "producer": { "component_id": "gate-auto-4c2e9a10", "role": "gate" },
   "scenario_ids": ["SCN-CHECKOUT-PAY-CARD"],
   "links": [{ "rel": "gates", "id": "tsk_01M9WFNXD21PQERN8QGNJAJW09" }],
   "body": {
@@ -337,7 +337,7 @@ Every record a decision produced carries the trace of how it was decided. Gate d
 }
 ```
 
-Full, schema-valid records (a fallback to the LLM, an escalation to a person, a triage decision) are in [`examples/minimal/records/`](../examples/minimal/records/), files `12-` to `15-`.
+Full, schema-valid records (decided by Jev, a fallback to the LLM, an escalation to a person, a triage decision with two traces, and the `gate_resolved` event) are in [`examples/minimal/decisions/`](../examples/minimal/decisions/). `tools/validate.py` checks them, with negative checks for the producer rules.
 
 ### 7.3 The same decisions as a ledger trace
 
@@ -345,10 +345,10 @@ One line per record, as a server's ledger would hold them (envelopes trimmed to 
 
 ```jsonl
 {"type":"event","body":{"kind":"gate_requested","subject_id":"tsk_A","data":{"gate_id":"auto-verdict","gate_kind":"automated","handoff":"verdict"}}}
-{"type":"gate_decision","producer":{"component_id":"cmp_gate-auto","role":"gate"},"body":{"gate_id":"auto-verdict","decision":"approve","decision_trace":{"decided_by":{"tier":"decision_model","model":"typesafe-ai/jev"},"fell_back":false}}}
+{"type":"gate_decision","producer":{"component_id":"gate-auto-4c2e9a10","role":"gate"},"body":{"gate_id":"auto-verdict","decision":"approve","decision_trace":{"decided_by":{"tier":"decision_model","model":"typesafe-ai/jev"},"fell_back":false}}}
 {"type":"event","body":{"kind":"gate_resolved","subject_id":"tsk_A","data":{"gate_id":"auto-verdict","gate_kind":"automated","handoff":"verdict","decision":"approve","decided_by_tier":"decision_model","timed_out":false}}}
 {"type":"event","body":{"kind":"gate_requested","subject_id":"tsk_B","data":{"gate_id":"auto-verdict","gate_kind":"automated","handoff":"verdict"}}}
-{"type":"gate_decision","producer":{"component_id":"cmp_gate-auto","role":"gate"},"body":{"gate_id":"auto-verdict","decision":"request_changes","decision_trace":{"decided_by":{"tier":"llm","model":"example/heavy-model"},"fell_back":true,"attempts":[{"tier":"decision_model","outcome":"unsure","reason":"confidence_below"},{"tier":"llm","outcome":"decided"}]}}}
+{"type":"gate_decision","producer":{"component_id":"gate-auto-4c2e9a10","role":"gate"},"body":{"gate_id":"auto-verdict","decision":"request_changes","decision_trace":{"decided_by":{"tier":"llm","model":"example/heavy-model"},"fell_back":true,"attempts":[{"tier":"decision_model","outcome":"unsure","reason":"confidence_below"},{"tier":"llm","outcome":"decided"}]}}}
 {"type":"event","body":{"kind":"gate_requested","subject_id":"tsk_C","data":{"gate_id":"auto-verdict","gate_kind":"human","handoff":"verdict","escalated_from":"automated"}}}
 {"type":"gate_decision","producer":{"principal":"release-manager@example.com"},"body":{"gate_id":"auto-verdict","decision":"approve","decision_trace":{"decided_by":{"tier":"human","principal":"release-manager@example.com"},"fell_back":true}}}
 ```

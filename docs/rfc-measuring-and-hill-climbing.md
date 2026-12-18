@@ -379,6 +379,8 @@ Thresholds are acceptance criteria of factory scenarios, so the architect owns t
 
 ## 7. Protocol changes
 
+Schemas for all sixteen are written in [`schema/2026-12-17/`](../schema/2026-12-17/); the build order and an acceptance check for each are in [build-guide.md](build-guide.md). Changes 17 to 22, for decision models, are in [rfc-decision-models.md](rfc-decision-models.md#9-protocol-changes).
+
 | # | Change | Why |
 | --- | --- | --- |
 | 1 | Optional `usage` object on every record an agent produces: model, input and output tokens, tool calls, wall time in ms, cost in USD. Reported by the producer and treated as its claim. | Every cost measure. |
