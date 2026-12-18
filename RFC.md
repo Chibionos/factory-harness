@@ -97,6 +97,7 @@ Each part is specified in its own folder. Read them in this order.
 5. [finders/](finders/README.md), [triage/](triage/README.md), [executors/](executors/README.md), [validators/](validators/README.md), [finishers/](finishers/README.md): one section per pillar.
 6. [gates/](gates/README.md): the gate primitive and gate policy.
 7. [control-plane/](control-plane/README.md): pausing, routing and policies.
+8. [docs/rfc-measuring-and-hill-climbing.md](docs/rfc-measuring-and-hill-climbing.md): how the factory measures itself from the ledger, the observer role, the bench and the hill-climbing loop (proposal).
 
 ## 6. Conformance
 
@@ -137,6 +138,7 @@ At initialization the client sends the newest revision it supports. If the serve
 - **Spec drift (resolved in this revision).** The architect keeps the spec honest; there is no separate role. The spec has one home and changes only through approved `spec_change` records. The server MUST reject a `task`, `result` or `release` that cites a missing or `deprecated` scenario. A `result` that changes behavior MUST set `behavior_change` and cite its `spec_change_ids`, and a validator MUST fail an undeclared behavior change. A `drift` finder SHOULD run every active scenario's acceptance checks against the live product each train, publishing a `drift` finding per mismatch and `scenario_verified` feedback per scenario that passes. Scenarios not verified within `spec_freshness.max_unverified_trains` trains are `stale` in the rollup. See [architect/](architect/README.md#spec-drift).
 - Ledger replay and snapshot formats for restarting a server are not yet specified.
 - A standard format for the human-readable factory report is suggested but not normative.
+- **Measuring and hill climbing (proposed).** The observer role, the measurement catalog, the bench and the hill-climbing loop are proposed in [docs/rfc-measuring-and-hill-climbing.md](docs/rfc-measuring-and-hill-climbing.md). They need sixteen protocol additions, listed in its section 7, whose schemas are not yet written.
 
 ## 11. Acknowledgements
 
