@@ -26,7 +26,7 @@ The demo finds a missing label, adds “Visa and Mastercard” to a temporary co
 
 Start with two files. [`spec.json`](examples/assembly/spec.json) says what the user should experience. [`factory.json`](examples/assembly/factory.json) picks the program for each job.
 
-[Follow the checkout example](examples/assembly/) · [Write a plugin](plugins/build.md) · [Connect multiple repos](docs/multi-repo.md)
+[Follow the checkout example](examples/assembly/) · [Write a plugin](plugins/build.md) · [Connect multiple repos](docs/multi-repo.md) · [Run distributed workers](server/workers.md)
 
 ## Architecture
 

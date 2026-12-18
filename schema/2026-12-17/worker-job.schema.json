@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/worker-job.schema.json",
+  "title": "Portable invocation for an approved worker",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "role", "scope", "operation", "version", "input"],
+  "properties": {
+    "profile": {"const": "factory-worker/1"},
+    "role": {"enum": ["architect", "finder", "triage", "executor", "validator", "finisher"]},
+    "scope": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$"},
+    "operation": {"type": "string", "pattern": "^[a-z][a-z0-9.-]{0,63}$"},
+    "version": {"type": "string", "minLength": 1, "maxLength": 64},
+    "input": {"type": "object"}
+  },
+  "if": {"properties": {"operation": {"const": "plugin"}}},
+  "then": {"properties": {"input": {"$ref": "plugin-input.schema.json"}}}
+}

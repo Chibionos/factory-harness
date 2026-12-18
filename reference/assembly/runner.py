@@ -19,7 +19,7 @@ def preflight(assembly):
                 raise ValueError(f"{m['name']}: missing tool {tool}")
 
 
-def invoke(binding, component, spec, product, *, item=None, context=None, guidance=""):
+def envelope(binding, component, spec, product, *, item=None, context=None, guidance=""):
     m = binding.manifest
     kind = m["kind"]
     doc = {"contract": m["contract"], "fp": spec["fp"], "kind": kind, "component": component,
@@ -27,6 +27,19 @@ def invoke(binding, component, spec, product, *, item=None, context=None, guidan
            "product": product, "guidance": "\n".join(filter(None, [binding.guidance, guidance])),
            "item": item, "context": context or {}}
     schema("plugin-input").validate(doc)
+    return doc
+
+
+def invoke(binding, component, spec, product, **kwargs):
+    return run_plugin(binding, envelope(binding, component, spec, product, **kwargs))
+
+
+def run_plugin(binding, doc):
+    m = binding.manifest
+    kind = m["kind"]
+    schema("plugin-input").validate(doc)
+    if doc["kind"] != kind or doc["plugin"] != {"name": m["name"], "settings": binding.settings}:
+        raise ValueError("plugin binding mismatch")
     cmd = list(m["command"])
     if cmd[0] in ("python", "python3"):
         cmd[0] = sys.executable
@@ -38,14 +51,14 @@ def invoke(binding, component, spec, product, *, item=None, context=None, guidan
     return answer
 
 
-def plan(assembly, spec, product, health, recent):
+def plan(assembly, spec, product, health, recent, *, call=invoke):
     name = assembly.roles["architect"]
     context = {"health": health, "recent": recent, "targets": assembly.targets}
     advice = []
     for advisor in assembly.advisors:
-        answer = invoke(advisor, name, spec, product, context=context)
+        answer = call(advisor, name, spec, product, context=context)
         advice.append({"plugin": advisor.manifest["name"], "version": advisor.manifest["version"], "answer": answer})
-    answer = invoke(assembly.components[name], name, spec, product, context={**context, "advice": advice})
+    answer = call(assembly.components[name], name, spec, product, context={**context, "advice": advice})
     if answer.get("spec_changes") and not assembly.allow_spec_changes:
         raise ValueError("spec proposals disabled for this architect")
     for change in answer.get("spec_changes", []):

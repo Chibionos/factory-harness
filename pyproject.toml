@@ -15,6 +15,7 @@ factory-harness = "reference.quickstart:main"
 [tool.hatch.build.targets.wheel]
 only-include = [
   "reference/assembly",
+  "reference/fleet",
   "reference/contracts.py",
   "reference/factory_server.py",
   "reference/fp_client.py",

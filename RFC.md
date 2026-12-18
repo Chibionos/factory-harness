@@ -16,15 +16,22 @@ The Factory Protocol defines how independently built tools find a problem, chang
 
 A team can replace a coding agent without rewriting the validator, reconfiguring human approvals or changing the product spec. An Architect can also change how it chooses work by loading an advisor or swapping the lead planner. Both changes use the same plugin contract.
 
-There are three interfaces to implement. Pick the one you own.
+Pick the interface you own.
 
 | Building | Contract | First test |
 | --- | --- | --- |
 | A reusable role | [Plugin](plugins/README.md) | Read one JSON input and return a typed answer. |
 | A host that combines roles | [Assembly profile](plugins/assembly.md) | Discover two libraries, check the bindings and run a case. |
+| A worker on another machine | [Distributed workers](server/workers.md) (`factory-worker/1`) | Claim a scoped invocation, renew it and return evidence. |
 | A server or direct client | [Server protocol](server/) | Negotiate a session and publish only what its grants allow. |
 
 The normative network binding is JSON-RPC 2.0 over HTTP. The event-bus binding is informative. Plugin programs use standard input and output, independently of the network binding.
+
+## One coordinator, many workers
+
+An assembly MAY delegate any of its six roles, including the Architect, through the optional [distributed worker profile](server/workers.md). That profile is normative for participants that opt in. A worker pulls only work its owner and the coordinator allow. It can run without the dashboard. The host keeps server sessions, the ledger and the authority to advance work.
+
+A disconnected laptop can finish after its lease expires. The coordinator MUST reject that result, even if the worker comes back online. A completed invocation MUST NOT be interpreted as a completed case. Validation, human review, release and verified exposure retain their own gates.
 
 ## The core idea: a small core and a library of plugins
 
