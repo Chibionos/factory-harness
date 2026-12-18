@@ -1,44 +1,43 @@
-# Assemble a factory
+# Fix a missing checkout label
 
-This factory takes a finder from [one library](../plugins/) and the rest of its plugins from [another](library/). The job is small enough to check by hand. One image in the [checkout page](../plugins/missing-alt-text/examples/site/index.html) has no text alternative.
+A customer using a screen reader needs to know which cards the shop accepts. The [checkout page](../plugins/missing-alt-text/examples/site/index.html) shows the card logos but leaves out their names.
 
-![Discover manifests, bind exact versions and run one job per call.](../../assets/assembly.svg)
+Here’s the entire fix.
 
-## Run the example
-
-From the repository root, use Python 3.10 or newer with `jsonschema` installed.
-
-```sh
-python3 -m reference.assembly catalog examples/plugins examples/assembly/library
-python3 -m reference.assembly check examples/assembly/factory.json
-python3 -m reference.assembly demo examples/assembly/factory.json
+```diff
+- <img src="card-icons.png">
++ <img src="card-icons.png" alt="Visa and Mastercard">
 ```
 
-`catalog` reads manifests. `check` resolves [the composition](factory.json) and validates settings. Neither starts a plugin. `demo` runs local programs with your account's permissions. Review any new library before running it.
+## Try it
 
-## Follow the records
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run this anywhere.
 
-1. The [risk advisor](library/risk-scan/) sees the accessibility tag in the [spec](spec.json). The [lead Architect](library/coverage-plan/) requests a scan from the component named `html`.
-2. The [finder](../plugins/missing-alt-text/) reports the missing attribute. [Triage](library/accept-mapped/) accepts the mapped finding. The host creates a task for `SCN-CHECKOUT-CARD-LABEL#AC1`.
-3. The [executor](library/label-cards/) edits a temporary copy. A separate [validator](library/read-label/) parses the HTML in both copies and records the observed values.
-4. The [finisher](library/local-release/) chooses whether to release. Look for `"outcome": "simulated release"` and the `release` and `flag_change` records in stdout. The original page stays untouched.
+```sh
+uvx git+https://github.com/chibionos/factory-harness
+```
 
-## Change one thing
+Look for **PASS**. One program edits a temporary copy. A second reads both versions and checks the exact label. The demo simulates a release and discards the copy.
 
-Copy `factory.json` beside the original. Edit one entry at a time and run the demo with the copy.
+## How does the factory know what to do?
 
-| Change | Expected result |
+[`spec.json`](spec.json) sets the goal. Someone reading the checkout page without images should find the words **Visa and Mastercard**.
+
+[`factory.json`](factory.json) picks a program for each job. Each program is a plugin. To use a different tool for writing fixes, change the executor and keep the same spec and independent check.
+
+| Job | What happens in this example |
 | --- | --- |
-| Set the Architect's `settings.limit` to `0` or its `advisors` to `[]` | No scan and no findings |
-| Set the advisor's `settings.target` to `patch` | Plan rejected before dispatch |
-| Give the executor `"settings": {"label": "wrong"}` | The validator fails the patch |
-| Give the finisher `"settings": {"hold": true}` | The task stays out of the release |
-| Set any version to `9.9.9` | Binding fails before any command runs |
+| [Architect](library/coverage-plan/) | An [advisor](library/risk-scan/) spots the accessibility tag in the spec. The Architect asks for an HTML check. |
+| [Finder](../plugins/missing-alt-text/) | Finds the missing label on line 4. |
+| [Triage](library/accept-mapped/) | Opens a task because the issue matches the checkout scenario. |
+| [Executor](library/label-cards/) | Adds the card names to the image. |
+| [Validator](library/read-label/) | Checks that the original label was missing and the new one names both cards. |
+| [Finisher](library/local-release/) | Records a simulated release if the check passes. |
+
+If the executor wrote just “Cards”, the page would have a label but the customer still wouldn’t know which cards work. The validator would stop the release.
 
 ## Limits
 
-This is a one-task simulation on a temporary loopback server. It loads the example spec and the [minimal gate policy](../minimal/factory.json), handles the first mapped finding, supports accept or reject, and records a simulated train and flag. It never deploys or announces anything. The temporary ledger disappears on exit. Save stdout to keep the trace.
+The demo runs trusted local programs with your account’s permissions. It handles one finding and stores the run history temporarily. It never deploys the page.
 
-The runner uses trusted local code. A scratch directory and a minimal process environment do not sandbox filesystem or network access. It has no continuous scheduler, package installer, remote credentials, live observation, durable replay or production isolation. For long-running jobs, the host must renew leases and isolate workloads.
-
-[Assembly rules](../../plugins/assembly.md) · [Build a plugin](../../plugins/build.md) · [Protocol](../../RFC.md)
+[How to choose plugins](../../plugins/assembly.md) · [Configure the Architect](../../architect/README.md#configure-or-replace-the-architect) · [Follow a regression across two releases](../../reference/)

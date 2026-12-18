@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "factory-harness"
+version = "0.1.0"
+description = "Run a local Factory Protocol example with independent verification."
+requires-python = ">=3.10"
+dependencies = ["jsonschema>=4.22,<5"]
+
+[project.scripts]
+factory-harness = "reference.quickstart:main"
+
+[tool.hatch.build.targets.wheel]
+only-include = [
+  "reference/assembly",
+  "reference/contracts.py",
+  "reference/factory_server.py",
+  "reference/fp_client.py",
+  "reference/quickstart.py",
+  "reference/stubs/triage.py",
+  "reference/validation.py",
+  "schema/2026-12-17",
+  "examples/assembly",
+  "examples/minimal/factory.json",
+  "examples/plugins/missing-alt-text",
+]
+exclude = ["**/test_*.py", "**/*.md"]
