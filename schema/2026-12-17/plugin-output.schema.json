@@ -404,6 +404,17 @@
         },
         "model": {
           "type": "string"
+        },
+        "environment": {
+          "type": "object",
+          "description": "Side effects this run caused in the system under test, per environment unit the manifest declares.",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/EnvironmentUnit"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
         }
       }
     },

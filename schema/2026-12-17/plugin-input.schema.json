@@ -117,6 +117,23 @@
     "context": {
       "type": "object",
       "description": "Kind-specific extras: validator {result}, architect {health, recent}, spec_store push {health, coverage, note}, sink {source, answer}."
+    },
+    "budget": {
+      "type": "object",
+      "description": "Set when the factory has budgets. The plugin SHOULD stop within remaining.",
+      "required": [
+        "remaining"
+      ],
+      "properties": {
+        "remaining": {
+          "$ref": "common.schema.json#/$defs/BudgetAmounts",
+          "description": "Per unit, the most this run may spend: the tightest remaining amount of every budget that applies."
+        },
+        "environment": {
+          "type": "string",
+          "description": "The environment under test this run acts on."
+        }
+      }
     }
   },
   "additionalProperties": true

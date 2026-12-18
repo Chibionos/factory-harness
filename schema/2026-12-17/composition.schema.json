@@ -61,9 +61,16 @@
           "schedule": {
             "type": "string",
             "description": "When a finder runs on its own: continuous, per_train, on_trigger or a cron expression."
+          },
+          "environment": {
+            "type": "string",
+            "description": "The environment under test this component's runs act on, e.g. payments-sandbox. Environment budgets for it apply."
           }
         }
       }
+    },
+    "budgets": {
+      "$ref": "#/$defs/budgets"
     }
   },
   "$defs": {
@@ -81,6 +88,207 @@
           "type": "object"
         }
       }
+    },
+    "budgets": {
+      "type": "object",
+      "description": "Spending limits by budget ID. The same shape is used by policies.budgets in a server's factory configuration. See control-plane/README.md#budgets.",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/budget"
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": [
+        "kind",
+        "unit",
+        "limit",
+        "scope",
+        "on_exceed"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "agent",
+            "environment"
+          ],
+          "description": "agent: the factory's own model use, from plugin usage. environment: side effects runs cause in the system under test."
+        },
+        "unit": {
+          "$ref": "common.schema.json#/$defs/BudgetUnit"
+        },
+        "limit": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "scope": {
+          "enum": [
+            "factory",
+            "environment",
+            "component",
+            "change",
+            "run"
+          ],
+          "description": "Which runs count: all of them, those acting on one environment, one component's, those about one change (each change counted on its own), or each run on its own."
+        },
+        "target": {
+          "type": "string",
+          "description": "environment: an environment name. component: a component name. change and run: optional, a component name that narrows the budget to that component's runs."
+        },
+        "period": {
+          "enum": [
+            "day",
+            "week",
+            "month"
+          ],
+          "description": "When the amount spent resets, at the start of each UTC day, ISO week or month. Absent: never. Not used with change or run."
+        },
+        "on_exceed": {
+          "enum": [
+            "pause",
+            "escalate"
+          ],
+          "description": "pause: the server pauses the matching scope. escalate: the server holds the run for reviewers."
+        },
+        "escalate": {
+          "type": "object",
+          "required": [
+            "reviewers",
+            "timeout_hours"
+          ],
+          "properties": {
+            "reviewers": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "quorum": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "timeout_hours": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "on_timeout": {
+              "enum": [
+                "hold",
+                "reject"
+              ],
+              "default": "reject"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "agent"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "tokens",
+                  "cost_usd"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "environment"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "$ref": "common.schema.json#/$defs/EnvironmentUnit"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "enum": [
+                  "environment",
+                  "component"
+                ]
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "target"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "enum": [
+                  "change",
+                  "run"
+                ]
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "period"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "on_exceed": {
+                "const": "escalate"
+              }
+            },
+            "required": [
+              "on_exceed"
+            ]
+          },
+          "then": {
+            "required": [
+              "escalate"
+            ]
+          }
+        }
+      ]
     }
   }
 }
