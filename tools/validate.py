@@ -31,7 +31,12 @@ Checks
      threshold, ...) must be rejected by the schemas;
   8. plugins (plugins/README.md): every examples/plugins/*/ (or each --plugin DIR)
      has a valid plugin.json, its examples/input.json is valid plugin input, and
-     running the plugin on that input prints an answer valid for its kind.
+     running the plugin on that input prints an answer valid for its kind;
+  9. bench cases: every examples/bench/BENCH-*.yaml or *.json is valid against
+     bench-case.schema.json and its scenario and criterion ids are in the spec;
+     every examples/bench/*-result.json holds finder_bench entries valid against
+     scorecard.schema.json that cover their fixed case set (one entry per case,
+     tainted ones counted), with negative checks for each rule.
 Exit status is 1 when any check fails.
 """
 from __future__ import annotations
@@ -51,6 +56,7 @@ sys.path.insert(0, str(ROOT))
 try:
     import yaml
     from reference.contracts import REVISION, SCHEMA_DIR, load_schemas, output_validator
+    from reference.provenance import self_consistency_problem
     from reference.validation import validation_problem
 except ImportError as e:  # pragma: no cover
     sys.exit(f"tools/validate.py needs jsonschema and PyYAML: {e}")
@@ -193,7 +199,15 @@ def rule_validation(r, by_id):
         yield "the executor cannot validate its own result"
 
 
-RULES = {"validation": rule_validation, "release": rule_release, "flag_change": rule_flag_change, "feedback": rule_feedback}
+def rule_finding(r, by_id):
+    ib = r["body"].get("introduced_by")
+    problem = ib and self_consistency_problem(ib)
+    if problem:
+        yield f"introduced_by: {problem}"
+
+
+RULES = {"validation": rule_validation, "release": rule_release, "flag_change": rule_flag_change, "feedback": rule_feedback,
+         "finding": rule_finding}
 
 
 def check_trains_and_flags(records, label):
@@ -275,6 +289,11 @@ NEGATIVE = [  # (what must be rejected, sample type, mutation)
     ("accepted triage decision without task_id", "triage_decision", _set(["body", "task_id"], _DELETE)),
     ("needs_input result without a question", "result", _set(["body", "outcome"], "needs_input")),
     ("event id with a rel_ prefix", "event", _set(["id"], "rel_01MA4QH6W4QA6VEN3PAGY7DNQ0")),
+    ("introduced_by pointing at a dashboard", "finding", _set(["body", "introduced_by", "refs", 0, "kind"], "dashboard")),
+    ("introduced_by without a method", "finding", _set(["body", "introduced_by", "method"], _DELETE)),
+    ("introduced_by with a short commit ID", "finding", _set(["body", "introduced_by", "commit"], "9c4e1d7")),
+    ("introduced_by with a commit but no repository", "finding",
+     _set(["body", "introduced_by", "repository"], _DELETE)),
 ]
 POSITIVE = [  # (what must be accepted, sample type, mutation)
     ("factory-scope event with empty scenario_ids", "event",
@@ -372,6 +391,72 @@ def check_plugin(folder: Path, validator):
     check(not errs, f"{label}: answer valid for kind {manifest['kind']}" + ("" if not errs else ": " + "; ".join(errs[:3])))
 
 
+def finder_bench_problems(entry):
+    """Rules the schema can't express: the cases cover the fixed set, and the rates come from it."""
+    cases, n = entry["cases"], entry["case_set"]["case_count"]
+    ids = [c["case_id"] for c in cases]
+    if len(ids) != len(set(ids)) or len(ids) != n:
+        yield f"{len(ids)} distinct cases scored for a case set of {n}: every case is scored once, none dropped"
+    tainted = sum(c["score"] == "tainted" for c in cases)
+    if entry["tainted"] != tainted:
+        yield f"tainted is {entry['tainted']} but {tainted} cases are tainted"
+    caught = sum(c["score"] == "caught" for c in cases)
+    if abs(entry["catch_rate"] - caught / n) > 0.005:
+        yield f"catch_rate {entry['catch_rate']} is not caught over the case set ({caught}/{n})"
+
+
+FINDER_BENCH_NEGATIVE = [  # (what must be rejected, mutation of one finder_bench entry)
+    ("a catch rate without noise", _set(["noise"], _DELETE)),
+    ("a catch rate without cost", _set(["cost_per_case_usd"], _DELETE)),
+    ("results without a fixed case set", _set(["case_set"], _DELETE)),
+    ("a tainted case without a reason", _set(["cases", 3, "taint"], _DELETE)),
+    ("a cited-after-merge taint without the leaks", _set(["cases", 3, "leaks"], _DELETE)),
+    ("a taint reason on a case scored caught", _set(["cases", 0, "taint"], ["isolation_breach"])),
+]
+FINDER_BENCH_RULE_NEGATIVE = [  # rejected by finder_bench_problems
+    ("a tainted case dropped from the results", lambda e: (e["cases"].pop(3), e.update(tainted=0))),
+    ("a catch rate over untainted cases only", _set(["catch_rate"], 1 / 3)),
+]
+BENCH_NEGATIVE = [  # (what must be rejected, mutation of a bench case)
+    ("detection without a frozen snapshot", _set(["detection", "at_merge"], _DELETE)),
+    ("a snapshot without a digest", _set(["detection", "at_merge", "digest"], _DELETE)),
+    ("an introducing change with a short commit", _set(["detection", "introduced_by", "commit"], "9b41e07")),
+]
+
+
+def check_bench(validator, spec):
+    scn_ids, crit_ids = spec_index(spec)
+    bench = ROOT / "examples" / "bench"
+    entry_v = validator("scorecard").evolve(schema={"$ref": validator("scorecard").schema["$id"]
+                                                   + "#/properties/finder_bench/items"})
+    for path in sorted(bench.glob("*-result.json")):
+        for entry in load(path)["finder_bench"]:
+            errs = schema_errors(entry_v, entry)
+            check(not errs, f"{path.name}: {entry['finder']} valid finder_bench entry" + ("" if not errs else ": " + "; ".join(errs[:3])))
+            problems = list(finder_bench_problems(entry)) if not errs else []
+            check(not problems, f"{path.name}: {entry['finder']} covers its fixed case set" + ("" if not problems else ": " + "; ".join(problems)))
+            for what, mutate in FINDER_BENCH_NEGATIVE:
+                doc = copy.deepcopy(entry)
+                mutate(doc)
+                check(bool(schema_errors(entry_v, doc)), f"rejected: {what}")
+            for what, mutate in FINDER_BENCH_RULE_NEGATIVE:
+                doc = copy.deepcopy(entry)
+                mutate(doc)
+                check(bool(list(finder_bench_problems(doc))), f"rejected: {what}")
+    for path in sorted(bench.glob("BENCH-*.[jy]*")):
+        case = load(path)
+        errs = schema_errors(validator("bench-case"), case)
+        check(not errs, f"{path.name} valid against bench-case.schema.json" + ("" if not errs else ": " + "; ".join(errs[:3])))
+        refs = list(case.get("scenario_ids", [])) + list(case.get("detection", {}).get("expected_catch", {}).get("criterion_ids", []))
+        unresolved = [x for x in refs if x not in scn_ids and x not in crit_ids]
+        check(not unresolved, f"{path.name}: scenario and criterion ids are in the spec" + (f"; unresolved {unresolved}" if unresolved else ""))
+        if "detection" in case:
+            for what, mutate in BENCH_NEGATIVE:
+                doc = copy.deepcopy(case)
+                mutate(doc)
+                check(bool(schema_errors(validator("bench-case"), doc)), f"rejected: {what}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--example", default=str(EXAMPLE), help="example directory (default examples/minimal)")
@@ -418,6 +503,9 @@ def main(argv=None):
         extra = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(decisions.glob("*.json"))]
         check_records(extra, "examples/minimal/decisions", validator, spec, context=records)
         check_decision_negative(extra, validator)
+
+    print("\nBench cases")
+    check_bench(validator, spec)
 
     print("\nPlugins")
     for d in sorted((ROOT / "examples" / "plugins").glob("*/")):

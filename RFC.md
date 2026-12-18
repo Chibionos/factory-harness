@@ -103,6 +103,7 @@ JSON Schemas use draft 2020-12. Where prose and a schema disagree, the schema wi
 | **Acceptance criterion** | One expected outcome of a scenario, identified as `SCN-…#AC1`. |
 | **Record** | An immutable, typed message in the ledger: `finding`, `triage_decision`, `task`, `result`, `validation`, `gate_decision`, `release`, `flag_change`, `feedback`, `spec_change`, `event`. |
 | **Ledger** | The append-only store of all records. It is the audit trail and the source of every view. |
+| **Introducing change** | The commit or pull request after which the problem a finding reports first appears. A finding MAY name it in `introduced_by`, with how the finder knows. It is a lead; only a verified bisect may drive automatic attribution. See [finders/](finders/README.md#the-change-that-introduced-it). |
 | **Handoff** | A point where work passes from one stage to the next. There are eight: `intake`, `dispatch`, `submission`, `verdict`, `release`, `publish`, `flag_flip`, `spec_change`. |
 | **Gate** | A hold at a handoff that needs an approval (human or automated) before work continues. |
 | **Lease** | Time-limited, exclusive claim on a piece of work by one component. |

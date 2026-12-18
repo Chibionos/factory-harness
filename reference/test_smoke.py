@@ -187,6 +187,22 @@ class ProtocolEdgesTest(unittest.TestCase):
         self.assertCode(-32003, finder.call, "control/status")
         self.assertCode(-32004, finder.publish, "finding", ["SCN-SEARCH-FIND-PRODUCT"], {"kind": "code"})
         self.assertCode(-32004, finder.publish, "finding", ["SCN-NOPE"], {})
+        sha = "9c4e1d7a52f08b6e3d19c7a4b0e8f2d6a1c35b9e"
+        commit_ref = {"kind": "commit", "uri": f"https://git.example.com/shop/checkout/commit/{sha}"}
+        body = {"kind": "code", "title": "t", "summary": "s", "severity": "minor", "confidence": 0.5,
+                "fingerprint": "provenance-test-0001", "observed_at": "2026-12-17T10:00:00Z",
+                "evidence": [{"kind": "static_analysis", "summary": "s"}],
+                "introduced_by": {"refs": [commit_ref], "commit": sha[:7], "method": "blame",
+                                  "repository": "https://git.example.com/shop/checkout"}}
+        self.assertCode(-32004, finder.publish, "finding", ["SCN-SEARCH-FIND-PRODUCT"], body)  # short commit ID
+        body["introduced_by"] = {**body["introduced_by"], "commit": sha}
+        del body["introduced_by"]["repository"]
+        self.assertCode(-32004, finder.publish, "finding", ["SCN-SEARCH-FIND-PRODUCT"], body)  # no repository
+        body["introduced_by"]["repository"] = "https://git.example.com/shop/checkout"
+        body["introduced_by"]["refs"] = [{**commit_ref, "uri": commit_ref["uri"].replace(sha, "0" * 40)}]
+        self.assertCode(-32004, finder.publish, "finding", ["SCN-SEARCH-FIND-PRODUCT"], body)  # ref names another
+        body["introduced_by"]["refs"] = [commit_ref]
+        finder.publish("finding", ["SCN-SEARCH-FIND-PRODUCT"], body)
         self.assertCode(-32006, self.clients["executor"].call, "work/renew", {"lease_id": "lse_nope"})
 
     def test_architect_triggers_a_finder(self):
@@ -373,6 +389,54 @@ class ProtocolEdgesTest(unittest.TestCase):
             arch.call("control/policy", {"set": {"lease_ttl_seconds": 300}})
         health = arch.call("architect/rollup", {"scenario_id": "SCN-SEARCH-FIND-PRODUCT"})["scenarios"][0]
         self.assertEqual(health["status"], "amber")  # open minor work
+
+
+class ProvenanceTest(unittest.TestCase):
+    """introduced_by drives automatic attribution only after a verified bisect whose refs agree."""
+
+    SHA = "9c4e1d7a52f08b6e3d19c7a4b0e8f2d6a1c35b9e"
+    OTHER = "4b1f0c93e7a2d58c6f04b9e1a7d3c2f5e8b60a14"
+    PR = {"kind": "pull_request", "uri": "https://git.example.com/shop/checkout/pull/4120"}
+    OTHER_PR = {"kind": "pull_request", "uri": "https://git.example.com/shop/checkout/pull/4188"}
+
+    def setUp(self):
+        from provenance import attribution
+        self.attribution = attribution
+        # What the code host answers: the commits each ref stands for.
+        self.host = {self.PR["uri"]: {self.SHA}, self.OTHER_PR["uri"]: {self.OTHER},
+                     self.commit_ref(self.SHA)["uri"]: {self.SHA}, self.commit_ref(self.OTHER)["uri"]: {self.OTHER}}
+
+    def commit_ref(self, sha):
+        return {"kind": "commit", "uri": f"https://git.example.com/shop/checkout/commit/{sha}"}
+
+    def ib(self, refs, method="bisect", commit=None, repository="https://git.example.com/shop/checkout"):
+        out = {"refs": refs, "method": method, "commit": commit or self.SHA}
+        return {**out, "repository": repository} if repository else out
+
+    def run_attribution(self, ib):
+        return self.attribution(ib, lambda ref: self.host.get(ref["uri"]))
+
+    def test_a_verified_bisect_with_agreeing_refs_is_automatic(self):
+        self.assertEqual(self.run_attribution(self.ib([self.PR, self.commit_ref(self.SHA)])), ("automatic", self.SHA))
+
+    def test_a_pull_request_and_commit_that_name_different_changes_stay_a_lead(self):
+        # The same finding points at one PR and a commit from another: never used for automatic attribution.
+        kind, reason = self.run_attribution(self.ib([self.OTHER_PR, self.commit_ref(self.SHA)]))
+        self.assertEqual(kind, "lead")
+        self.assertIn("disagree", reason)
+
+    def test_blame_stated_and_inferred_stay_leads(self):
+        for method in ("blame", "stated", "inferred", "example.com/timing"):
+            self.assertEqual(self.run_attribution(self.ib([self.PR], method=method))[0], "lead", method)
+
+    def test_a_short_commit_a_missing_repository_or_an_unknown_ref_stay_leads(self):
+        self.assertEqual(self.run_attribution(self.ib([self.PR], commit=self.SHA[:7]))[0], "lead")
+        self.assertEqual(self.run_attribution(self.ib([self.PR], repository=None))[0], "lead")
+        unknown = {"kind": "pull_request", "uri": "https://git.example.com/shop/checkout/pull/9999"}
+        self.assertEqual(self.run_attribution(self.ib([unknown]))[0], "lead")  # the host can't confirm it
+
+    def test_a_commit_ref_that_names_another_commit_stays_a_lead(self):
+        self.assertEqual(self.run_attribution(self.ib([self.commit_ref(self.OTHER)]))[0], "lead")
 
 
 class ExposureTest(unittest.TestCase):
