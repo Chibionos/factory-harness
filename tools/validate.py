@@ -51,6 +51,7 @@ sys.path.insert(0, str(ROOT))
 try:
     import yaml
     from reference.contracts import REVISION, SCHEMA_DIR, load_schemas, output_validator
+    from reference.provenance import self_consistency_problem
     from reference.validation import validation_problem
 except ImportError as e:  # pragma: no cover
     sys.exit(f"tools/validate.py needs jsonschema and PyYAML: {e}")
@@ -193,7 +194,15 @@ def rule_validation(r, by_id):
         yield "the executor cannot validate its own result"
 
 
-RULES = {"validation": rule_validation, "release": rule_release, "flag_change": rule_flag_change, "feedback": rule_feedback}
+def rule_finding(r, by_id):
+    ib = r["body"].get("introduced_by")
+    problem = ib and self_consistency_problem(ib)
+    if problem:
+        yield f"introduced_by: {problem}"
+
+
+RULES = {"validation": rule_validation, "release": rule_release, "flag_change": rule_flag_change, "feedback": rule_feedback,
+         "finding": rule_finding}
 
 
 def check_trains_and_flags(records, label):
@@ -277,6 +286,9 @@ NEGATIVE = [  # (what must be rejected, sample type, mutation)
     ("event id with a rel_ prefix", "event", _set(["id"], "rel_01MA4QH6W4QA6VEN3PAGY7DNQ0")),
     ("introduced_by pointing at a dashboard", "finding", _set(["body", "introduced_by", "refs", 0, "kind"], "dashboard")),
     ("introduced_by without a method", "finding", _set(["body", "introduced_by", "method"], _DELETE)),
+    ("introduced_by with a short commit ID", "finding", _set(["body", "introduced_by", "commit"], "9c4e1d7")),
+    ("introduced_by with a commit but no repository", "finding",
+     _set(["body", "introduced_by", "repository"], _DELETE)),
 ]
 POSITIVE = [  # (what must be accepted, sample type, mutation)
     ("factory-scope event with empty scenario_ids", "event",

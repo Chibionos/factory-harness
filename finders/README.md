@@ -44,7 +44,13 @@ Production finders also take part in the feedback loop: after a release, they SH
 
 A finder SHOULD set `introduced_by` when it can tell which change introduced the problem: the first commit or pull request after which the problem appears. It is optional, because many finders can't tell.
 
-`refs` names one change: its `commit`, the `pull_request` that merged it, or both. A finder SHOULD also put the commit ID in `commit`. `method` says how the finder knows, from strongest to weakest:
+`refs` names one change: its `commit`, the `pull_request` that merged it, or both. When it names both, the commit MUST belong to that pull request (one of its commits, or its merge commit). A finder SHOULD also put the commit ID in `commit`, with `repository`:
+
+- `commit` is the full commit ID, never a short one: a short ID can match another commit later. A short ID can go in a ref's `label`.
+- `repository` is the URI of the repository the commit is in. It is required with `commit`.
+- A `commit` ref MUST name the same commit as `commit`. A server SHOULD reject a finding where it doesn't.
+
+`method` says how the finder knows, from strongest to weakest:
 
 | `method` | Meaning |
 |---|---|
@@ -60,7 +66,8 @@ A finder MUST NOT claim a stronger method than it used, and SHOULD say what it d
   "refs": [
     { "kind": "pull_request", "uri": "https://git.example.com/shop/checkout/pull/4120", "label": "PR #4120 Cart refactor" }
   ],
-  "commit": "9c4e1d7",
+  "commit": "9c4e1d7a52f08b6e3d19c7a4b0e8f2d6a1c35b9e",
+  "repository": "https://git.example.com/shop/checkout",
   "method": "bisect",
   "note": "The double-press reproduction fails on 9c4e1d7 and passes on its parent."
 }

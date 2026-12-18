@@ -49,11 +49,12 @@
         },
         {
           "kind": "commit",
-          "uri": "https://git.example.com/shop/checkout/commit/9c4e1d7",
+          "uri": "https://git.example.com/shop/checkout/commit/9c4e1d7a52f08b6e3d19c7a4b0e8f2d6a1c35b9e",
           "label": "9c4e1d7"
         }
       ],
-      "commit": "9c4e1d7",
+      "commit": "9c4e1d7a52f08b6e3d19c7a4b0e8f2d6a1c35b9e",
+      "repository": "https://git.example.com/shop/checkout",
       "method": "inferred",
       "note": "No double captures in the 30 days before the release that shipped PR #4120; the first comes 40 minutes after it."
     }

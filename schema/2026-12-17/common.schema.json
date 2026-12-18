@@ -230,7 +230,7 @@
         "refs",
         "method"
       ],
-      "description": "The change that introduced the problem a finding reports: the first change after which the problem appears. See finders/README.md.",
+      "description": "The change that introduced the problem a finding reports: the first change after which the problem appears. A lead for triage, not proof; automatic attribution needs a verified bisect (see triage/README.md). See finders/README.md.",
       "properties": {
         "refs": {
           "type": "array",
@@ -263,8 +263,13 @@
         },
         "commit": {
           "type": "string",
-          "pattern": "^[0-9a-f]{7,40}$",
-          "description": "The commit ID, so a bench builder or a blame can use it without parsing a code-host URI."
+          "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$",
+          "description": "The full commit ID (SHA-1 or SHA-256), so a bench builder or a blame can use it without parsing a code-host URI. A full ID is immutable; a short one is not, and goes in a ref's label instead."
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri",
+          "description": "The repository the commit is in, as a URI on the code host. Required with commit, because a commit ID alone doesn't say where to find it."
         },
         "method": {
           "type": "string",
@@ -288,7 +293,12 @@
           "description": "How it was determined, in a sentence a person can check."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "commit": [
+          "repository"
+        ]
+      }
     },
     "Evidence": {
       "type": "object",
