@@ -1797,13 +1797,40 @@ class FactoryHTTPServer(ThreadingHTTPServer):
     request_queue_size = 128
 
 
-def serve(config_path: str, host=None, port=None, ledger=None, demo_reviewers=(), verbose=False):
+LOOPBACK = ("127.0.0.1", "localhost", "::1")
+
+
+def check_exposure(cfg, host, insecure=False):
+    """Beyond this machine every component needs its own token: refuse to listen otherwise."""
+    if host in LOOPBACK or insecure:
+        return
+    problems = []
+    comps = cfg.get("components", {})
+    entries = comps.get("entries", []) if isinstance(comps, dict) else comps
+    allow_unlisted = comps.get("allow_unlisted", True) if isinstance(comps, dict) else True
+    if allow_unlisted:
+        problems.append("components.allow_unlisted must be false")
+    if not entries:
+        problems.append("components.entries must list every component")
+    missing = [e.get("name", "?") for e in entries if not (e.get("token_env") and os.environ.get(e["token_env"]))]
+    if missing:
+        problems.append("no token set for " + ", ".join(missing))
+    tokens = [os.environ[e["token_env"]] for e in entries if e.get("token_env") and os.environ.get(e["token_env"])]
+    if len(set(tokens)) != len(tokens):
+        problems.append("each component needs its own token")
+    if problems:
+        raise SystemExit(f"refusing to listen on {host}: " + "; ".join(problems) +
+                         ". Fix the config (see deploy/README.md) or pass --insecure-no-auth on a trusted network.")
+
+
+def serve(config_path: str, host=None, port=None, ledger=None, demo_reviewers=(), verbose=False, insecure=False):
     cfg_path = Path(config_path)
     cfg = load_doc(cfg_path)
     server_cfg = cfg.get("server", {})
     host = host or server_cfg.get("host", "127.0.0.1")
     port = int(port or server_cfg.get("port", 8787))
     ledger_path = Path(ledger) if ledger else (cfg_path.parent / cfg.get("ledger", "ledger.jsonl"))
+    check_exposure(cfg, host, insecure)  # before the ledger is touched
     factory = Factory(cfg, cfg_path.parent, ledger_path, demo_reviewers, verbose)
     httpd = FactoryHTTPServer((host, port), make_handler(factory))
     factory.log(f"{factory.name} listening on http://{host}:{port} (spec revision {factory.spec['revision']}, "
@@ -1819,21 +1846,29 @@ def serve(config_path: str, host=None, port=None, ledger=None, demo_reviewers=()
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Factory Protocol reference server (stdlib only)")
-    ap.add_argument("--config", required=True, help="factory config (.json, or .yaml if PyYAML is installed)")
-    ap.add_argument("--host")
-    ap.add_argument("--port", type=int)
-    ap.add_argument("--ledger", help="JSONL ledger path (default: from config, relative to it)")
+    env = os.environ.get
+    ap.add_argument("--config", default=env("FP_CONFIG"),
+                    help="factory config (.json, or .yaml if PyYAML is installed); env FP_CONFIG")
+    ap.add_argument("--host", default=env("FP_HOST"), help="listen address (env FP_HOST; default from config)")
+    ap.add_argument("--port", type=int, default=int(env("FP_PORT")) if env("FP_PORT") else None,
+                    help="env FP_PORT")
+    ap.add_argument("--ledger", default=env("FP_LEDGER"),
+                    help="JSONL ledger path (env FP_LEDGER; default: from config, relative to it)")
+    ap.add_argument("--insecure-no-auth", action="store_true",
+                    help="listen beyond localhost without per-component tokens (trusted networks only)")
     ap.add_argument("--demo-reviewer", action="append", default=[],
                     help="DEMO ONLY: add this principal to every human gate's reviewers")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args(argv)
+    if not a.config:
+        ap.error("--config (or env FP_CONFIG) is required")
     import signal
 
     def _term(*_):
         raise KeyboardInterrupt
 
     signal.signal(signal.SIGTERM, _term)
-    serve(a.config, a.host, a.port, a.ledger, a.demo_reviewer, a.verbose)
+    serve(a.config, a.host, a.port, a.ledger, a.demo_reviewer, a.verbose, a.insecure_no_auth)
 
 
 if __name__ == "__main__":

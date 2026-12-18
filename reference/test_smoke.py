@@ -354,5 +354,32 @@ class ProtocolEdgesTest(unittest.TestCase):
         self.assertEqual(health["status"], "amber")  # open minor work
 
 
+class ExposureTest(unittest.TestCase):
+    """The server refuses to listen beyond localhost without a token per component."""
+
+    def test_exposure_rules(self):
+        spec = importlib.util.spec_from_file_location("factory_server", HERE / "factory_server.py")
+        fs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fs)
+        cfg = {"components": {"allow_unlisted": False, "entries": [
+            {"name": "a", "role": "finder", "token_env": "FP_TEST_TOKEN_A"},
+            {"name": "b", "role": "executor", "token_env": "FP_TEST_TOKEN_B"}]}}
+        fs.check_exposure(cfg, "127.0.0.1")  # localhost needs nothing
+        with self.assertRaises(SystemExit):
+            fs.check_exposure(cfg, "0.0.0.0")  # no tokens set
+        import os
+        os.environ.update(FP_TEST_TOKEN_A="t1", FP_TEST_TOKEN_B="t1")
+        try:
+            with self.assertRaises(SystemExit):
+                fs.check_exposure(cfg, "0.0.0.0")  # shared token
+            os.environ["FP_TEST_TOKEN_B"] = "t2"
+            fs.check_exposure(cfg, "0.0.0.0")
+            with self.assertRaises(SystemExit):
+                fs.check_exposure({"components": {**cfg["components"], "allow_unlisted": True}}, "0.0.0.0")
+        finally:
+            os.environ.pop("FP_TEST_TOKEN_A", None)
+            os.environ.pop("FP_TEST_TOKEN_B", None)
+
+
 if __name__ == "__main__":
     unittest.main()

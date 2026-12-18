@@ -182,7 +182,7 @@ A claim returns one **item** and a **lease**. The item carries the subject recor
 | `POST /rpc` | JSON-RPC requests and notifications. Single or batch. `FP-Session-Id` header after `initialize`; the server also returns it as a header on the `initialize` response. |
 | `GET /events?cursor=N&wait=25` | Long-poll for notifications after sequence `N`, waiting up to `wait` seconds. Returns `{events: [{seq, method, params}], cursor}`. |
 
-Servers SHOULD use TLS outside a single machine and SHOULD authenticate components with bearer tokens (`Authorization: Bearer …`). A server MAY also offer Server-Sent Events on `/events` when the request accepts `text/event-stream`.
+A server reachable only from its own machine MAY skip authentication. A server reachable from any other machine MUST authenticate every component with a bearer token of its own (`Authorization: Bearer …`), MUST refuse unlisted components, and MUST use TLS (terminated by the server or a proxy in front of it). See [Deployment](#deployment). A server MAY also offer Server-Sent Events on `/events` when the request accepts `text/event-stream`.
 
 ### Event bus (informative)
 
@@ -209,6 +209,10 @@ Errors use JSON-RPC error objects. Besides the standard codes, the protocol defi
 | -32008 | `stale_spec_revision` | A spec change was written against an older spec revision. |
 | -32009 | `not_found` | No such record, lease or request. |
 | -32010 | `conflict` | The request conflicts with current state, for example a train that doesn't move forward. |
+
+## Deployment
+
+A factory is meant to be brought up once and reached from anywhere. A server SHOULD start with one command from a container image or a single install, given only its config and spec. Its ledger MUST be on storage that outlives the process. Components connect over the network with nothing but the server URL and their own token, so each role can run on its own machine with its own tools and coding agent. [deploy/](../deploy/README.md) has the full requirements and a container setup for the reference implementation.
 
 ## Reference
 

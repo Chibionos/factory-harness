@@ -33,7 +33,7 @@ python3 reference/stubs/finisher.py
 python3 reference/stubs/finder.py                                          # publishes one finding
 ```
 
-Every stub takes `--url` (default `http://127.0.0.1:8787`). Other useful flags: `finder.py --regression`, `validator.py --fail-first` (shows a retry), `architect.py --once` (prints the rollup and exits).
+Every stub takes `--url` (default `$FP_URL`, else `http://127.0.0.1:8787`) and sends `$FP_TOKEN` as its bearer token, so the same stub runs on any machine. The server refuses to listen beyond localhost until every component has its own token; see [deploy/](../deploy/README.md). Other useful flags: `finder.py --regression`, `validator.py --fail-first` (shows a retry), `architect.py --once` (prints the rollup and exits).
 
 ## Files
 

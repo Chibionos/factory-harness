@@ -5,6 +5,7 @@ A real executor would run a coding agent in a sandbox and open a real pull reque
 Claims say what the executor believes it achieved; the validator decides.
 """
 import argparse
+import os
 import random
 import signal
 import sys
@@ -17,7 +18,8 @@ from fp_client import FactoryClient  # noqa: E402
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--url", default="http://127.0.0.1:8787")
+    ap.add_argument("--url", default=os.environ.get("FP_URL", "http://127.0.0.1:8787"),
+                    help="server URL (env FP_URL); the bearer token comes from env FP_TOKEN")
     ap.add_argument("--work-seconds", type=float, default=0.3)
     a = ap.parse_args(argv)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))

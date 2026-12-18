@@ -6,6 +6,7 @@ criterion's how_to_observe check against the result's build and replays the
 finding's reproduction before and after.
 """
 import argparse
+import os
 import signal
 import sys
 from pathlib import Path
@@ -16,7 +17,8 @@ from fp_client import FactoryClient  # noqa: E402
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--url", default="http://127.0.0.1:8787")
+    ap.add_argument("--url", default=os.environ.get("FP_URL", "http://127.0.0.1:8787"),
+                    help="server URL (env FP_URL); the bearer token comes from env FP_TOKEN")
     ap.add_argument("--fail-first", action="store_true", help="fail attempt 1 to show changes_requested")
     a = ap.parse_args(argv)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))

@@ -47,6 +47,7 @@ Read [RFC.md](RFC.md) first. It is the normative core and links to every part. E
 | [gates/](gates/) | The gate primitive: human or automated approval at any handoff |
 | [finishers/](finishers/) | The release train, feature flags, release notes and telling the right people |
 | [control-plane/](control-plane/) | Pausing, routing and policies |
+| [deploy/](deploy/) | Bringing a factory up with one command, a durable ledger, a token per component, TLS, and roles running on any machine |
 | [reference/](reference/) | A runnable reference server and one stub client per role |
 | [examples/minimal/](examples/minimal/) | A sample spec, factory config and one record of every type |
 | [docs/implementing-with-claude.md](docs/implementing-with-claude.md) | How to hand this protocol to Claude and get a working factory for your team |

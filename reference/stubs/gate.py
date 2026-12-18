@@ -7,6 +7,7 @@ person (--principal, who must be on the gate's reviewer list).
 demo principal, which the server accepts only when started with --demo-reviewer.
 """
 import argparse
+import os
 import signal
 import sys
 from pathlib import Path
@@ -19,7 +20,8 @@ DEMO_PRINCIPAL = "demo-reviewer@example.invalid"
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--url", default="http://127.0.0.1:8787")
+    ap.add_argument("--url", default=os.environ.get("FP_URL", "http://127.0.0.1:8787"),
+                    help="server URL (env FP_URL); the bearer token comes from env FP_TOKEN")
     ap.add_argument("--principal", help="the human reviewer answering on stdin, e.g. release-manager@example.com")
     ap.add_argument("--auto-approve", action="store_true", help=f"DEMO ONLY: approve as {DEMO_PRINCIPAL}")
     a = ap.parse_args(argv)

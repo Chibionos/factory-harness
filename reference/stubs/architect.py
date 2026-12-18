@@ -11,6 +11,7 @@ keeps the safety valve.
     feedback kind flag_flipped, so the flip enters the loop.
 """
 import argparse
+import os
 import signal
 import sys
 import time
@@ -79,7 +80,8 @@ def crossed(fc, feedback, scn, rules):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--url", default="http://127.0.0.1:8787")
+    ap.add_argument("--url", default=os.environ.get("FP_URL", "http://127.0.0.1:8787"),
+                    help="server URL (env FP_URL); the bearer token comes from env FP_TOKEN")
     ap.add_argument("--feedback-delay", type=float, default=0.5, help="seconds to 'watch production' after a release")
     ap.add_argument("--once", action="store_true", help="print the rollup and exit")
     a = ap.parse_args(argv)

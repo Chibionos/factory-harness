@@ -60,6 +60,8 @@ These principles are normative in spirit. Each later section makes them concrete
 
 The Factory Server is the hub. Components are its clients. Work flows left to right; knowledge flows back.
 
+The server is one service you bring up on one machine; every component connects to it over the network with the server URL and a token of its own, so each role can run on any machine or service. See [deploy/](deploy/README.md).
+
 ```
                          ┌───────────────────────── Architect ─────────────────────────┐
                          │  Spec (scenarios SCN-…)  ·  health rollup  ·  feedback loop   │
@@ -125,6 +127,7 @@ At initialization the client sends the newest revision it supports. If the serve
 - **Least privilege.** The server MUST grant each session only the record types and stages its role needs (see [server/](server/README.md#grants)). Executors SHOULD get the narrowest repository and environment access that lets them do a task, as stated in the task's `constraints`.
 - **Human gate integrity.** A `gate_decision` at a human gate MUST be produced by an authenticated person on the gate's reviewer list. The server MUST reject a decision from any component that is not acting for such a person, and MUST record the person's principal as the producer.
 - **Independence.** The server MUST reject a validation produced by the component that produced the result being validated.
+- **Transport.** A server reachable from any machine but its own MUST authenticate every component with its own bearer token, MUST refuse unlisted components, and MUST use TLS. Tokens MUST NOT appear in records or in the repository. See [deploy/](deploy/README.md).
 - **No secrets in records.** Records are an audit trail readable by every component. They MUST NOT contain credentials, tokens or personal data beyond what the work needs. Point to protected systems with `ExternalRef` instead.
 - **Flags as safety valve.** Turning a flag off MUST remain possible while the factory or a stage is paused, so a bad change can always be contained.
 - **Payee and destination changes.** Any component that ships changes to who gets paid, or where money or data is sent, SHOULD tag the scenario `payments` or `privacy` so a human gate applies.

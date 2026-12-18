@@ -5,6 +5,7 @@ Ranking is the default policy fp/default-impact-v1:
     score = sev_w x reach_w x criticality x confidence x (1 + log2(occurrences))
 """
 import argparse
+import os
 import math
 import signal
 import sys
@@ -44,7 +45,8 @@ def find_same(fc, finding):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--url", default="http://127.0.0.1:8787")
+    ap.add_argument("--url", default=os.environ.get("FP_URL", "http://127.0.0.1:8787"),
+                    help="server URL (env FP_URL); the bearer token comes from env FP_TOKEN")
     a = ap.parse_args(argv)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 

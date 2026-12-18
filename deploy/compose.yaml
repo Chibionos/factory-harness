@@ -1,0 +1,44 @@
+# The whole factory on one machine, every role in its own container.
+#   cp deploy/.env.example deploy/.env   # then put a fresh token in each line
+#   docker compose -f deploy/compose.yaml up --build
+# To run a role on another machine instead, start the same image there with
+# FP_URL pointing at this server and that role's FP_TOKEN.
+x-role: &role
+  image: factory-harness
+  depends_on: [server]
+  restart: on-failure
+  environment: &role-env
+    FP_URL: http://server:8787
+
+services:
+  server:
+    image: factory-harness
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    env_file: .env
+    ports: ["127.0.0.1:8787:8787"]   # publish beyond this machine only behind TLS (see README)
+    volumes: [ledger:/data]
+    restart: unless-stopped
+
+  architect:
+    <<: *role
+    command: ["python", "reference/stubs/architect.py"]
+    environment: { <<: *role-env, FP_TOKEN: "${FP_TOKEN_ARCHITECT}" }
+  triage:
+    <<: *role
+    command: ["python", "reference/stubs/triage.py"]
+    environment: { <<: *role-env, FP_TOKEN: "${FP_TOKEN_TRIAGE}" }
+  executor:
+    <<: *role
+    command: ["python", "reference/stubs/executor.py"]
+    environment: { <<: *role-env, FP_TOKEN: "${FP_TOKEN_EXECUTOR}" }
+  validator:
+    <<: *role
+    command: ["python", "reference/stubs/validator.py"]
+    environment: { <<: *role-env, FP_TOKEN: "${FP_TOKEN_VALIDATOR}" }
+  finisher:
+    <<: *role
+    command: ["python", "reference/stubs/finisher.py"]
+    environment: { <<: *role-env, FP_TOKEN: "${FP_TOKEN_FINISHER}" }
+
+volumes:
+  ledger: {}

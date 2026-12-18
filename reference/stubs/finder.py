@@ -10,6 +10,7 @@ regression that points at it. The released task becomes `regressed` (there is no
 rollback); triage turns the finding into a new fix task for the next train.
 """
 import argparse
+import os
 import hashlib
 import signal
 import sys
@@ -22,7 +23,8 @@ from fp_client import FactoryClient  # noqa: E402
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--url", default="http://127.0.0.1:8787")
+    ap.add_argument("--url", default=os.environ.get("FP_URL", "http://127.0.0.1:8787"),
+                    help="server URL (env FP_URL); the bearer token comes from env FP_TOKEN")
     ap.add_argument("--scenario", default="SCN-CHECKOUT-PAY-CARD", help="scenario id, or '' for an unmapped finding")
     ap.add_argument("--criterion", default="AC1")
     ap.add_argument("--title", default="Card payment captured twice when Pay is pressed twice")
