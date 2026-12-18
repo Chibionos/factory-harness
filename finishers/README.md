@@ -1,12 +1,20 @@
-# Finishers: the filter
+# Finishers
 
-![Release train, flags and the feedback loop](diagram.svg)
+The second train shipped the fix. Card payments are still off. That’s deliberate. In this example a reviewer has to approve enabling the flag separately.
 
-**Finishers make sure finished, validated work reaches the people it should.** They ship it on the release train, behind a feature flag, write release notes per scenario, tell the right audiences, and open the observation window that feeds the loop. They are the filter between the factory and the outside world: nothing goes out that hasn't been validated and passed its gates, and each audience hears only what matters to it.
+![Card payments stay off through the second release until the flag gate clears.](../assets/recovery.svg)
+
+The finisher takes validated tasks, ships them on a train and tells the affected people what changed. The [release record](../examples/minimal/records/07-release.json) links the tasks, validations, flags and notes.
+
+[Protocol](../RFC.md) · [Detailed diagram](diagram.svg) · [Next · Production feedback](../architect/README.md#the-feedback-loop)
+
+## Decide whether to ship
+
+The [sample finisher](../examples/assembly/library/local-release/run.py) can hold a release through configuration. The host releases its claim on hold. On release, the host still has to enforce the gates and record the outcome. Only the simulation uses a local release record in place of a deployment.
 
 ## The release train
 
-The factory is **forward only**. There are no rollbacks.
+Ship a new fix on a later train. Never roll back a released train.
 
 - Releases leave on a fixed schedule, every `release_train.cadence_hours` (default **8 hours**). Each departure is a **train** with an `id` and a `sequence` number that only goes up.
 - A finisher claims `releasable` tasks (`work/claim stage=release`), bundles them onto the next train and ships them.
@@ -22,7 +30,7 @@ Flags are the factory's **only undo**.
 - When it ships a scenario for the first time, the finisher creates its flag: a `flag_change` with action `create`, trigger `release`.
 - If a released change causes harm, the architect turns the flag off (`disable`, trigger `auto_threshold`), or a person does through a gate client (trigger `human`). Only that one feature goes dark; the train keeps running.
 - When a later train ships the fix, the finisher turns the flag back on: `enable`, trigger `fix_released`, linked to that release. A `flag_flip` gate (recommended for high-risk scenarios) can make a person approve that.
-- The worst case for a bad bug is one feature off until the next train, about 8 hours.
+- Eight hours is the default cadence. A fix can miss a train or wait longer for review. Disabling a flag cannot undo an external side effect such as an earlier charge.
 - Every flip is a record, followed by `feedback` of kind `flag_flipped`, so it shows up in the loop.
 
 | Who | May publish |

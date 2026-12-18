@@ -1,0 +1,31 @@
+{
+  "contract": "factory-plugin/1",
+  "name": "coverage-plan",
+  "kind": "architect",
+  "description": "Select up to limit finder requests from advisor recommendations.",
+  "version": "1.0.0",
+  "command": [
+    "python3",
+    "run.py"
+  ],
+  "needs": {
+    "checkout": "none",
+    "network": false
+  },
+  "settings": {
+    "limit": 1
+  },
+  "settings_schema": {
+    "type": "object",
+    "properties": {
+      "limit": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "limit"
+    ],
+    "additionalProperties": false
+  }
+}

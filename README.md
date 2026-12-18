@@ -1,90 +1,106 @@
 # Factory Protocol
 
-**An open protocol for running a software factory: pluggable finders, executors, validators and finishers, one server they all plug into, and one scenario spec that everything links to.**
+I want to swap the agent that writes a fix without changing how we prove it works or who gets to ship it.
 
-![The factory at a glance](assets/overview.svg)
+Factory Protocol is an open draft for running a software factory. Plugins find bugs, fix them, check the fixes and ship them. One server keeps the history of each user scenario, from the first bug report to what happened in production.
 
-Status: **Draft**, revision `2026-12-17`. Comments and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+[Read the RFC](RFC.md) · [Run the demo](#run-the-demo) · [Assemble a factory](#assemble-a-factory)
 
-## The idea in one minute
+## I hit Pay twice. How many times did you charge me ?
 
-A software factory turns "something is wrong or missing" into "the fix is live and the right people know", with as little hand-holding as possible. The Factory Protocol defines the pieces and how they talk:
+An agent opens a PR for a double charge. CI passes. I still want to see what happened to the money.
 
-- **Finders** look for work: code problems, bugs found by exploring what was just merged, and incidents in production.
-- **Triage** removes duplicates and ranks what's left by user impact.
-- **Executors** do the work to a set standard.
-- **Validators** check the work independently, against the scenario it is meant to serve, and confirm it closed a real gap.
-- **Finishers** (the filter) ship validated work on a release train and tell the right people.
-- The **Architect** sits over all of it. It owns the **spec**, a list of user scenarios, and shows the health and debt of every scenario.
-- **Gates** let a person (or an automated check) approve work at any handoff, for example anything touching payments or privacy.
+The [checkout spec](examples/minimal/spec.yaml) gives us a test. Press Pay twice on the same order. Check that the payment provider captured the amount on the button exactly once.
 
-All of these are clients of one **Factory Server**, the way tools plug into an MCP server. You bring the server up, and each piece connects, says what it can do, and starts working. Adding a new finder or swapping an executor changes nothing else.
+![For the same order, pressing Pay twice produces two charges before the fix and one after it.](assets/checkout.svg)
 
-**The core idea: a small core and a library of plugins.** The server, ledger, spec and gates are a small core. Every other piece (finders, triage, executors, validators, finishers, the spec writer, the architect, where the spec is kept and where bugs are filed) is a **plugin**: a folder with a `plugin.json` and a program in any language that reads one JSON document (the spec, optional guidance, the work item) and prints one answer. Plugins are built separately in this one standard way and put together with configuration alone, so anyone can build one, share a library of them, and connect it, the way anyone can build and connect an MCP server. See [plugins/](plugins/README.md).
+The [executor](executors/) submits the patch. An [independent validator](validators/) checks the original payment logs and replays the double press on the patched build. The same scenario ID ties the [original finding](examples/minimal/records/01-finding.json), the [proposed fix](examples/minimal/records/04-result.json) and the [before and after evidence](examples/minimal/records/05-validation.json) together.
 
-## Seven principles
+## Run the demo
 
-1. **The spec is the spine.** Every scenario has an ID (`SCN-CHECKOUT-PAY-CARD`). Every finding, task, result, validation, release, flag and piece of feedback links to one. The architect's view is just a rollup by scenario.
-2. **Everything plugs in.** Each piece is a client with a declared role and capabilities. The protocol fixes the inputs and outputs, not the implementation.
-3. **Nobody marks their own homework.** Validators are independent of executors and judge against the scenario's acceptance criteria.
-4. **Humans step in where it matters.** A gate can sit at any of eight handoffs, chosen by policy, not by code.
-5. **Forward only.** Releases ride a train (every 8 hours by default). Nothing is rolled back. A bug found after release is fixed on the next train.
-6. **Flags are the only undo.** Every shipped change sits behind a feature flag tied to one scenario. A bad bug turns one feature off, never the train.
-7. **The loop is visible.** The impact of every release is measured per scenario and fed back to the architect and the finders, so everyone can see when things break too often.
-
-## How the repo is organized
-
-Read [RFC.md](RFC.md) first. It is the normative core and links to every part. Each folder covers one concept, with its own README and diagram.
-
-| Folder | What it defines |
-|---|---|
-| [server/](server/) | The Factory Server: startup, discovery, sessions, the capability handshake, methods, publish and subscribe, transport bindings, errors |
-| [schema/](schema/) | The record envelope, IDs, linking and the JSON Schemas for every message |
-| [lifecycle/](lifecycle/) | States of a finding and a task, and the eight handoffs |
-| [architect/](architect/) | The spec (scenarios), the health rollup, the feedback loop, flags at the scenario level |
-| [finders/](finders/) | How to build a finder and what a finding must contain |
-| [triage/](triage/) | Removing duplicates, mapping to scenarios and ranking by impact |
-| [executors/](executors/) | Claiming tasks, leases and what a result must contain |
-| [validators/](validators/) | Independent checking against acceptance criteria |
-| [gates/](gates/) | The gate primitive: human or automated approval at any handoff |
-| [finishers/](finishers/) | The release train, feature flags, release notes and telling the right people |
-| [control-plane/](control-plane/) | Pausing, routing and policies |
-| [plugins/](plugins/) | The plugin contract: how every piece is built, given the spec and guidance, wired with sinks and spec stores, and composed by configuration |
-| [deploy/](deploy/) | Bringing a factory up with one command, a durable ledger, a token per component, TLS, and roles running on any machine |
-| [reference/](reference/) | A runnable reference server and one stub client per role |
-| [examples/minimal/](examples/minimal/) | A sample spec, factory config and one record of every type |
-| [examples/plugins/](examples/plugins/) | Example plugins, each with a sample input |
-| [docs/implementing-with-claude.md](docs/implementing-with-claude.md) | How to hand this protocol to Claude and get a working factory for your team |
-
-## Try it
-
-You need Python 3.10 or newer. The reference server uses only the standard library.
+Run this from the repo root with Python 3.10 or newer. No packages to install.
 
 ```sh
 python3 reference/run_demo.py
 ```
 
-This brings up a Factory Server on `localhost:8787`, connects one stub client per role, and runs a finding all the way through triage, execution, validation, a human gate, release on a train and feedback. In a second act a regression turns a flag off, and the fix rides the next train and turns it back on.
+A local server and seven stub clients simulate two releases, including reviewer approvals. Watch what happens **after the first task closes**.
 
-To run the server on its own and plug your own pieces in:
+A retry after a timeout charges the customer again. The architect disables the card payment flag. Triage opens a new task for the regression.
+
+![The flag is on for train 1, switches off at the regression, stays off when train 2 ships the fix and comes back on after approval.](assets/recovery.svg)
+
+The [example policy](examples/minimal/factory.yaml) requires separate approvals to ship the fix and to turn card payments back on.
+
+Releases go out on a [fixed schedule](finishers/), every eight hours by default. The protocol rules out rollbacks. Every change ships behind a scenario flag. Turning it off can prevent another double charge. It can’t refund the last one.
+
+## How the pieces fit
+
+![The architect maintains the spec. Finders, triage, executors, validators and finishers share one Factory Server. Gates control handoffs and production feedback goes back to the architect and finders.](assets/overview.svg)
+
+The [server](server/) records each handoff in an append-only ledger. Policy decides which of the [eight handoffs](lifecycle/) need a [human or automated check](gates/).
+
+The [architect](architect/) owns the spec and groups the records by scenario. For card payments, I can see what’s broken, how often releases broke it and when we last checked it in production. If the spec and the product disagree, the architect decides which one needs to change.
+
+## Assemble a factory
+
+The [working example](examples/assembly/) uses two plugin libraries. An Architect advisor spots an accessibility scenario. The lead picks a finder. The finder spots a missing image label, an executor adds it and a separate validator reads the HTML before and after.
+
+![The host reads manifests, binds exact plugin versions and runs one job per call.](assets/assembly.svg)
+
+With `jsonschema` installed, check the bindings and run the example from the repo root.
 
 ```sh
-python3 reference/factory_server.py --config examples/minimal/factory.json --port 8787
-python3 reference/stubs/finder.py --url http://127.0.0.1:8787
+python3 -m reference.assembly check examples/assembly/factory.json
+python3 -m reference.assembly demo examples/assembly/factory.json
 ```
 
-To check the examples against the schemas (needs `jsonschema` and `PyYAML`):
+The patch is real. It lives in a temporary copy. The release is simulated. Try changing the executor’s label to the wrong value in [factory.json](examples/assembly/factory.json). The validator should stop the release.
+
+To change how the factory picks work, [configure the Architect](architect/README.md#configure-or-replace-the-architect). Swap the lead or add advisors. The host checks the final plan against the allowed finder names.
+
+## Build a plugin
+
+A plugin is a `plugin.json` and a program in any language. Read one JSON document from stdin. Write one answer to stdout.
+
+Run the [same finder](examples/plugins/missing-alt-text/) on its own from the repo root. This input maps the issue to the card payment scenario.
 
 ```sh
-python3 tools/validate.py
+cd examples/plugins/missing-alt-text
+python3 run.py < examples/input.json
 ```
 
-## Open questions
+![The finder reads the spec, guidance and checkout path, spots a missing alt attribute on the card icons and reports index.html line 4 against the checkout scenario.](assets/finder.svg)
 
-- **Ledger replay.** How a server restarts from its ledger and snapshots is not specified yet.
+Under the [plugin contract](plugins/), the host handles sessions, leases and delivery. To send the same finding to an issue tracker, add a sink in configuration.
 
-Spec drift, once open, is now handled by the architect: one home for the spec, server checks, declared behavior changes, a drift finder every train and a freshness date per scenario. See [architect/](architect/README.md#spec-drift).
+Give a coding agent the [plugin brief](plugins/build.md). It includes a working implementation for each assembly role and a failure case to test. The [local host](examples/assembly/README.md#limits) runs one case at a time.
 
-## License
+## What’s open
 
-Apache License 2.0. See [LICENSE](LICENSE).
+The [2026-12-17 draft](RFC.md#10-open-issues) supports exact plugin versions. Signed distribution and [recovery after a restart](server/recovery.md) are still open. These two proposals are still under discussion.
+
+- [Measuring and hill climbing](docs/rfc-measuring-and-hill-climbing.md) tracks the time from a bug report to a verified fix in production. We’d test one change at a time on past cases, check it on held-out cases and have a person review regressions, cost and reviewer load before rollout.
+- The [decision model proposal](docs/rfc-decision-models.md) records which model made each call and how confident it was. Uncertain answers can go to an LLM and then a person. At a human gate, a model can only advise.
+
+## Papers behind the design
+
+- [Parnas](https://www.cs.lafayette.edu/~gexia/cs301/resources/parnas.html) argues for hiding design decisions that are likely to change. The plugin contract keeps the choice of agent out of the server.
+- [Bjarnason et al.](https://mrksbrg.com/wp-content/uploads/preprints/2016_IST_TCsasReqts.pdf) studied how teams use tests to describe requirements. The checkout spec pairs each expectation with a way to observe it.
+- [Smith et al.](https://www.cs.cmu.edu/~clegoues/docs/smith15fse.pdf) show how automated repairs can overfit the tests used to generate them. That’s why I want independent evidence.
+- [Rahman et al.](https://users.encs.concordia.ca/~pcr/paper/Rahman2016MSR.pdf) describe disabling faulty features after release. The eight-hour cadence and the rule against rollbacks are our design choices.
+
+The proposed benchmark follows [SWE-bench](https://arxiv.org/pdf/2310.06770) in checking both fixes and regressions. [SPACE](https://www.microsoft.com/en-us/research/publication/the-space-of-developer-productivity-theres-more-to-it-than-you-think/) explains why speed alone is a poor measure of productivity. [FrugalGPT](https://arxiv.org/abs/2305.05176) explores the cost and accuracy tradeoffs of routing requests across models, an idea the decision proposal applies to automated gates.
+
+## Repo guide
+
+| I want to | Start here |
+| --- | --- |
+| Connect several repos | [Build order, evidence and failure cases](docs/multi-repo.md) |
+| Implement the protocol | [RFC](RFC.md) · [Schemas](schema/) · [Sample records](examples/minimal/) · [Implementation walkthrough](docs/implementing-with-claude.md) |
+| Follow a bug through the factory | [Finders](finders/) · [Triage](triage/) · [Executors](executors/) · [Validators](validators/) · [Finishers](finishers/) |
+| Compose a factory | [Library contract](plugins/assembly.md) · [Coding agent brief](plugins/build.md) · [Example](examples/assembly/) |
+| Run a factory | [Reference server](reference/) · [Deployment](deploy/) · [Controls](control-plane/) |
+| Work on the proposals | [Build guide](docs/build-guide.md) · [Decision examples](examples/minimal/decisions/) |
+
+[Contributing](CONTRIBUTING.md) · [Apache 2.0](LICENSE)

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/assembly.schema.json",
+  "title": "Factory assembly profile 1",
+  "allOf": [{"$ref": "composition.schema.json"}],
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "libraries", "components"],
+  "properties": {
+    "profile": {"const": "factory-assembly/1"},
+    "libraries": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "components": {
+      "type": "array", "minItems": 6,
+      "items": {
+        "type": "object",
+        "allOf": [{"$ref": "#/$defs/binding"}],
+        "required": ["name", "role"],
+        "properties": {
+          "name": {"$ref": "#/$defs/text"},
+          "role": {"enum": ["architect", "finder", "triage", "executor", "validator", "finisher"]}
+        },
+        "if": {"properties": {"role": {"const": "architect"}}},
+        "then": {
+          "required": ["targets"],
+          "properties": {
+            "targets": {"type": "array", "items": {"$ref": "#/$defs/text"}, "uniqueItems": true},
+            "advisors": {
+              "type": "array",
+              "items": {"$ref": "#/$defs/advisor"}
+            },
+            "allow_spec_changes": {"type": "boolean", "default": false}
+          }
+        },
+        "unevaluatedProperties": false
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "binding": {
+      "type": "object",
+      "required": ["plugin", "version"],
+      "properties": {
+        "plugin": {"$ref": "plugin-manifest.schema.json#/properties/name"},
+        "version": {"$ref": "#/$defs/text"},
+        "settings": {"type": "object"},
+        "guidance": {"type": "string"}
+      }
+    },
+    "advisor": {
+      "allOf": [{"$ref": "#/$defs/binding"}],
+      "unevaluatedProperties": false
+    }
+  }
+}

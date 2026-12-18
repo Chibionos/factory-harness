@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 262" width="760" height="262" role="img" aria-labelledby="title desc">
+  <title id="title">Pause one scenario</title>
+  <desc id="desc">Export paused New work. Export task Waits for resume. Card payment task Can still run.</desc>
+  <rect width="760" height="262" rx="16" fill="#0d1215"/>
+  <path d="M38 0v262" stroke="#fa4616" stroke-width="3"/>
+  <circle cx="38" cy="40" r="15" fill="#fa4616" opacity=".22"/>
+  <circle cx="38" cy="40" r="7" fill="#ff6a3d"/>
+  <text x="76" y="48" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#ff6a3d">PAUSE ONE SCENARIO</text>
+  <text x="76" y="139" text-anchor="start" font-family="'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="700" fill="#f1f4f5">Export paused</text>
+  <text x="76" y="174" text-anchor="start" font-family="'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="500" fill="#a3afb7">New work</text>
+  <path d="M301 148h16Q332 148 332 133V100h40m-9-8 9 8-9 8" fill="none" stroke="#ff6a3d" stroke-width="3" stroke-linejoin="round"/>
+  <text x="398" y="98" text-anchor="start" font-family="'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#ff6a3d">Export task</text>
+  <text x="398" y="131" text-anchor="start" font-family="'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="500" fill="#f1f4f5">Waits for resume</text>
+  <path d="M301 148h16Q332 148 332 163V201h40m-9-8 9 8-9 8" fill="none" stroke="#8cb7ff" stroke-width="3" stroke-linejoin="round"/>
+  <text x="398" y="199" text-anchor="start" font-family="'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#8cb7ff">Card payment task</text>
+  <text x="398" y="232" text-anchor="start" font-family="'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="500" fill="#f1f4f5">Can still run</text>
+</svg>

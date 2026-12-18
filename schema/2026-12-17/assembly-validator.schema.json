@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/assembly-validator.schema.json",
+  "title": "Task validator answer with evidence",
+  "allOf": [{"$ref": "plugin-output.schema.json#/$defs/validator"}],
+  "required": ["criteria", "gap_closed"],
+  "properties": {
+    "reason": {"pattern": "\\S"},
+    "criteria": {
+      "minItems": 1,
+      "items": {
+        "required": ["evidence"],
+        "properties": {
+          "id": {"$ref": "common.schema.json#/$defs/CriterionId"},
+          "evidence": {"$ref": "validation.schema.json#/properties/body/properties/criteria/items/properties/evidence"}
+        }
+      }
+    },
+    "gap_closed": {"$ref": "validation.schema.json#/properties/body/properties/gap_closed"},
+    "checks": {"$ref": "validation.schema.json#/properties/body/properties/checks"}
+  },
+  "if": {"properties": {"verdict": {"const": "pass"}}},
+  "then": {
+    "properties": {
+      "criteria": {"items": {"properties": {"met": {"const": true}, "evidence": {"minItems": 1}}}},
+      "gap_closed": {"properties": {"status": {"enum": ["confirmed", "not_applicable"]}},
+        "if": {"properties": {"status": {"const": "confirmed"}}},
+        "then": {
+          "required": ["before", "after"],
+          "properties": {"before": {"minItems": 1}, "after": {"minItems": 1}}
+        }
+      }
+    }
+  }
+}

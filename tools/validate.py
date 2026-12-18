@@ -39,21 +39,22 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
 try:
     import yaml
-    from jsonschema import Draft202012Validator, FormatChecker
-    from referencing import Registry, Resource
+    from reference.contracts import REVISION, SCHEMA_DIR, load_schemas, output_validator
+    from reference.validation import validation_problem
 except ImportError as e:  # pragma: no cover
     sys.exit(f"tools/validate.py needs jsonschema and PyYAML: {e}")
 
-ROOT = Path(__file__).resolve().parent.parent
-REVISION = "2026-12-17"
-SCHEMA_DIR = ROOT / "schema" / REVISION
 EXAMPLE = ROOT / "examples" / "minimal"
 SCHEMA_FOR = {
     "finding": "finding", "triage_decision": "triage-decision", "task": "task", "result": "result",
@@ -82,19 +83,6 @@ def check(ok: bool, what: str):
     print(f"  {'ok  ' if ok else 'FAIL'}  {what}")
     if not ok:
         failures.append(what)
-
-
-def load_schemas():
-    resources = []
-    for path in sorted(SCHEMA_DIR.glob("*.schema.json")):
-        doc = json.loads(path.read_text(encoding="utf-8"))
-        resources.append((doc["$id"], Resource.from_contents(doc)))
-    registry = Registry().with_resources(resources)
-
-    def validator(name):
-        doc = json.loads((SCHEMA_DIR / f"{name}.schema.json").read_text(encoding="utf-8"))
-        return Draft202012Validator(doc, registry=registry, format_checker=FormatChecker())
-    return validator
 
 
 def schema_errors(v, doc):
@@ -148,7 +136,7 @@ def check_records(records, label, validator, spec, context=()):
         unresolved = [x for x in refs if x not in by_id and x not in scn_ids and x not in crit_ids]
         check(not unresolved, f"{rid}: {len(refs)} references resolve" + (f"; unresolved {unresolved}" if unresolved else ""))
         rule = RULES.get(r["type"])
-        if rule:
+        if rule and not schema_errors(validator(SCHEMA_FOR[r["type"]]), r):
             for problem in rule(r, by_id):
                 check(False, f"{rid}: {problem}")
     check_trains_and_flags(records, label)
@@ -193,7 +181,19 @@ def rule_feedback(r, by_id):
             yield f"body.{key} points at a {target['type']}, not a {rtype}"
 
 
-RULES = {"release": rule_release, "flag_change": rule_flag_change, "feedback": rule_feedback}
+def rule_validation(r, by_id):
+    body = r["body"]
+    task = by_id.get(body["task_id"])
+    result = by_id.get(body["result_id"])
+    if task and task["type"] == "task":
+        problem = validation_problem(body, task["body"])
+        if problem:
+            yield problem
+    if result and result["producer"].get("component_id") == r["producer"].get("component_id"):
+        yield "the executor cannot validate its own result"
+
+
+RULES = {"validation": rule_validation, "release": rule_release, "flag_change": rule_flag_change, "feedback": rule_feedback}
 
 
 def check_trains_and_flags(records, label):
@@ -343,11 +343,13 @@ def check_plugin(folder: Path, validator):
     errs = schema_errors(validator("plugin-input"), doc)
     check(not errs, f"{label}: examples/input.json valid plugin input" + ("" if not errs else ": " + "; ".join(errs[:3])))
     check(doc.get("kind") == manifest["kind"], f"{label}: sample input kind matches the manifest")
+    if errs or doc.get("kind") != manifest["kind"]:
+        return
     cmd = list(manifest["command"])
     if cmd[0] in ("python", "python3"):
         cmd[0] = sys.executable
     try:
-        r = subprocess.run(cmd, cwd=folder, input=json.dumps(doc), capture_output=True, text=True,
+        r = subprocess.run(cmd, cwd=folder, env={"PATH": os.defpath}, input=json.dumps(doc), capture_output=True, text=True,
                            encoding="utf-8", timeout=min(int(manifest.get("timeout_s", 120)), 300))
     except (OSError, subprocess.TimeoutExpired) as e:
         check(False, f"{label}: runs on its sample input ({e})")
@@ -365,9 +367,7 @@ def check_plugin(folder: Path, validator):
     check(answer is not None, f"{label}: prints a JSON answer on stdout")
     if answer is None:
         return
-    out = json.loads((SCHEMA_DIR / "plugin-output.schema.json").read_text(encoding="utf-8"))
-    kind_schema = {**out["$defs"][manifest["kind"]], "$defs": out["$defs"], "$id": out["$id"]}
-    v = validator("plugin-output").evolve(schema=kind_schema)
+    v = output_validator(validator, manifest["kind"], task=doc.get("item") is not None)
     errs = schema_errors(v, answer)
     check(not errs, f"{label}: answer valid for kind {manifest['kind']}" + ("" if not errs else ": " + "; ".join(errs[:3])))
 

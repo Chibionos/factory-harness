@@ -1,0 +1,21 @@
+{
+  "fp": "2026-12-17",
+  "product": "Example Shop",
+  "revision": 1,
+  "scenarios": [{
+    "id": "SCN-CHECKOUT-CARD-LABEL",
+    "title": "Identify accepted cards without images",
+    "version": 1,
+    "status": "active",
+    "actor": "Customer using a screen reader",
+    "steps": ["Open checkout and read the payment options."],
+    "expected": [{
+      "id": "AC1",
+      "statement": "The card icons have the text alternative Visa and Mastercard.",
+      "how_to_observe": "Check the alt attribute of card-icons.png in the checkout HTML."
+    }],
+    "user_impact": {"description": "The customer cannot identify the accepted cards.",
+                    "severity_if_broken": "minor", "reach": "some", "criticality": 2},
+    "risk_tags": ["accessibility"]
+  }]
+}

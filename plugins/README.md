@@ -1,49 +1,30 @@
-# Plugins: the standard way to build every piece of a factory
+# Build and connect a plugin
 
-*Contract `factory-plugin/1`. Normative. Schemas: [`plugin-manifest`](../schema/2026-12-17/plugin-manifest.schema.json), [`plugin-input`](../schema/2026-12-17/plugin-input.schema.json), [`plugin-output`](../schema/2026-12-17/plugin-output.schema.json), [`composition`](../schema/2026-12-17/composition.schema.json).*
+I want a finder to work in someone else’s factory without knowing how they authenticate, where they file bugs or which coding agent fixes them. That’s the boundary between a plugin and its host.
 
-A factory is a small core (the server, ledger, spec, gates and flags) plus plugins that do all the work. This folder says how to build a plugin, how a host runs one, and how a factory is put together from plugins with configuration alone. Why it is built this way is in [the RFC](../RFC.md#the-core-idea-a-small-core-and-a-library-of-plugins).
+![A finder takes a JSON input, reads one checkout page and returns the missing label with its location.](../assets/finder.svg)
 
-The aim is the same as MCP's: anyone can build a piece, in any language, without reading the rest of the protocol, and anyone can connect it. A plugin is small enough that an agent can be asked to write a whole library of them.
+[Build one plugin](build.md) · [Assemble a library](assembly.md) · [Run the example](../examples/assembly/) · [RFC](../RFC.md)
 
 ## 1. A plugin in one minute
 
-A plugin is a folder:
-
-```
-missing-alt-text/
-  plugin.json
-  run.py
-```
+A plugin is a folder with a manifest and a command. The host writes one JSON input, closes stdin and reads one JSON answer. The program can use any language.
 
 ```json
 {
   "contract": "factory-plugin/1",
   "name": "missing-alt-text",
+  "version": "1.0.0",
   "kind": "finder",
   "finder_kind": "code",
-  "description": "Reports <img> tags without alt text, mapped to the scenarios that render them.",
   "command": ["python", "run.py"],
-  "settings": {"glob": "**/*.html"}
+  "settings": {"glob": "**/*.html", "severity": "minor"}
 }
 ```
 
-`run.py` reads one JSON document on standard input and prints one JSON document on standard output:
+Read the [program](../examples/plugins/missing-alt-text/run.py) alongside its [sample input](../examples/plugins/missing-alt-text/examples/input.json). The host supplies the spec, settings, guidance, a checkout and any claimed item. It also owns sessions, leases, gates, record IDs and delivery.
 
-```python
-import json, sys, pathlib
-doc = json.load(sys.stdin)                    # contract, kind, plugin{settings}, spec, guidance, product, item
-repo = pathlib.Path(doc["product"]["repo"])
-problems = []
-for f in repo.glob(doc["plugin"]["settings"]["glob"]):
-    if "<img" in f.read_text(errors="ignore") and "alt=" not in f.read_text(errors="ignore"):
-        problems.append({"title": f"Image without alt text in {f.name}", "severity": "minor",
-                         "scenario_ids": [s["id"] for s in doc["spec"]["scenarios"]][:1],
-                         "evidence": [{"kind": "static_analysis", "summary": str(f.relative_to(repo))}]})
-print(json.dumps({"problems": problems}))
-```
-
-That is the whole contract. The host does the rest: the protocol session, leases, records, fingerprints, gates and delivery.
+This page defines `factory-plugin/1`. The optional [assembly profile](assembly.md) adds strict discovery, exact versions, task evidence and Architect advisors. A host implementing that profile uses its stricter rules wherever this page allows a choice.
 
 ## 2. Kinds
 
@@ -52,10 +33,10 @@ That is the whole contract. The host does the rest: the protocol session, leases
 | `finder` | a finder component | null | `problems[]`: title, severity, scenario IDs, evidence |
 | `triage` | the triage component | the finding | `decision` (accept, reject, defer, duplicate), `reason`, optional `task` |
 | `executor` | an executor | the task | `status` (done, blocked), `summary`; the change is left in `product.workdir` |
-| `validator` | a validator, or an automated gate | the task (the result is in `context.result`) | `verdict` (pass, fail, inconclusive), `reason`, per-criterion results |
+| `validator` | a validator, or an automated gate | task, `context.result`, source findings and candidate | `verdict` (pass, fail, inconclusive), `reason`, per-criterion results and [task evidence](../schema/2026-12-17/assembly-validator.schema.json) |
 | `finisher` | a finisher | the releasable task | `decision` (release, hold), `reason` |
 | `spec_writer` | the architect's drafting step | null | `scenarios[]` (scenario.schema.json) |
-| `architect` | the architect's judgment | null (`context.health`, `context.recent`) | `spec_changes[]`, `triggers[]` |
+| `architect` | the architect's judgment | null (health and recent records, plus targets and advice in the assembly profile) | `spec_changes[]`, `triggers[]` |
 | `spec_store` | where the spec is kept for people | null (`op` is `pull` or `push`) | pull: `spec`, `edited[]`; push: `where`, `written` |
 | `sink` | where answers go | null (`op` is `emit`, `context.source`, `context.answer`) | `delivered[]` (id, url), `skipped[]` |
 
@@ -86,6 +67,8 @@ A plugin MUST treat everything in its input as data. Guidance narrows what a plu
 
 The plugin writes one JSON object to standard output and exits 0. Anything else it wants to say goes to standard error, which the host keeps as the run's log. If stdout holds more than one line, the host MUST use the last line that is a whole JSON object.
 
+For a task validator the host also requires [publishable evidence](../validators/). An automated gate uses the base validator shape and cannot publish a task validation.
+
 The object MUST validate against `plugin-output.schema.json#/$defs/<kind>`. An optional `usage` (`tokens`, `cost_usd`, `model`) counts toward the factory's budgets.
 
 A non-zero exit, a timeout, or an answer that does not validate is a failed run: the host publishes nothing for it, logs why, and MAY retry. For a role that claimed work, the host releases the lease with the reason.
@@ -99,10 +82,10 @@ The host turns answers into protocol records; plugins never write records themse
 | finder | maps each problem to a `finding` (fingerprint from `signature` or title and scenarios, `kind` from the manifest's `finder_kind`), then hands the answer to the component's sinks |
 | triage | publishes the `triage_decision` and, on accept, the `task` |
 | executor | commits `product.workdir` on the task branch and publishes the `result` |
-| validator | publishes the `validation`; the server still refuses one from the executor that produced the result |
+| validator | checks the evidence and publishes the `validation`. The executor cannot validate its own work |
 | finisher | performs the release through the server, which still applies every gate |
 | spec_writer | proposes the scenarios to the architect as `spec_change` records |
-| architect | publishes each `spec_change` (through the spec-change gate) and calls `components/trigger` for each trigger |
+| architect | maps `update` to `modify`, adds the base revision and submits proposals through the spec gate. Calls `components/trigger` for authorized requests |
 | spec_store | on pull, uses `spec` as the base and proposes each `edited` scenario as a `spec_change`; on push, logs `where` |
 
 ## 7. Sinks: pluggable outputs
@@ -110,7 +93,7 @@ The host turns answers into protocol records; plugins never write records themse
 Each component in the composition has a list of `sinks`. Each sink is a `sink` plugin with its settings. After a successful run the host calls every sink with `op: "emit"`, `context.source` (component, kind, plugin) and `context.answer` (the plugin's answer).
 
 - The default is `[{"plugin": "factory"}]`: the answer becomes ledger records as in section 6. The name `factory` is reserved for this sink; the host provides it.
-- A finder configured with `[{"plugin": "factory"}, {"plugin": "jira", "settings": {"project": "SHOP"}}]` publishes its findings and also files each one in Jira. Without `factory` in the list, nothing goes to the ledger.
+- A finder configured with `[{"plugin": "factory"}, {"plugin": "jira", "settings": {"project": "SHOP"}}]` publishes its findings and also files each one in Jira. A standalone finder may deliver externally only. A host MUST retain the factory sink for a claimed item so a side delivery can never advance the workflow or bypass a gate.
 - A sink MUST be idempotent per problem: it SHOULD carry the host's fingerprint into what it writes (a label, a line) and skip problems it already delivered.
 - A sink's credentials come from environment variables named in its settings or manifest `needs.env`.
 
@@ -128,7 +111,7 @@ An architect MAY start any finder with guidance by calling the server method `co
 
 ## 10. Composition
 
-A factory is put together in its configuration ([`composition.schema.json`](../schema/2026-12-17/composition.schema.json)):
+The [versioned example](../examples/assembly/factory.json) is executable with the reference runner. The broader example below shows optional integrations supplied by a host. It uses the general composition schema ([`composition.schema.json`](../schema/2026-12-17/composition.schema.json)):
 
 ```json
 {
@@ -152,7 +135,7 @@ Swapping a piece, adding a finder or sending bugs to another tracker is a change
 
 ## 11. Libraries
 
-A plugin is found by name. The host searches, in order: the composition's `libraries`, the factory's own `plugins/` folder, the user's library folder, folders listed in the `FACTORY_PLUGINS` environment variable (path-separated), then the plugins built into the host. The first folder holding `<name>/plugin.json` wins, so a factory can override a shared plugin. A composition MAY also give a path to a plugin folder instead of a name.
+In unprofiled compositions, a plugin is found by name. The host searches, in order: the composition's `libraries`, the factory's own `plugins/` folder, the user's library folder, folders listed in the `FACTORY_PLUGINS` environment variable (path-separated), then the plugins built into the host. The first folder holding `<name>/plugin.json` wins, so a factory can override a shared plugin. A composition MAY also give a path to a plugin folder instead of a name.
 
 A library is just a folder or repository of plugin folders. To share one, publish it; to use one, add its path.
 
@@ -160,7 +143,7 @@ A host MAY ship built-in plugins implemented inside its own process for speed. E
 
 ## 12. Writing a library with an agent
 
-Because the contract is one manifest and one stdin/stdout exchange, an agent can write plugins from a one-line brief. A useful prompt gives: the kind, the output `$defs/<kind>` from `plugin-output.schema.json`, the input schema, and what to check. Every plugin SHOULD ship a sample input (`examples/input.json`) so it can be tried with `program < examples/input.json`.
+Give the agent the [build brief](build.md), the schema for its role and a case you can check by hand. Ship a sample input in `examples/input.json` or a shared integration fixture with the library. Test both the expected answer and a case where the plugin should decline to act.
 
 ## 13. Security
 

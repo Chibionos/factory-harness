@@ -266,10 +266,15 @@ class ProtocolEdgesTest(unittest.TestCase):
         res = c["executor"].publish("result", [scn], {"task_id": task["id"], "attempt": 1,
                                     "lease_id": lease["lease_id"], "outcome": "submitted", "summary": "done"})
         self.assertEqual(c["validator"].call("work/claim", {"stage": "validate"})["item"]["subject_id"], task["id"])
-        val = c["validator"].publish("validation", [scn], {
-            "task_id": task["id"], "result_id": res["id"], "verdict": "pass",
-            "criteria": [{"criterion_id": f"{scn}#AC1", "status": "pass", "evidence": []}],
-            "gap_closed": {"status": "not_applicable"}})
+        before = [{"kind": "test_output", "summary": "No matching search result."}]
+        after = [{"kind": "test_output", "summary": "Exact match ranked first."}]
+        body = {"task_id": task["id"], "result_id": res["id"], "verdict": "pass",
+                "criteria": [{"criterion_id": f"{scn}#AC1", "status": "pass", "evidence": after}],
+                "gap_closed": {"status": "confirmed", "before": before, "after": after}}
+        for gap in ({"status": "not_applicable"}, {"status": "not_confirmed"},
+                    {"status": "confirmed", "after": after}):
+            self.assertCode(-32004, c["validator"].publish, "validation", [scn], {**body, "gap_closed": gap})
+        val = c["validator"].publish("validation", [scn], body)
         self.assertEqual(c["finisher"].call("work/claim", {"stage": "release"})["item"]["subject_id"], task["id"])
         return task["id"], val["id"]
 

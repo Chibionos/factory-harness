@@ -1,8 +1,16 @@
 # Lifecycle and handoffs
 
-![Task and finding state machines](diagram.svg)
+Before release, a failed check can send the same task back for another attempt. After release, a regression gets a new task. That distinction keeps the original release history intact.
 
-The server owns the state of every finding and task. Components never set state directly: they publish records, and the server moves state according to this page, writing an `event` record for each move. A record that would make a move this page doesn't allow MUST be rejected with `invalid_transition`.
+![Validation failure can retry within the attempt limit. A production regression creates a linked task.](../assets/lifecycle.svg)
+
+Components publish records. The server owns state, writes an event for each move and MUST reject an illegal transition with `invalid_transition`. A gate can hold a move until the right reviewer clears it.
+
+[Protocol](../RFC.md) · [Detailed diagram](diagram.svg) · [Inspect the gates](../gates/)
+
+## Read one trace
+
+Follow a single `task_id` in the [demo](../reference/). Look for the server’s `state_changed` events, then inspect the record that caused each move. The first checkout task reaches `closed` and later `regressed`. The second task has its own ID and a `regression_of` link back to the first.
 
 ## Findings
 
@@ -40,7 +48,7 @@ There is **no rollback state and no rollback transition**. A factory MUST NOT re
 1. a finder or the architect publishes `feedback` of kind `regression` or `incident`, linked to a new finding;
 2. the server moves the task to `regressed`;
 3. the architect MAY turn the scenario's flag off ([finishers/](../finishers/README.md#feature-flags)), which hides the change without stopping the train;
-4. the new finding flows through triage as a fix task linked `regression_of`, and ships on a later train, which turns the flag back on.
+4. the new finding flows through triage as a fix task linked `regression_of`, and ships on a later train. Re-enabling the flag is a separate action subject to its own gate.
 
 ## Handoffs
 

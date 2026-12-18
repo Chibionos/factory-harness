@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">One order, two presses of Pay</title>
+  <desc id="desc">In the checkout example the same double press causes two charges before the fix and one charge after it.</desc>
+  <defs>
+    <g id="charge">
+      <rect width="54" height="36" rx="6" fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-width="2"/>
+      <path d="M0 11h54" stroke="currentColor" stroke-width="6"/>
+      <path d="M9 26h9m5 0h5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="760" height="300" rx="16" fill="#0d1215"/>
+  <path d="M40 0v300" stroke="#fa4616" stroke-width="3"/>
+  <circle cx="40" cy="44" r="22" fill="#fa4616" opacity=".2"/>
+  <circle cx="40" cy="44" r="17" fill="#fa4616"/>
+  <g font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="20" fill="#a3afb7">
+    <text x="40" y="51" text-anchor="middle" font-weight="bold" fill="#0d1215">1</text>
+    <text x="82" y="51" fill="#ff6a3d">SCN-CHECKOUT-PAY-CARD#AC1</text>
+    <text x="720" y="51" text-anchor="end">EXAMPLE</text>
+  </g>
+  <g font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" fill="#f1f4f5">
+    <text x="80" y="104" font-size="25" font-weight="600">Same order</text>
+    <g fill="#1c252b" stroke="#6b7880" stroke-width="2">
+      <rect x="80" y="128" width="88" height="54" rx="10"/>
+      <rect x="180" y="128" width="88" height="54" rx="10"/>
+    </g>
+    <g font-size="26" text-anchor="middle" font-weight="bold">
+      <text x="124" y="164">Pay</text>
+      <text x="224" y="164">Pay</text>
+    </g>
+    <path d="M236 168l6 36 8-10 9 16 8-5-9-15 13-2z" fill="#ff6a3d" stroke="#0d1215" stroke-width="2"/>
+    <text x="80" y="246" font-size="24" fill="#a3afb7">Two presses</text>
+    <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M286 155h16q13 0 13-13v-24q0-13 13-13h21m-8-8 8 8-8 8" stroke="#a3afb7"/>
+      <path d="M286 155h16q13 0 13 13v46q0 13 13 13h21m-8-8 8 8-8 8" stroke="#fa4616"/>
+    </g>
+    <g font-size="23" fill="#a3afb7">
+      <text x="373" y="100">Before the fix</text>
+      <text x="373" y="217">After the fix</text>
+    </g>
+    <path d="M373 165H720" stroke="#2a353c" stroke-width="2"/>
+    <g font-family="'Bricolage Grotesque', Arial, sans-serif" font-size="34" font-weight="bold">
+      <text x="372" y="139">2 charges</text>
+      <text x="372" y="256" fill="#ff6a3d">1 charge</text>
+    </g>
+    <g color="#f16e78">
+      <use href="#charge" x="592" y="99"/>
+      <use href="#charge" x="660" y="99"/>
+    </g>
+    <use href="#charge" x="592" y="216" color="#29be83"/>
+    <path d="m668 234 10 10 23-24" stroke="#29be83" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+</svg>

@@ -1,10 +1,18 @@
 # Executors
 
-![An executor claims a task and produces a result](diagram.svg)
+Take one task. Keep its lease while you work. Give the validator a candidate it can run and a claim it can check.
 
-**Executors do the work.** An executor claims a ready task, does it to the standard the task sets, and publishes a **result** with what it produced and what it believes it achieved. An executor can be an AI coding agent, a script, a team of agents or a person with a tool; the protocol only fixes how work comes in and goes out.
+![Claim the task, renew the lease while working and link the candidate and test output in a result.](../assets/executor.svg)
 
-An executor never grades its own work. That is the [validator's](../validators/README.md) job.
+The [checkout result](../examples/minimal/records/04-result.json) points to a patch and names the criterion it claims to fix. A separate validator decides whether the patch worked.
+
+[Protocol](../RFC.md) · [Detailed diagram](diagram.svg) · [Next · Validators](../validators/)
+
+## Plug in a coding agent
+
+Give the agent `item.body.goal`, the relevant criteria from `spec` and a disposable `product.workdir`. Keep the original checkout intact. The [example executor](../examples/assembly/library/label-cards/run.py) changes one HTML file and returns `done` or `blocked`.
+
+The host owns the lease and captures the diff. A submitted patch that restores the existing spec is a repair. If the intended behavior itself changes, propose the spec edit and cite it on the result. See [the host contract](../plugins/assembly.md#4-run-one-job).
 
 ## What an executor MUST do
 

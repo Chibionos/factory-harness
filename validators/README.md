@@ -1,8 +1,20 @@
 # Validators
 
-![Independent validation against the scenario](diagram.svg)
+The executor says double clicking Pay is safe. I want to see the payment captures from the same test on the old build and the candidate.
 
-**Validators check that the work meets the standard and closes a real gap.** They judge every result against the scenario's acceptance criteria, which come from the spec, not from the executor's own description of what it did. Otherwise the factory would be marking its own homework.
+![Two captures before the patch and one after it confirm the checkout repair.](../assets/proof.svg)
+
+Read the [validation record](../examples/minimal/records/05-validation.json) beside the [claim](../examples/minimal/records/04-result.json). A passing build alone cannot tell us whether we reproduced the original bug.
+
+[Protocol](../RFC.md) · [Detailed diagram](diagram.svg) · [Next · Gates](../gates/)
+
+## Return evidence a host can publish
+
+The [sample validator](../examples/assembly/library/read-label/run.py) parses both HTML files. Give the executor a wrong label and the validator still catches it, even though the patch applied cleanly.
+
+For task plugins use the [evidence schema](../schema/2026-12-17/assembly-validator.schema.json). The host converts `criteria[].id` and `met` into the wire fields below. A pass MUST include observations for every task criterion. A repair also needs `gap_closed.status = confirmed` with nonempty `before` and `after`. A failed check rules out a pass.
+
+If an older producer sent a verdict and reason alone, add these observations. Only a task without source findings can use `not_applicable`. Explain why in the plugin’s `reason`, which becomes the record’s `notes`. Keep historical records intact. Re-run the check when evidence is missing.
 
 ## What a validator MUST do
 

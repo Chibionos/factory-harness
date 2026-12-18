@@ -1,14 +1,31 @@
 # Architect and spec
 
-![The architect: spec, health rollup and the feedback loop](diagram.svg)
+When the checkout page and its spec disagree, which one do we change ? The Architect owns that call. It keeps the scenarios current, asks finders to investigate gaps and reports what happened after each release.
 
-The **architect** sits over the four pillars. It owns the **spec**, shows the **health and debt of every scenario**, and **closes the feedback loop**: it looks at what was shipped and what happened after, and feeds that back so the factory gets better and people can see how it's doing.
+![A risk advisor recommends a scan. The lead Architect selects a request and the HTML finder checks the card icons.](../assets/architect.svg)
+
+In the [working example](../examples/assembly/factory.json), the risk advisor looks for accessibility scenarios. The lead picks one recommendation. Only the host can send the approved request to a finder.
+
+[Protocol](../RFC.md) · [Detailed diagram](diagram.svg) · [Configure the Architect](../plugins/assembly.md#3-extend-the-architect)
+
+## Configure or replace the Architect
+
+| To change | Edit in the Architect binding |
+| --- | --- |
+| Which work gets attention | Advisor `settings.tag` or the lead’s `guidance` |
+| How many scans run | `settings.limit` on the example lead. Zero schedules none. |
+| Which expertise to add | Append another versioned `architect` plugin to `advisors`. Each sees the same snapshot. |
+| Which finder can run | List its component name under `targets`. A recommendation cannot grant access. |
+| How recommendations are combined | Swap the lead `plugin`, `version` and settings. Keep its component name. |
+| Whether to propose spec edits | Set `allow_spec_changes` explicitly. The server still checks the revision and gate. |
+
+[Lead implementation](../examples/assembly/library/coverage-plan/run.py) · [Advisor implementation](../examples/assembly/library/risk-scan/run.py)
+
+The lead can run without advisors. In that case it gets an empty advice list. The sample lead simply forwards selected recommendations, so an empty list produces no triggers.
 
 ## The spec
 
-The spec is a clean list of user scenarios ([`spec-document.schema.json`](../schema/2026-12-17/spec-document.schema.json), [`scenario.schema.json`](../schema/2026-12-17/scenario.schema.json)). Every other record in the factory links to it.
-
-A scenario says:
+The [spec](../schema/2026-12-17/spec-document.schema.json) holds versioned [scenarios](../schema/2026-12-17/scenario.schema.json). For each one, describe the person, their goal, what they should see and the cost of getting it wrong.
 
 | Field | What it holds |
 |---|---|
@@ -56,7 +73,7 @@ Rules:
 
 ## Health rollup
 
-The architect's view is not a separate thing to maintain. It is the ledger grouped by scenario (`architect/rollup`). For each scenario the server MUST be able to report:
+Call `architect/rollup` to read the ledger by scenario. The server MUST report these fields for each scenario.
 
 | Field | Meaning |
 |---|---|
@@ -107,11 +124,11 @@ The architect SHOULD publish a human-readable report on a regular schedule, at l
 
 ## Spec drift
 
-The whole factory trusts the spec. If the live product changes and nobody updates a scenario, validators pass work that matches a stale spec. Keeping the spec honest is the architect's job; it is not a separate role.
+A stale spec can give a broken product a passing verdict. The Architect checks the live product against the approved scenarios and investigates each mismatch.
 
 Five rules keep the spec and the product in step:
 
-1. **One home.** The spec lives as scenario files in one place, normally a `spec/` folder in the product's repository, one file per scenario. It changes only through approved `spec_change` records. People and agents MUST NOT edit the files by hand; the server writes them when a `spec_change` is applied, and a hand edit is itself drift.
+1. **One home.** The spec lives as scenario files in one place, normally a `spec/` folder in the product's repository, one file per scenario. It changes only through approved `spec_change` records. People and agents MUST NOT edit the approved files by hand. The host treats edits in a configured store as proposals. Only an approved `spec_change` updates the canonical copy.
 2. **The server enforces it.** The server MUST reject a `task`, `result` or `release` that cites a scenario that is missing from the spec or `deprecated`. Work on a retired scenario has to wait for a `spec_change` that brings it back.
 3. **No silent behavior changes.** A change that alters what a user sees or does MUST come with a `spec_change` that describes the new behavior. The executor sets `behavior_change: true` on its `result` and lists the `spec_change_ids`; the server rejects a behavior change without them. A validator MUST fail a result whose change alters behavior that its acceptance criteria and cited spec changes don't describe, declared or not.
 4. **A drift finder.** On every release train, a finder of kind `drift` runs every active scenario's acceptance checks against the live product. Each mismatch becomes a `finding` of kind `drift`, linked to the criterion that failed. Triage routes drift findings to the architect, who decides which side is wrong: the product (a fix task) or the spec (a `spec_change`). When every check of a scenario passes, the drift finder publishes `feedback` of kind `scenario_verified` for that scenario and release.

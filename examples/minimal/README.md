@@ -1,24 +1,30 @@
-# Minimal example
+# Follow one double charge
 
-A small, complete factory definition for an imaginary shop, used by the reference server and the validation tool.
+Start with the [payment scenario](spec.yaml). Find `SCN-CHECKOUT-PAY-CARD#AC1` and follow the IDs below. The same shop also has scenarios for exporting personal data and searching for products.
 
-| File | What it is |
-|---|---|
-| [`spec.yaml`](spec.yaml) / [`spec.json`](spec.json) | The spec: three scenarios. `SCN-CHECKOUT-PAY-CARD` (risk: payments), `SCN-ACCOUNT-EXPORT-DATA` (risk: privacy) and `SCN-SEARCH-FIND-PRODUCT`. |
-| [`factory.yaml`](factory.yaml) / [`factory.json`](factory.json) | The factory configuration: server, policies (train every 8 hours, flag auto-disable rules, break-rate alert), reviewers, gates (human gate at release for high-risk scenarios, at `flag_flip` for turning risky flags back on, and on every spec change) and allowed components. |
-| [`records/`](records/) | One record of every type, telling one story on `SCN-CHECKOUT-PAY-CARD`: a double-charge finding, its task and triage decision, the result, the validation, the human gate decision, the release on a train, a spec change, feedback, a server event and the flag being created. |
+![The checkout finding leads to independent validation and a flagged release.](../../assets/sample.svg)
 
-The YAML and JSON files hold the same content. The reference server reads JSON so it needs nothing beyond Python; YAML is easier for people to read.
+## Read the evidence
 
-Check everything against the schemas:
+| Question | Records to compare |
+| --- | --- |
+| What broke ? | [Finding](records/01-finding.json) and [task](records/02-task.json) |
+| Why take it now ? | [Triage decision](records/03-triage-decision.json) and its ranking inputs |
+| Did the patch work ? | [Executor claims](records/04-result.json) and [validator observations](records/05-validation.json) |
+| Who let it ship ? | [Approval](records/06-gate-decision.json), [release](records/07-release.json) and [flag](records/11-flag-change.json) |
+| What happened next ? | [Proposed spec change](records/08-spec-change.json), [feedback](records/09-feedback.json) and [server event](records/10-event.json) |
 
-```sh
-python3 tools/validate.py
-```
+These files illustrate record types. They are individual examples, so use the [demo](../../reference/) for a chronological ledger. The [decision traces](decisions/) illustrate a separate proposal.
 
 ## Using it as a starting point
 
-1. Copy this folder.
-2. Replace the scenarios with your product's. Give each a stable ID, the steps, what the user should see (`expected`), the user impact and risk tags.
-3. Adjust gates and policies.
-4. Start the server with your config, then connect your components.
+Copy this folder. Replace the shop scenarios with one real user flow. Give it a stable ID, steps, acceptance criteria, impact and risk tags. Set reviewers, gates and thresholds in [factory.yaml](factory.yaml). Keep [factory.json](factory.json) and [spec.json](spec.json) in sync with their YAML equivalents. The standard library server uses JSON.
+
+From the repo root, with PyYAML and jsonschema installed, check the bundled examples and start the server.
+
+```sh
+python3 tools/validate.py
+python3 reference/factory_server.py --config examples/minimal/factory.json
+```
+
+[Records and schemas](../../schema/) · [Run a plugin library](../assembly/) · [Protocol](../../RFC.md)

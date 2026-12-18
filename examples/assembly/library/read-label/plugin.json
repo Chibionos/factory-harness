@@ -1,0 +1,22 @@
+{
+  "contract": "factory-plugin/1",
+  "name": "read-label",
+  "kind": "validator",
+  "description": "Read the card label independently from both HTML files.",
+  "version": "1.0.0",
+  "command": [
+    "python3",
+    "run.py"
+  ],
+  "needs": {
+    "checkout": "read",
+    "network": false
+  },
+  "settings": {},
+  "settings_schema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  }
+}

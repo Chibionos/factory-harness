@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 332" width="760" height="332" role="img" aria-labelledby="title desc">
+  <title id="title">A finder reads a checkout page and reports a missing alt attribute</title>
+  <desc id="desc">The host passes the spec, guidance and checkout path as JSON. The missing-alt-text finder reads index.html and returns a problem on line 4 for SCN-CHECKOUT-PAY-CARD.</desc>
+  <rect width="760" height="332" rx="16" fill="#0d1215"/>
+  <path d="M40 0v270q0 18 18 18h12" fill="none" stroke="#fa4616" stroke-width="3"/>
+  <circle cx="40" cy="44" r="22" fill="#fa4616" opacity=".2"/>
+  <circle cx="40" cy="44" r="17" fill="#fa4616"/>
+  <g font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="20" fill="#a3afb7">
+    <text x="40" y="51" text-anchor="middle" font-weight="bold" fill="#0d1215">3</text>
+    <text x="82" y="51" fill="#ff6a3d">missing-alt-text</text>
+    <text x="720" y="51" text-anchor="end">FINDER</text>
+    <text x="82" y="105" fill="#8cb7ff">stdin</text>
+    <text x="82" y="185">file</text>
+    <text x="82" y="271" fill="#29be83">stdout</text>
+    <path d="M199 101V262" stroke="#6b7880" stroke-width="2"/>
+    <g fill="#0d1215" stroke-width="3">
+      <circle cx="199" cy="97" r="7" stroke="#8cb7ff"/>
+      <circle cx="199" cy="177" r="7" stroke="#a3afb7"/>
+      <circle cx="199" cy="263" r="7" stroke="#29be83"/>
+    </g>
+    <g fill="#f1f4f5" font-size="24">
+      <text x="236" y="105" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif">Spec, guidance and checkout path</text>
+      <rect x="230" y="141" width="490" height="71" rx="9" fill="#1c252b"/>
+      <text x="249" y="185" fill="#a3afb7">4</text>
+      <text x="292" y="185">&lt;img src=<tspan fill="#8cb7ff">"card-icons.png"</tspan>&gt;</text>
+      <text x="236" y="271" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="bold">Image without alt text at index.html:4</text>
+      <text x="236" y="307" fill="#ff6a3d" font-size="22">SCN-CHECKOUT-PAY-CARD</text>
+    </g>
+  </g>
+</svg>

@@ -1,10 +1,12 @@
 # Gates
 
-![The gate primitive at any handoff](diagram.svg)
+A payment fix can pass every test and still need a reviewer. Put that decision in policy so swapping the validator leaves the approval rule intact.
 
-A **gate** is a hold at a handoff that needs an approval before work moves on. Gates are how people step in: anything touching payments or privacy waits for a person's yes before release, and the rest flows on its own. Where gates sit is policy, set in the factory configuration, not code in any component.
+![The example policy holds payments for a reviewer. Work without matching tags skips that particular gate.](../assets/gate.svg)
 
-Gates are one primitive used everywhere. The same mechanism holds a finding at intake, a task before release, a flag before it turns back on, or a spec change before it applies.
+Compare the [policy](../examples/minimal/factory.yaml) with a [reviewer’s decision](../examples/minimal/records/06-gate-decision.json). A human gate names who can approve, how many approvals count and what happens if nobody answers.
+
+[Protocol](../RFC.md) · [Detailed diagram](diagram.svg) · [Next · Release](../finishers/)
 
 ## The eight handoffs
 
@@ -51,6 +53,10 @@ gates:
 
 When several gates match one move, the subject MUST pass all of them.
 
+## Read the example policy
+
+A payments task reaches `release`. One listed reviewer must approve it. If nobody answers within 24 hours the task stays on hold. The [example configuration](../examples/minimal/factory.yaml) also has a separate rule for turning the payment flag back on. A release approval cannot satisfy that second request.
+
 ## How a gate works
 
 1. A move crosses a handoff. The server checks every gate at that handoff.
@@ -68,7 +74,7 @@ When several gates match one move, the subject MUST pass all of them.
 
 - At a **human** gate, the `gate_decision` MUST come from an authenticated person on the gate's `reviewers` list. The gate component publishes on that person's behalf (`as_principal` in the reference binding) and the server records the person, not the component, as the producer. The server MUST reject decisions from anyone else.
 - At an **automated** gate, a gate component with a declared check decides. Its decision is a record like any other.
-- *Proposed:* an automated gate MAY declare a `decider`: a decision model (such as Jev) answers first, an LLM answers when it is not sure, and the gate escalates to a person or holds when neither is sure. The decision then carries a `decision_trace` saying which tier decided. A decider never decides a human gate and never decides alone at a high-risk gate. See [docs/rfc-decision-models.md](../docs/rfc-decision-models.md).
+- *Proposed:* an automated gate MAY declare a `decider`: a decision model (such as Jev) answers first, an LLM answers when it is not sure, and the gate escalates to a person or holds when neither is sure. The decision then carries a `decision_trace` saying which tier decided. At a human gate it can only advise. At an automated gate for a high-risk tag, using a decider requires explicit approval through a spec change. See [docs/rfc-decision-models.md](../docs/rfc-decision-models.md).
 - No component may decide at a gate on its own work.
 
 ## Structure of a gate decision

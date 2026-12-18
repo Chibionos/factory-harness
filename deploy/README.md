@@ -1,8 +1,12 @@
-# Deploying a factory
+# Deploy a factory
 
-![One server you bring up, pieces that plug in from anywhere](diagram.svg)
+Start on one machine. Move a worker to another machine only after the server knows its identity and the connection uses TLS.
 
-A factory is one service you bring up on a machine. Everything else plugs into it over the network: each role runs wherever suits it (a laptop, a CI runner, a cloud VM, another team's service) and needs only the server's address and its own token. This page says what a deployment MUST provide, and how to do it with the [reference implementation](../reference/).
+![A remote validator authenticates with its own token through a TLS proxy to the local server.](../assets/deploy.svg)
+
+The Compose example runs the server and long-lived stubs on one host. Bring your own finder and gate client. The mounted volume preserves records. Restarting the reference server still starts a fresh queue.
+
+[Protocol](../RFC.md) · [Detailed diagram](diagram.svg) · [Run locally first](../reference/)
 
 ## What a deployment MUST provide
 
@@ -14,7 +18,7 @@ A factory is one service you bring up on a machine. Everything else plugs into i
 
 ## Bring it up with the reference implementation
 
-Everything below uses only what is in this repository. The image holds the server and every reference role.
+Use Docker Compose from the repo root. Fill every token entry in the local environment file with a different generated value before starting the services. Keep that file out of Git.
 
 ```sh
 # 1. A token per component (one line per role in deploy/.env).
@@ -22,12 +26,14 @@ cp deploy/.env.example deploy/.env
 python3 -c "import secrets; print(secrets.token_urlsafe(32))"   # run once per line
 
 # 2. The server and the long-running roles, each in its own container.
-docker compose -f deploy/compose.yaml up --build
+docker compose --env-file deploy/.env -f deploy/compose.yaml up --build
 ```
 
 The server listens on port 8787, published on `127.0.0.1` only. The ledger lives on the `ledger` volume, so it outlives the container. The config is [`deploy/factory.json`](factory.json): the same factory as the [minimal example](../examples/minimal/), but listening on all interfaces, listing every component and refusing unlisted ones.
 
-Without containers, the same thing is one command:
+Check discovery with `curl http://127.0.0.1:8787/.well-known/factory-protocol`. Expect the protocol revision and RPC endpoints.
+
+To start just the server without containers, supply the tokens through your environment first.
 
 ```sh
 export FP_TOKEN_ARCHITECT=… FP_TOKEN_FINDER=… FP_TOKEN_TRIAGE=… FP_TOKEN_EXECUTOR=… \
@@ -55,7 +61,7 @@ On any machine with Python 3, or the same image:
 
 ```sh
 export FP_URL=https://factory.example.com
-export FP_TOKEN=<this component's token>
+: "${FP_TOKEN:?Set this component's token in the environment}"
 python3 reference/stubs/validator.py
 ```
 
@@ -65,6 +71,6 @@ The gate client is for people: run it where the reviewer is, and authenticate th
 
 ## What the reference does not do yet
 
-- It keeps state in memory and does not replay the ledger. On restart it moves the old ledger aside (it is kept, not deleted) and starts fresh. A production server needs replay.
+- It keeps state in memory and does not replay the ledger. On restart it moves the old ledger aside (it is kept, not deleted) and starts fresh. See the [recovery proposal](../server/recovery.md) for the crash cases to test.
 - It does not terminate TLS itself, rotate tokens or read them from a secret store.
 - The container setup has not been run against your environment; treat it as a starting point.

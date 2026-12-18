@@ -1,8 +1,12 @@
 # Control plane
 
-![Operator console over the Factory Server](diagram.svg)
+A privacy review is holding up data exports. Pause that scenario and let the checkout work continue.
 
-The **control plane** is how people (and the architect) steer a running factory: pause part of it, route work, and set the policies every component works under. It is a set of methods on the Factory Server, granted to the `architect` role and to operator tools that connect as architects.
+![A pause on data exports blocks new export work while card payments can continue.](../assets/control.svg)
+
+Operator tools connect with the Architect role. Start with `control/status`, pick the narrowest scope and record a reason. When the review ends, call `control/resume` with the same scope and target.
+
+[Protocol](../RFC.md) · [Detailed diagram](diagram.svg) · [Check handoffs](../lifecycle/)
 
 ## Pausing
 
@@ -28,6 +32,10 @@ The **control plane** is how people (and the architect) steer a running factory:
 - Every pause and resume writes a `control_changed` event and sends `notifications/control` to every session.
 
 Pausing the release stage is possible but works against the forward-only train. Prefer turning one feature's flag off over pausing releases.
+
+## Check the pause
+
+Call `control/status` and check the target in the active pauses. A claim for the paused export should return `paused`. A checkout claim outside that scope can still proceed. After resume, look for the corresponding `control_changed` event before retrying.
 
 ## Routing
 
@@ -68,4 +76,4 @@ Gate policy is described in [gates/](../gates/README.md).
 
 ## Audit
 
-Every control action is a record in the ledger, with who did it and why. A factory MUST NOT offer a way to change state that bypasses the ledger.
+Each control record names the caller, scope and reason. A factory MUST NOT offer a way to change state that bypasses the ledger.

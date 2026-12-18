@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 235" width="760" height="235" role="img" aria-labelledby="title desc">
+  <title id="title">Crash after deployment</title>
+  <desc id="desc">Save intent (Stable key) then Deploy (Response lost) then Reconcile (Check receipt)</desc>
+  <rect width="760" height="235" rx="16" fill="#0d1215"/>
+  <path d="M38 0v235" stroke="#fa4616" stroke-width="3"/>
+  <circle cx="38" cy="40" r="15" fill="#fa4616" opacity=".22"/>
+  <circle cx="38" cy="40" r="7" fill="#ff6a3d"/>
+  <text x="76" y="48" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#ff6a3d">CRASH AFTER DEPLOYMENT</text>
+  <path d="M104 144H690" stroke="#fa4616" stroke-width="3"/>
+  <text x="168" y="106" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#f1f4f5">Save intent</text>
+  <circle cx="168" cy="144" r="10" stroke="#ff6a3d" stroke-width="4" fill="#0d1215"/>
+  <text x="168" y="199" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500" fill="#a3afb7">Stable key</text>
+  <text x="398" y="106" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#f1f4f5">Deploy</text>
+  <circle cx="398" cy="144" r="10" stroke="#ff6a3d" stroke-width="4" fill="#0d1215"/>
+  <text x="398" y="199" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500" fill="#a3afb7">Response lost</text>
+  <text x="628" y="106" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#f1f4f5">Reconcile</text>
+  <circle cx="628" cy="144" r="10" stroke="#ff6a3d" stroke-width="4" fill="#0d1215"/>
+  <text x="628" y="199" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500" fill="#a3afb7">Check receipt</text>
+  <path d="m270 136 9 8-9 8m230-16 9 8-9 8m198-16 9 8-9 8" fill="none" stroke="#ff6a3d" stroke-width="3"/>
+</svg>

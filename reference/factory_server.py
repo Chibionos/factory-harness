@@ -47,6 +47,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+if __package__:
+    from .validation import validation_problem
+else:
+    from validation import validation_problem
+
 PROTOCOL_VERSION = "2026-12-17"
 SUPPORTED_VERSIONS = [PROTOCOL_VERSION]
 SERVER_VERSION = "0.1.0"
@@ -755,12 +760,12 @@ class Factory:
             raise FPError(INVALID_TRANSITION, f"task is {t['state']}, not validating")
         if not t["results"] or b["result_id"] != t["results"][-1]:
             raise FPError(CONFLICT, "result_id is not the task's latest result")
-        judged = {c.get("criterion_id") for c in b["criteria"] if isinstance(c, dict)}
-        wanted = set(self.records[b["task_id"]]["body"]["criterion_ids"])
-        if not wanted <= judged:
-            raise FPError(INVALID_RECORD, f"every task criterion must be judged; missing {sorted(wanted - judged)}")
-        if b["verdict"] == "pass" and any(c.get("status") != "pass" for c in b["criteria"]):
-            raise FPError(INVALID_RECORD, "verdict pass needs every criterion to pass")
+        result = self.records[b["result_id"]]
+        if result["producer"]["component_id"] == producer["component_id"]:
+            raise FPError(FORBIDDEN, "a component cannot validate its own result")
+        problem = validation_problem(b, self.records[b["task_id"]]["body"])
+        if problem:
+            raise FPError(INVALID_RECORD, problem)
         rec = self._commit_draft(d, producer)
         t["validations"].append(rec["id"])
         self._end_lease(lease, revert=False)

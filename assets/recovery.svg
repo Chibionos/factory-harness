@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 282" width="760" height="282" role="img" aria-labelledby="title desc">
+  <title id="title">The checkout flag stays off through the second release</title>
+  <desc id="desc">In the simulation the first release enables the flag. A regression disables it. The second release ships the fix with the flag off. A reviewer approves enabling it again.</desc>
+  <rect width="760" height="282" rx="16" fill="#0d1215"/>
+  <path d="M40 0v282" stroke="#fa4616" stroke-width="3"/>
+  <circle cx="40" cy="44" r="22" fill="#fa4616" opacity=".2"/>
+  <circle cx="40" cy="44" r="17" fill="#fa4616"/>
+  <g font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="20" fill="#a3afb7">
+    <text x="40" y="51" text-anchor="middle" font-weight="bold" fill="#0d1215">2</text>
+    <text x="82" y="51" fill="#ff6a3d" letter-spacing="1">CARD PAYMENT FLAG</text>
+    <text x="720" y="51" text-anchor="end">SIMULATION</text>
+  </g>
+  <g stroke="#2a353c" stroke-width="2" stroke-dasharray="5 6">
+    <path d="M140 145H722M140 216H722"/>
+    <path d="M313 120v96M467 120v96M640 120v96"/>
+  </g>
+  <g font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="24" text-anchor="middle" fill="#f1f4f5">
+    <text x="171" y="105">Train 1</text>
+    <text x="313" y="105">Regression</text>
+    <text x="467" y="105">Train 2</text>
+    <text x="640" y="105">Approval</text>
+    <g text-anchor="start" fill="#a3afb7" font-size="22">
+      <text x="82" y="153">ON</text>
+      <text x="82" y="224">OFF</text>
+    </g>
+    <g fill="#a3afb7" font-weight="400" font-size="22">
+      <text x="171" y="258">First fix</text>
+      <text x="313" y="258">Auto off</text>
+      <text x="467" y="258">Fix ships</text>
+      <text x="640" y="258">Back on</text>
+    </g>
+  </g>
+  <path d="M171 145h142v71h327v-71h78" fill="none" stroke="#fa4616" stroke-width="5" stroke-linejoin="round"/>
+  <g stroke="#ff6a3d" stroke-width="4" fill="#0d1215">
+    <circle cx="171" cy="145" r="8"/>
+    <circle cx="313" cy="216" r="8"/>
+    <circle cx="467" cy="216" r="8"/>
+    <circle cx="640" cy="145" r="8"/>
+  </g>
+</svg>

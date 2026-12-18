@@ -1,0 +1,19 @@
+{
+  "profile": "factory-assembly/1",
+  "libraries": ["../plugins", "library"],
+  "components": [
+    {
+      "name": "planner", "role": "architect", "plugin": "coverage-plan", "version": "1.0.0",
+      "targets": ["html"],
+      "settings": {"limit": 1},
+      "advisors": [
+        {"plugin": "risk-scan", "version": "1.0.0", "settings": {"tag": "accessibility", "target": "html"}}
+      ]
+    },
+    {"name": "html", "role": "finder", "plugin": "missing-alt-text", "version": "1.0.0"},
+    {"name": "inbox", "role": "triage", "plugin": "accept-mapped", "version": "1.0.0"},
+    {"name": "patch", "role": "executor", "plugin": "label-cards", "version": "1.0.0"},
+    {"name": "check", "role": "validator", "plugin": "read-label", "version": "1.0.0"},
+    {"name": "train", "role": "finisher", "plugin": "local-release", "version": "1.0.0"}
+  ]
+}

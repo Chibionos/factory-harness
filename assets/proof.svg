@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 274" width="760" height="274" role="img" aria-labelledby="title desc">
+  <title id="title">Evidence for a checkout repair</title>
+  <desc id="desc">before Two captures per order. after One capture per order. gap_closed Confirmed by replay</desc>
+  <rect width="760" height="274" rx="16" fill="#0d1215"/>
+  <path d="M38 0v274" stroke="#fa4616" stroke-width="3"/>
+  <circle cx="38" cy="40" r="15" fill="#fa4616" opacity=".22"/>
+  <circle cx="38" cy="40" r="7" fill="#ff6a3d"/>
+  <text x="76" y="48" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#ff6a3d">EVIDENCE FOR A CHECKOUT REPAIR</text>
+  <path d="M92 98V228" stroke="#6b7880" stroke-width="2"/>
+  <circle cx="92" cy="98" r="7" fill="#0d1215" stroke="#8cb7ff" stroke-width="3"/>
+  <text x="120" y="106" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#8cb7ff">before</text>
+  <text x="365" y="106" text-anchor="start" font-family="'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="600" fill="#f1f4f5">Two captures per order</text>
+  <circle cx="92" cy="163" r="7" fill="#0d1215" stroke="#ff6a3d" stroke-width="3"/>
+  <text x="120" y="171" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#ff6a3d">after</text>
+  <text x="365" y="171" text-anchor="start" font-family="'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="600" fill="#f1f4f5">One capture per order</text>
+  <circle cx="92" cy="228" r="7" fill="#0d1215" stroke="#29be83" stroke-width="3"/>
+  <text x="120" y="236" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#29be83">gap_closed</text>
+  <text x="365" y="236" text-anchor="start" font-family="'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="600" fill="#f1f4f5">Confirmed by replay</text>
+</svg>

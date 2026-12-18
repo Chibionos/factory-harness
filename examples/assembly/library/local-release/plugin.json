@@ -1,0 +1,30 @@
+{
+  "contract": "factory-plugin/1",
+  "name": "local-release",
+  "kind": "finisher",
+  "description": "Decide whether to include a validated task in the simulated release.",
+  "version": "1.0.0",
+  "command": [
+    "python3",
+    "run.py"
+  ],
+  "needs": {
+    "checkout": "none",
+    "network": false
+  },
+  "settings": {
+    "hold": false
+  },
+  "settings_schema": {
+    "type": "object",
+    "properties": {
+      "hold": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "hold"
+    ],
+    "additionalProperties": false
+  }
+}

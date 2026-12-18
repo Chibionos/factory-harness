@@ -1,8 +1,12 @@
 # Factory Server and transport
 
-![Session lifecycle between a component and the Factory Server](diagram.svg)
+If you’re writing a plugin, skip the HTTP client. The [host](../plugins/assembly.md) opens the session. Read this page if you’re building the host or connecting a component directly.
 
-The **Factory Server** is the process you bring up. Everything else plugs into it. It plays the part an MCP server plays for tools, turned around: here many components connect to one server, each as a client with one role.
+![Read the server card, initialize with one role, then send the initialized notification.](../assets/session.svg)
+
+Use the [Python client](../reference/fp_client.py) as a working example. The handshake tells you which revision the server speaks and which actions it grants. A manifest alone gives you no rights.
+
+[Protocol](../RFC.md) · [Detailed diagram](diagram.svg) · [Run the server](../reference/)
 
 ## What the server is for
 
@@ -24,7 +28,7 @@ On start, a server:
 
 1. MUST load its **factory configuration**: server name, the spec location, policies, gates, reviewers and the components allowed to connect. See [`examples/minimal/factory.yaml`](../examples/minimal/factory.yaml).
 2. MUST load and validate the **spec** against [`spec-document.schema.json`](../schema/2026-12-17/spec-document.schema.json). It MUST refuse to start if the spec is invalid or two scenarios share an ID.
-3. MUST open the **ledger**. A server that restarts SHOULD rebuild its state by replaying the ledger. (Replay format is an open issue; see [RFC.md](../RFC.md#10-open-issues).)
+3. MUST open the **ledger**. A server that restarts SHOULD rebuild its state by replaying the ledger. The [recovery proposal](recovery.md) describes snapshots, pending work and uncertain deployments.
 4. MUST start serving discovery before it accepts sessions, and MUST answer discovery only when it is ready to accept them.
 
 ## Discovery
@@ -229,6 +233,15 @@ Errors use JSON-RPC error objects. Besides the standard codes, the protocol defi
 ## Deployment
 
 A factory is meant to be brought up once and reached from anywhere. A server SHOULD start with one command from a container image or a single install, given only its config and spec. Its ledger MUST be on storage that outlives the process. Components connect over the network with nothing but the server URL and their own token, so each role can run on its own machine with its own tools and coding agent. [deploy/](../deploy/README.md) has the full requirements and a container setup for the reference implementation.
+
+## Debug a stalled worker
+
+| Symptom | Check first |
+| --- | --- |
+| The session exists but no claim succeeds | Send `notifications/initialized` and check the granted stages. |
+| The task passed validation but the finisher sees no work | Inspect pending gates, pauses and the release window. |
+| A second worker picked up the same task | Find the lease expiry or session close event before submitting the old result. |
+| The Architect triggered a finder and no finding appeared | Check the finder session, plugin log and sink selection. An event ID confirms dispatch only. |
 
 ## Reference
 

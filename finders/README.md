@@ -1,10 +1,18 @@
 # Finders
 
-![Finder kinds feeding intake](diagram.svg)
+The payment logs show 37 orders with two captures each. I want one finding with 37 occurrences, the affected criterion and a way to reproduce it.
 
-**Finders find work.** They look at the code, the product and production, and publish **findings**: something that is wrong, missing or at risk, with enough evidence that someone else can act on it. Finders never fix anything and never create tasks directly. Everything they find goes through [triage](../triage/README.md).
+![The example combines 37 affected orders into one finding before triage.](../assets/finding.svg)
 
-Finders are the part of the factory that grows the most. Start with a few kinds and add more over time; each new finder is just another client.
+Compare the [production finding](../examples/minimal/records/01-finding.json) with the [standalone finder](../examples/plugins/). A plugin reports problems. Its host adds fingerprints and publishes findings. Triage owns task creation.
+
+[Protocol](../RFC.md) · [Detailed diagram](diagram.svg) · [Next · Triage](../triage/)
+
+## Build a finder
+
+Start with a check you can run twice. Return the same signature for the same underlying issue, even if the timestamp or count changes. Return `{"problems":[]}` for a clean run. If the check could not run, exit nonzero so the host can distinguish failure from a clean result.
+
+Use [the plugin brief](../plugins/build.md) and the [finder schema](../schema/2026-12-17/plugin-output.schema.json). For direct clients, the rules below apply to the records you publish.
 
 ## Kinds of finder
 
@@ -16,7 +24,7 @@ Finders are the part of the factory that grows the most. Start with a few kinds 
 | `user_report` | Feedback from users, collected through whatever channel the team uses. | "Export link expires before the email arrives." | On arrival. |
 | `security` | Security scans and reviews. | "Session token logged in plain text." | Scheduled. |
 | `spec_gap` | The spec itself: behaviors that have no scenario, scenarios with no way to observe them. | "No scenario covers refunds." | Weekly. |
-| `drift` | The live product against the spec: runs every active scenario's acceptance checks, publishes a finding per mismatch and `scenario_verified` feedback per scenario that passes. See [spec drift](../architect/README.md#spec-drift). | "Live checkout no longer shows the order number (AC3)." | Every release train. |
+| `drift` | The live product against the spec: runs every active scenario's acceptance checks, publishes a finding per mismatch and `scenario_verified` feedback per scenario that passes. See [spec drift](../architect/README.md#spec-drift). | "Live checkout no longer shows the order number (AC2)." | Every release train. |
 | `example.com/…` | Anything else, under a namespace. | | |
 
 ## What a finder MUST do
@@ -87,6 +95,8 @@ The server fills in `id`, `created_at`, `producer` and `fp`.
 | The spec (`spec/get`), recent releases (`records/query type=release`), the code, the product, production signals. | `finding` records into the `intake` handoff. `feedback` records after releases. |
 
 ## Writing a new finder
+
+For a plugin use the [standalone example](../examples/plugins/). If you are implementing the host or a direct client, follow these steps.
 
 1. Initialize with role `finder` and your kinds.
 2. Read the spec so you can map what you find to scenarios.

@@ -20,6 +20,22 @@
         "criteria",
         "gap_closed"
       ],
+      "if": {"properties": {"verdict": {"const": "pass"}}},
+      "then": {
+        "properties": {
+          "criteria": {"items": {"properties": {
+            "status": {"const": "pass"},
+            "evidence": {"minItems": 1}
+          }}},
+          "gap_closed": {"properties": {"status": {"enum": ["confirmed", "not_applicable"]}}}
+        },
+        "if": {"properties": {"gap_closed": {"properties": {"status": {"const": "confirmed"}}}}},
+        "then": {"properties": {"gap_closed": {
+          "required": ["before", "after"],
+          "properties": {"before": {"minItems": 1}, "after": {"minItems": 1}}
+        }}},
+        "else": {"required": ["notes"], "properties": {"notes": {"pattern": "\\S"}}}
+      },
       "properties": {
         "task_id": {
           "$ref": "common.schema.json#/$defs/RecordId"

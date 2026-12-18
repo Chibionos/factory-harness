@@ -1,8 +1,18 @@
 # Triage
 
-![The triage funnel](diagram.svg)
+A second report of the same double charge should help us understand the impact. Opening another task for it just gives two executors the same job.
 
-**Triage sits between finders and executors.** Many finders, running all the time, produce duplicates and noise. Triage removes duplicates, maps each finding to a scenario, ranks by user impact, and decides what is worth doing. Its output is a short, ordered queue of tasks.
+![A matching open finding means duplicate. A matching open task means attach the report.](../assets/triage.svg)
+
+Read the [decision](../examples/minimal/records/03-triage-decision.json) beside the [task](../examples/minimal/records/02-task.json). The decision explains the priority. The task tells the executor exactly what to fix.
+
+[Protocol](../RFC.md) · [Detailed diagram](diagram.svg) · [Next · Executors](../executors/)
+
+## Plug in a policy
+
+The [sample plugin](../examples/assembly/library/accept-mapped/run.py) only handles a single incoming case. It chooses accept or reject. The host supplies the ranking policy and links the records. A live triage component must also handle repeats, uncertain mappings and work that can wait.
+
+For a new policy, keep one test per outcome below. Feed the same finding back while its task is open. A second task would be a bug.
 
 ## What triage MUST do
 

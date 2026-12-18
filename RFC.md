@@ -7,14 +7,24 @@
 | **Schemas** | [`schema/2026-12-17/`](schema/2026-12-17/) |
 | **Reference implementation** | [`reference/`](reference/) |
 | **Plugin contract** | [`plugins/`](plugins/README.md) (`factory-plugin/1`) |
+| **Assembly** | [Library and Architect profile](plugins/assembly.md) (`factory-assembly/1`) |
+| **Try it** | [One working factory](examples/assembly/) · [Brief for a coding agent](plugins/build.md) |
 
 ## Abstract
 
-The Factory Protocol defines how the parts of an automated software factory find work, do it, check it, ship it and learn from it. A single **Factory Server** holds an append-only ledger of records and a **spec** of user scenarios. Independent **components** (finders, triage, executors, validators, finishers, an architect and gates) connect to it as clients, declare what they can do, and exchange typed records. Every record links to a scenario, so the state of the product can always be read scenario by scenario. Releases move forward only, on a fixed train, and every shipped change sits behind a feature flag. People approve work at gates that policy places at any handoff.
+The Factory Protocol defines how independently built tools find a problem, change software, verify the change, ship it and measure the result. A user scenario gives each step a common definition of success. The server keeps the evidence, the history and the rules for moving work forward.
 
-The protocol is transport-agnostic. This revision defines a normative HTTP binding with JSON-RPC 2.0 and an informative binding for event buses.
+A team can replace a coding agent without rewriting the validator, reconfiguring human approvals or changing the product spec. An Architect can also change how it chooses work by loading an advisor or swapping the lead planner. Both changes use the same plugin contract.
 
-The core idea: the factory is a **small core** (the server, the ledger, the spec and the gates), and **every other piece is a plugin**: the finders, triage, executors, validators, finishers, the spec writer and the architect, plus where the spec is kept and where answers go. Each plugin is built once, separately, in one standard way, and a factory is put together from plugins through **configuration alone**. That makes a shareable **library** of factory parts possible, the way anyone can build and connect an MCP server.
+There are three interfaces to implement. Pick the one you own.
+
+| Building | Contract | First test |
+| --- | --- | --- |
+| A reusable role | [Plugin](plugins/README.md) | Read one JSON input and return a typed answer. |
+| A host that combines roles | [Assembly profile](plugins/assembly.md) | Discover two libraries, check the bindings and run a case. |
+| A server or direct client | [Server protocol](server/) | Negotiate a session and publish only what its grants allow. |
+
+The normative network binding is JSON-RPC 2.0 over HTTP. The event-bus binding is informative. Plugin programs use standard input and output, independently of the network binding.
 
 ## The core idea: a small core and a library of plugins
 
@@ -47,7 +57,21 @@ The rules that make a library possible:
 - **Composed by configuration.** A factory's configuration names, for each component, a plugin and its settings, and for the factory a spec store. Swapping a piece, adding a finder or sending bugs to a different tracker MUST NOT need a code change in the core or in any other plugin.
 - **Shared as a library.** A plugin is found by name in a list of library folders. A library is just a folder (or a repository) of plugin folders, so a team, a company or the open-source community can publish one and anyone can use it by adding its path.
 
-The goal is an open-source core that stays small and stable, with the community building and sharing plugins on top of it in this one standard way.
+### From library to running factory
+
+![The host discovers plugins, binds exact versions to jobs and runs one job per call.](assets/assembly.svg)
+
+A library is inventory. A composition selects the programs for a particular product. A session gives a named component permission to act. A plugin never acquires those permissions by appearing in a catalog.
+
+The optional [assembly profile](plugins/assembly.md) standardizes a minimal interoperable composition. A host advertising `factory-assembly/1` MUST implement the rules there. It MUST check the complete composition before running it, including role compatibility, settings, exact versions, name collisions and the Architect’s allowed finder targets. No ambient library lookup is permitted in this profile.
+
+The [worked factory](examples/assembly/factory.json) selects a finder from one library and the remaining roles from another. Its Architect runs a risk advisor and a lead planner under one component identity. Adding a second advisor changes configuration. Replacing the lead changes how advice is combined. Neither grants new authority. Only the host can submit the final plan to the server. Only approved spec revisions can become inputs to later work.
+
+### What counts as proof
+
+A claim is what the executor thinks changed. A validation is what a different component observed. A production verification is what happened on the live product after release. Implementations MUST preserve those distinctions. A merged patch or a successful deployment cannot stand in for `scenario_verified`.
+
+A passing task validation MUST cover each assigned criterion with evidence. For a task with source findings it MUST include a confirmed gap with before and after observations. A verdict without that proof MUST NOT advance the task. The [validator contract](validators/) defines the no-finding exception and the mapping from plugin output to records.
 
 ## Status of this document
 
@@ -153,6 +177,7 @@ Each part is specified in its own folder. Read them in this order.
 9. [docs/rfc-decision-models.md](docs/rfc-decision-models.md): decision models (such as Jev) at the gates and other decision points, the fallback ladder from decision model to LLM to person, and decision traces in the ledger (proposal).
 10. [docs/build-guide.md](docs/build-guide.md): the order to build the two proposals in, with an acceptance check for each step.
 11. [plugins/](plugins/README.md): the plugin contract (`factory-plugin/1`), plugin kinds, the input and output of each, sinks, spec stores, libraries, composition and architect triggers.
+12. [Multi-repo implementation guide](docs/multi-repo.md) covers inventory, scenario generation, cross-repo proof, staged rollout and failure cases.
 
 ## 6. Conformance
 
@@ -161,6 +186,8 @@ A conforming **Factory Server** MUST implement everything in [server/](server/),
 A conforming **component** MUST implement the base protocol in [server/](server/) for its transport and every MUST in its own role's folder. A component MAY implement only some of the optional capabilities of its role, and MUST declare exactly those at initialization.
 
 A conforming **plugin** MUST satisfy [plugins/](plugins/README.md): a valid manifest, and for every valid input one output that validates against its kind's output schema. A conforming **host** MUST build plugin input and route plugin output as that folder says, and MUST NOT let a plugin's answer skip a check the server or a gate would make.
+
+A host claiming assembly conformance MUST also pass the [assembly acceptance cases](plugins/assembly.md#5-verify-an-implementation). The [local runner](reference/assembly/) demonstrates one task from a trusted library. It is a limited example. It does not implement a durable scheduler or production deployment.
 
 A factory is conforming when its server is conforming and, for every role it uses, its components are conforming.
 
@@ -197,10 +224,10 @@ At initialization the client sends the newest revision it supports. If the serve
 
 Items here are not designed yet, or are proposed and not yet accepted. Decided items are in section 11.
 
-- **Ledger replay.** Replay and snapshot formats for restarting a server are not yet specified.
+- **Ledger replay.** The [recovery proposal](server/recovery.md) defines replay boundaries, pending side effects and acceptance cases. Portable storage formats, request keys and retention remain open. The reference server does not replay.
 - **Factory report.** A standard format for the human-readable factory report is suggested but not normative.
 - **Measuring and hill climbing (proposed).** The observer role, the measurement catalog, the bench and the hill-climbing loop are proposed in [docs/rfc-measuring-and-hill-climbing.md](docs/rfc-measuring-and-hill-climbing.md). Its sixteen protocol additions (section 7 there) now have schemas in [`schema/2026-12-17/`](schema/2026-12-17/); they are optional and additive, so they do not need a new revision. No server or component enforces them yet. Its open questions are in its section 8.
-- **Plugin libraries.** How a shared library is published, versioned and pinned (a library manifest, plugin version ranges, signatures), and a long-running mode for plugins that keep state between runs, are not yet specified.
+- **Plugin libraries.** The assembly profile resolves local folders and pins exact plugin versions. Signed distribution, version ranges, a shared registry and long-running plugins remain open.
 - **Decision models at the gates (proposed).** The decision interface, the decider ladder and decision traces are proposed in [docs/rfc-decision-models.md](docs/rfc-decision-models.md), with schemas in [`common.schema.json`](schema/2026-12-17/common.schema.json) (`DecisionQuestion`, `DecisionAnswer`, `DecisionTrace`) and [`decider-policy.schema.json`](schema/2026-12-17/decider-policy.schema.json). Its open questions are in its section 11.
 
 ## 11. Decided in this revision
@@ -209,6 +236,10 @@ Items here are not designed yet, or are proposed and not yet accepted. Decided i
 
 - **A small core and a library of plugins.** All work is done by plugins built to one contract (`factory-plugin/1`) and composed by configuration; the server, ledger, spec, gates and flags are the core. The spec reaches every plugin on standard input from the configured spec store, answers reach their destinations through sinks, and the architect can trigger any finder with guidance. See [plugins/](plugins/README.md).
 
+- **Assembly and proof.** The assembly profile is opt-in. Existing clients can keep using the original composition. This draft corrects the validation schema to enforce the evidence obligations in [validators/](validators/). Previously accepted passes with empty evidence or an unconfirmed gap need a fresh validation. A no-finding task needs an explanation in `notes`. Preserve old records under their original history.
+
 ## 12. Acknowledgements
 
 The structure of this document, the client-server model and the date-based revisions follow the [Model Context Protocol](https://modelcontextprotocol.io) specification, and so does the aim of the plugin contract: a piece anyone can build and connect.
+
+See the [research behind the design](README.md#papers-behind-the-design) for work on modularity, acceptance tests, independent repair evaluation, feature toggles and model selection.

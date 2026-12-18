@@ -1,0 +1,22 @@
+{
+  "contract": "factory-plugin/1",
+  "name": "accept-mapped",
+  "kind": "triage",
+  "description": "Accept a finding mapped to the sample spec.",
+  "version": "1.0.0",
+  "command": [
+    "python3",
+    "run.py"
+  ],
+  "needs": {
+    "checkout": "none",
+    "network": false
+  },
+  "settings": {},
+  "settings_schema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  }
+}

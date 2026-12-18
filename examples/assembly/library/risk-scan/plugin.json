@@ -1,0 +1,34 @@
+{
+  "contract": "factory-plugin/1",
+  "name": "risk-scan",
+  "kind": "architect",
+  "description": "Recommend a finder for active scenarios carrying a risk tag.",
+  "version": "1.0.0",
+  "command": [
+    "python3",
+    "run.py"
+  ],
+  "needs": {
+    "checkout": "none",
+    "network": false
+  },
+  "settings": {},
+  "settings_schema": {
+    "type": "object",
+    "properties": {
+      "tag": {
+        "type": "string",
+        "minLength": 1
+      },
+      "target": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "tag",
+      "target"
+    ],
+    "additionalProperties": false
+  }
+}

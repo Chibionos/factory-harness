@@ -1,0 +1,31 @@
+{
+  "contract": "factory-plugin/1",
+  "name": "label-cards",
+  "kind": "executor",
+  "description": "Add the card label to the sample checkout page.",
+  "version": "1.0.0",
+  "command": [
+    "python3",
+    "run.py"
+  ],
+  "needs": {
+    "checkout": "write",
+    "network": false
+  },
+  "settings": {
+    "label": "Visa and Mastercard"
+  },
+  "settings_schema": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "label"
+    ],
+    "additionalProperties": false
+  }
+}
