@@ -78,6 +78,8 @@ The [worked factory](examples/assembly/factory.json) selects a finder from one l
 
 A claim is what the executor thinks changed. A validation is what a different component observed. A production verification is what happened on the live product after release. Implementations MUST preserve those distinctions. A merged patch or a successful deployment cannot stand in for `scenario_verified`.
 
+A finding MAY say how strong its own proof is with `evidence_level`: `reproduced`, `observed`, `consistent` or `code_only`, strongest first. A finder MUST NOT claim a level its evidence does not support. Gate policy MAY hold findings below a level at `intake`. See [finders/](finders/README.md#evidence-levels).
+
 A passing task validation MUST cover each assigned criterion with evidence. For a task with source findings it MUST include a confirmed gap with before and after observations. A verdict without that proof MUST NOT advance the task. The [validator contract](validators/) defines the no-finding exception and the mapping from plugin output to records.
 
 ## Status of this document

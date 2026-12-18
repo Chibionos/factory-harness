@@ -19,6 +19,7 @@
     "summary": "Some customers who double-click Pay get two captures for one order. The second capture is refunded by support days later.",
     "severity": "major",
     "confidence": 0.9,
+    "evidence_level": "observed",
     "fingerprint": "5f0c9a1e7b3d2c44",
     "observed_at": "2026-12-15T09:10:00Z",
     "environment": "production",

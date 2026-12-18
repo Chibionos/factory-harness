@@ -87,6 +87,8 @@ CLAIM_MOVES = {"execute": ("ready", "executing"), "validate": ("submitted", "val
                "release": ("releasable", "releasing")}
 SEVERITIES = ("critical", "major", "minor", "trivial")
 SEV_RANK = {"trivial": 1, "minor": 2, "major": 3, "critical": 4}
+EVIDENCE_LEVELS = ("reproduced", "observed", "consistent", "code_only")  # strongest first
+EVIDENCE_RANK = {"code_only": 1, "consistent": 2, "observed": 3, "reproduced": 4}
 SEV_W = {"critical": 8, "major": 4, "minor": 2, "trivial": 1}
 REACH_W = {"all": 4, "most": 3, "some": 2, "few": 1}
 LINK_RELS = {"derived_from", "duplicate_of", "addresses", "produced_by", "validates", "gates",
@@ -155,7 +157,7 @@ BODY_REQUIRED = {
     "spec_change": ["action", "scenario", "reason", "base_revision"],
 }
 BODY_OPTIONAL = {
-    "finding": ["environment", "criterion_ids", "occurrences"],
+    "finding": ["environment", "criterion_ids", "occurrences", "evidence_level"],
     "triage_decision": ["task_id", "duplicate_of", "defer_until", "priority"],
     "task": ["definition_of_done", "risk_tags", "constraints", "refs"],
     "result": ["artifacts", "claims", "question", "behavior_change", "spec_change_ids"],
@@ -168,6 +170,7 @@ BODY_OPTIONAL = {
 }
 BODY_ENUMS = {
     ("finding", "severity"): SEVERITIES,
+    ("finding", "evidence_level"): EVIDENCE_LEVELS,
     ("triage_decision", "outcome"): ("accepted", "attached", "duplicate", "rejected", "deferred", "unmapped"),
     ("result", "outcome"): ("submitted", "cannot_complete", "needs_input"),
     ("validation", "verdict"): ("pass", "fail", "inconclusive"),

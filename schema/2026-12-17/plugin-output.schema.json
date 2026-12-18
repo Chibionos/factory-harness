@@ -40,6 +40,15 @@
                 "minimum": 0,
                 "maximum": 1
               },
+              "evidence_level": {
+                "enum": [
+                  "reproduced",
+                  "observed",
+                  "consistent",
+                  "code_only"
+                ],
+                "description": "How strong the proof is. The host copies it to the finding."
+              },
               "scenario_ids": {
                 "type": "array",
                 "items": {

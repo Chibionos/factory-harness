@@ -45,6 +45,7 @@ def main(argv=None):
                        "The second capture is refunded by support days later.",
             "severity": a.severity,
             "confidence": 0.9,
+            "evidence_level": "observed",  # seen in production logs, not reproduced on purpose
             "fingerprint": fingerprint,
             "observed_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
             "environment": "production",

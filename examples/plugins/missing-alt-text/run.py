@@ -28,6 +28,7 @@ def main():
                     problems.append({
                         "title": f"Image without alt text at {rel}:{n}", "severity": settings["severity"],
                         "scenario_ids": scenario_ids, "signature": f"missing-alt {rel} {tag}",
+                        "evidence_level": "code_only",
                         "evidence": [{"kind": "static_analysis", "summary": f"{rel}:{n}: {tag}"}]})
     print(f"missing-alt-text: {len(problems)} problem(s)", file=sys.stderr)
     print(json.dumps({"problems": problems, "notes": f"checked {settings['glob']}"}))

@@ -61,6 +61,10 @@
           "minimum": 0,
           "maximum": 1
         },
+        "evidence_level": {
+          "$ref": "common.schema.json#/$defs/EvidenceLevel",
+          "description": "How strong the proof is. Optional. A finding without it makes no claim, and a gate's evidence_level_below rule treats it as below every level."
+        },
         "fingerprint": {
           "type": "string",
           "minLength": 8,
