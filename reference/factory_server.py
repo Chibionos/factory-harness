@@ -1116,13 +1116,18 @@ class Factory:
     def _public_request(self, req):
         return {k: v for k, v in req.items() if k not in ("continue", "cycle")}
 
-    def _resolve_gate(self, req, status, cause, reason):
+    def _resolve_gate(self, req, status, cause, reason, timed_out=False):
         req["status"] = status
         gate = self._gate(req["gate_id"])
         sid = req["subject_id"]
-        self._event({"kind": "gate_resolved", "subject_id": sid, "reason": reason,
-                     "data": {"request_id": req["request_id"], "gate_id": gate["id"], "handoff": req["handoff"],
-                              "resolution": status}}, req["scenario_ids"], cause)
+        decision = "timeout" if timed_out else {"approved": "approve", "rejected": "reject",
+                                                 "changes_requested": "request_changes"}[status]
+        data = {"request_id": req["request_id"], "gate_id": gate["id"], "gate_kind": gate["kind"],
+                "handoff": req["handoff"], "decision": decision, "timed_out": timed_out, "resolution": status}
+        if cause and cause.startswith("gat_"):
+            data["gate_decision_id"] = cause
+        self._event({"kind": "gate_resolved", "subject_id": sid, "reason": reason, "data": data},
+                    req["scenario_ids"], cause)
         self._notify_all("notifications/gate/resolved", self._public_request(req))
         subj = self.subjects.get(sid)
         if status == "approved":
@@ -1635,7 +1640,7 @@ class Factory:
                     if req["status"] == "pending" and req["timeout_at"] and parse_ts(req["timeout_at"]) < now:
                         gate = self._gate(req["gate_id"])
                         if gate.get("on_timeout") == "reject":
-                            self._resolve_gate(req, "rejected", None, "gate timed out")
+                            self._resolve_gate(req, "rejected", None, "gate timed out", timed_out=True)
                         else:
                             req["timeout_at"] = None  # keep holding; say so once
                             self._event({"kind": "gate_requested", "subject_id": req["subject_id"],
