@@ -9,3 +9,15 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Factory harness: work dirs, server data, conformance shim, TLS keys
+.factory-work/
+.factory-data/
+.conformance/
+deploy/**/tls/
+tokens.json
+*.egg-info/
+build/
+
+# Logs
+*.log
