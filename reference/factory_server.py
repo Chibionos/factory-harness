@@ -314,6 +314,9 @@ class Factory:
         for g in config.get("gates", []):
             g = {"kind": "human", "when": {}, "reviewers": [], "quorum": 1, "timeout_hours": None,
                  "on_timeout": "hold", "on_reject": "cancel", **g}
+            level = (g["when"] or {}).get("evidence_level_below")
+            if level is not None and level not in EVIDENCE_LEVELS:
+                raise ValueError(f"gate {g['id']}: evidence_level_below must be one of {list(EVIDENCE_LEVELS)}")
             self.gates.append(g)
         for principal in demo_reviewers:  # --demo-reviewer: demo only, logged loudly
             self.reviewers[principal] = {"principal": principal,
@@ -1083,7 +1086,9 @@ class Factory:
             kind = b["action"]
         if rec["type"] == "flag_change":  # a gate's kinds_any matches the flag action, e.g. [enable, set_rollout]
             kind = b["action"]
-        return {"scenario_ids": scn, "risk_tags": tags, "kind": kind, "severity": sev}
+        level = b.get("evidence_level") if rec["type"] == "finding" else None
+        return {"scenario_ids": scn, "risk_tags": tags, "kind": kind, "severity": sev, "type": rec["type"],
+                "evidence_level": level}
 
     def _gate_matches(self, gate, sid):
         w, f = gate.get("when") or {}, self._facts(sid)
@@ -1094,6 +1099,10 @@ class Factory:
         if w.get("severity_at_least") and SEV_RANK.get(f["severity"], 0) < SEV_RANK[w["severity_at_least"]]:
             return False
         if w.get("scenario_ids") and not set(f["scenario_ids"]) & set(w["scenario_ids"]):
+            return False
+        # evidence_level_below matches only findings; a finding without a level counts as below every level.
+        if w.get("evidence_level_below") and (f["type"] != "finding" or EVIDENCE_RANK.get(f["evidence_level"], 0)
+                                              >= EVIDENCE_RANK[w["evidence_level_below"]]):
             return False
         return True
 

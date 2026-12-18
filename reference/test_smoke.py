@@ -187,6 +187,10 @@ class ProtocolEdgesTest(unittest.TestCase):
         self.assertCode(-32003, finder.call, "control/status")
         self.assertCode(-32004, finder.publish, "finding", ["SCN-SEARCH-FIND-PRODUCT"], {"kind": "code"})
         self.assertCode(-32004, finder.publish, "finding", ["SCN-NOPE"], {})
+        body = {"kind": "code", "title": "t", "summary": "s", "severity": "minor", "confidence": 0.5,
+                "fingerprint": "level-test-0001", "observed_at": "2026-12-17T10:00:00Z",
+                "evidence": [{"kind": "static_analysis", "summary": "s"}], "evidence_level": "hunch"}
+        self.assertCode(-32004, finder.publish, "finding", ["SCN-SEARCH-FIND-PRODUCT"], body)  # unknown level
         self.assertCode(-32006, self.clients["executor"].call, "work/renew", {"lease_id": "lse_nope"})
 
     def test_architect_triggers_a_finder(self):
@@ -377,6 +381,25 @@ class ProtocolEdgesTest(unittest.TestCase):
 
 class ExposureTest(unittest.TestCase):
     """The server refuses to listen beyond localhost without a token per component."""
+
+    def test_evidence_level_gate_match(self):
+        spec = importlib.util.spec_from_file_location("factory_server", HERE / "factory_server.py")
+        fs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fs)
+        cfg = json.loads(CONFIG.read_text())
+        gate = {"id": "reproduce-major", "handoff": "intake", "kind": "human", "reviewers": [],
+                "when": {"severity_at_least": "major", "evidence_level_below": "reproduced"}}
+        with tempfile.TemporaryDirectory() as tmp:
+            f = fs.Factory({**cfg, "gates": [gate]}, CONFIG.parent, Path(tmp) / "ledger.jsonl")
+            cases = [("major", "code_only", True), ("major", None, True), ("major", "reproduced", False),
+                     ("minor", "code_only", False)]
+            for n, (sev, level, held) in enumerate(cases):
+                body = {"kind": "code", "severity": sev, **({"evidence_level": level} if level else {})}
+                f.records[f"fnd_{n}"] = {"type": "finding", "scenario_ids": ["SCN-CHECKOUT-PAY-CARD"], "body": body}
+                self.assertEqual(f._gate_matches(f.gates[0], f"fnd_{n}"), held, (sev, level))
+            bad = {**gate, "when": {"evidence_level_below": "hunch"}}
+            with self.assertRaises(ValueError):
+                fs.Factory({**cfg, "gates": [bad]}, CONFIG.parent, Path(tmp) / "ledger2.jsonl")
 
     def test_exposure_rules(self):
         spec = importlib.util.spec_from_file_location("factory_server", HERE / "factory_server.py")
