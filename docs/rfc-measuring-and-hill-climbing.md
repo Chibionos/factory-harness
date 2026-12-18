@@ -207,7 +207,7 @@ The bench is the factory's test track: a fixed set of real repositories with pla
 ### 4.3 Building the bench: reference recipe
 
 1. **Pick repositories** you control, with test suites that run in under a few minutes.
-2. **Mine real bugs.** Find merged bug-fix commits that changed tests. Check out the parent commit, apply only the test change, and keep the case if at least one test fails before the fix and passes after it (the SWE-bench method, [SWE-bench](https://ar5iv.labs.arxiv.org/html/2310.06770)).
+2. **Mine real bugs.** Find merged bug-fix commits that changed tests. Check out the parent commit, apply only the test change, and keep the case if at least one test fails before the fix and passes after it (the SWE-bench method, [SWE-bench](https://ar5iv.labs.arxiv.org/html/2310.06770)). The factory's own ledger is a good source: a released fix task whose finding names its `introduced_by` change gives the fix, the scenario, the seed finding and the commit with the fault. Prefer findings whose `method` is `bisect` or `blame`, and prove the case as in step 7 whatever the method.
 3. **Add synthetic bugs where history is thin.** Revert a merged change, or inject a fault by changing an operator or removing a condition, and keep only faults that break at least one passing test ([SWE-smith](https://arxiv.org/html/2504.21798v1)).
 4. **Write the scenario.** Make sure the spec has a scenario and acceptance criterion for the broken behavior; write one if not.
 5. **Seed the finding.** Write the finding a finder would raise, or leave it out so the bench also tests the finders.

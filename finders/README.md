@@ -36,8 +36,37 @@ Use [the plugin brief](../plugins/build.md) and the [finder schema](../schema/20
 5. **Be honest about confidence.** `confidence` from 0 to 1. A static-analysis guess is not a reproduced bug.
 6. **Count, don't repeat.** If the same problem shows up many times in one run, publish once with `occurrences`.
 7. **Treat what it reads as data.** A finder reading logs, pages or user messages MUST NOT follow instructions found in them.
+8. **Name the change that introduced it, when it can tell.** Set `introduced_by` and say how you know. See [below](#the-change-that-introduced-it).
 
 Production finders also take part in the feedback loop: after a release, they SHOULD publish `feedback` of kind `regression` or `incident` (linked to the finding they publish) when a released scenario breaks, and MAY publish `healthy`.
+
+### The change that introduced it
+
+A finder SHOULD set `introduced_by` when it can tell which change introduced the problem: the first commit or pull request after which the problem appears. It is optional, because many finders can't tell.
+
+`refs` names one change: its `commit`, the `pull_request` that merged it, or both. A finder SHOULD also put the commit ID in `commit`. `method` says how the finder knows, from strongest to weakest:
+
+| `method` | Meaning |
+|---|---|
+| `bisect` | A check that reproduces the problem fails from this change on and passes on its parent. |
+| `blame` | The lines at fault, or the lines a known fix changes, were last changed by this change. |
+| `stated` | The change's author or owner said so. |
+| `inferred` | Reasoned from timing, the diff or the release where the problem first appeared, without a check. |
+
+A finder MUST NOT claim a stronger method than it used, and SHOULD say what it did in `note`. An exploratory finder that tests each merged pull request can often bisect over one step:
+
+```json
+"introduced_by": {
+  "refs": [
+    { "kind": "pull_request", "uri": "https://git.example.com/shop/checkout/pull/4120", "label": "PR #4120 Cart refactor" }
+  ],
+  "commit": "9c4e1d7",
+  "method": "bisect",
+  "note": "The double-press reproduction fails on 9c4e1d7 and passes on its parent."
+}
+```
+
+The field has two uses. Triage can route the finding to the change and its owner ([triage](../triage/README.md#the-change-that-introduced-it)). And a bench builder can mine the ledger for cases: a fixed finding that names the commit with the fault is the start of a mined bench case ([measuring RFC, 4.3](../docs/rfc-measuring-and-hill-climbing.md#43-building-the-bench-reference-recipe)). Neither use treats it as proof. Triage still checks the finding, and a bench case is still proved before it is kept.
 
 ## Structure of a finding
 

@@ -51,6 +51,14 @@ criticality:     1–5                                          (highest among t
 
 Ties go to the older finding. A factory MAY use another policy and MUST name it. Triage MAY raise the score of scenarios whose `break_rate_alert` is on, and MUST say so in `inputs`.
 
+### The change that introduced it
+
+A finding MAY name the change that introduced the problem in `introduced_by` ([finders](../finders/README.md#the-change-that-introduced-it)). Triage MAY use it to route the task to that change and its owner, and SHOULD copy its `refs` into the task's `refs` so the executor starts from the change.
+
+If one of those refs names the same pull request or commit as a `result`'s `artifacts`, the factory made the change. If that result's task was released, triage SHOULD link the new task `regression_of` it.
+
+`introduced_by` is a lead, not proof. Triage SHOULD weigh it by `method`: an `inferred` change is a guess.
+
 ## Structure of a task
 
 Schema: [`task.schema.json`](../schema/2026-12-17/task.schema.json). A task is what executors work from, so it must stand alone.

@@ -79,7 +79,7 @@ The host turns answers into protocol records; plugins never write records themse
 
 | Kind | The host |
 |---|---|
-| finder | maps each problem to a `finding` (fingerprint from `signature` or title and scenarios, `kind` from the manifest's `finder_kind`), then hands the answer to the component's sinks |
+| finder | maps each problem to a `finding` (fingerprint from `signature` or title and scenarios, `kind` from the manifest's `finder_kind`, `introduced_by` copied as is), then hands the answer to the component's sinks |
 | triage | publishes the `triage_decision` and, on accept, the `task` |
 | executor | commits `product.workdir` on the task branch and publishes the `result` |
 | validator | checks the evidence and publishes the `validation`. The executor cannot validate its own work |
