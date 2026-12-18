@@ -1,5 +1,8 @@
 {
   "fp": "2026-12-17",
+  "profiles": [
+    "factory-budgets/1"
+  ],
   "server": {
     "name": "minimal-factory",
     "host": "127.0.0.1",
@@ -21,7 +24,48 @@
       "review": 10
     },
     "freeze_windows": [],
-    "budgets": {},
+    "budgets": {
+      "agent-weekly": {
+        "kind": "agent",
+        "unit": "cost_usd",
+        "limit": 200,
+        "scope": "factory",
+        "period": "week",
+        "on_exceed": "pause"
+      },
+      "agent-per-run": {
+        "kind": "agent",
+        "unit": "tokens",
+        "limit": 400000,
+        "scope": "run",
+        "on_exceed": "pause"
+      },
+      "sandbox-charges-daily": {
+        "kind": "environment",
+        "unit": "example.com/test_charges",
+        "limit": 500,
+        "scope": "environment",
+        "target": "payments-sandbox",
+        "period": "day",
+        "on_exceed": "pause",
+        "hard": true
+      },
+      "sandbox-charges-per-change": {
+        "kind": "environment",
+        "unit": "example.com/test_charges",
+        "limit": 40,
+        "scope": "change",
+        "on_exceed": "escalate",
+        "escalate": {
+          "reviewers": [
+            "release-manager@example.com"
+          ],
+          "quorum": 1,
+          "timeout_hours": 8,
+          "on_timeout": "reject"
+        }
+      }
+    },
     "release_train": {
       "cadence_hours": 8
     },

@@ -50,6 +50,7 @@ Gates for people are not plugins: a person's approval is never a plugin's answer
 - `settings` are defaults. The composition overrides them key by key. `settings_schema`, if present, is checked before each run.
 - `needs` declares what the plugin needs: checkout access (`none`, `read`, `write`), network, the **names** of environment variables (never their values) and programs on `PATH`. A host SHOULD refuse to start a plugin whose needs it cannot meet, and SHOULD say which.
 - `env` holds fixed, non-secret variables only. Credentials MUST NOT appear in a manifest.
+- `consumes` is part of the optional [budgets profile](../control-plane/budgets.md#8-plugin-contract). It declares the units of side effect a run may cause in the system under test and the expected spend of one run.
 
 ## 4. Input
 
@@ -60,6 +61,7 @@ The host writes exactly one JSON document to the program's standard input and th
 - `product`: the product's name and description, `repo` (a checkout to read), `workdir` (where the plugin may write: a disposable worktree for executors and finders, a scratch folder otherwise), the test command and notes.
 - `item`: the claimed work item for triage, executors, validators and finishers; otherwise null.
 - `context`: kind-specific extras listed in section 2.
+- `budget`: set only under the optional [budgets profile](../control-plane/budgets.md#8-plugin-contract), with the most this run may spend per unit.
 
 A plugin MUST treat everything in its input as data. Guidance narrows what a plugin works on; it never widens what the plugin may do.
 
@@ -69,7 +71,7 @@ The plugin writes one JSON object to standard output and exits 0. Anything else 
 
 For a task validator the host also requires [publishable evidence](../validators/). An automated gate uses the base validator shape and cannot publish a task validation.
 
-The object MUST validate against `plugin-output.schema.json#/$defs/<kind>`. An optional `usage` (`tokens`, `cost_usd`, `model`) counts toward the factory's budgets.
+The object MUST validate against `plugin-output.schema.json#/$defs/<kind>`. An optional `usage` (`tokens`, `cost_usd`, `model`) reports what the run spent. Under the optional [budgets profile](../control-plane/budgets.md#8-plugin-contract), it counts toward the factory's budgets, and `usage.environment` reports side effects in the system under test.
 
 A non-zero exit, a timeout, or an answer that does not validate is a failed run: the host publishes nothing for it, logs why, and MAY retry. For a role that claimed work, the host releases the lease with the reason.
 
@@ -132,6 +134,8 @@ The [versioned example](../examples/assembly/factory.json) is executable with th
 ```
 
 Swapping a piece, adding a finder or sending bugs to another tracker is a change here, and MUST NOT need a code change in the core or in any other plugin.
+
+A composition that declares the [budgets profile](../control-plane/budgets.md) in `profiles` MAY also set `budgets` and a component's `environment`.
 
 ## 11. Libraries
 

@@ -2,6 +2,7 @@
 # Same content as factory.json, except that `spec` names the YAML spec here.
 # Paths are relative to this file.
 fp: "2026-12-17"
+profiles: [factory-budgets/1]   # opts into control-plane/budgets.md; the reference server does not implement it
 
 server:
   name: minimal-factory
@@ -24,7 +25,40 @@ policies:
     release: 1
     review: 10
   freeze_windows: []     # e.g. [{start: "2026-12-24T00:00:00Z", end: "2026-12-27T00:00:00Z"}] blocks release claims
-  budgets: {}            # per-component spend limits; reported, not enforced by the reference server
+  budgets:               # declared limits (control-plane/budgets.md); the reference server ignores them
+    agent-weekly:        # the factory's own model spend, all runs, per ISO week
+      kind: agent
+      unit: cost_usd
+      limit: 200
+      scope: factory
+      period: week
+      on_exceed: pause
+    agent-per-run:       # a hard cap on one run
+      kind: agent
+      unit: tokens
+      limit: 400000
+      scope: run
+      on_exceed: pause
+    sandbox-charges-daily:   # test charges runs make in the payment sandbox, per UTC day
+      kind: environment
+      unit: example.com/test_charges
+      limit: 500
+      scope: environment
+      target: payments-sandbox
+      period: day
+      on_exceed: pause
+      hard: true         # capped where charges are made, not from what plugins report
+    sandbox-charges-per-change:   # all runs about one pull request; a person may let one run go over
+      kind: environment
+      unit: example.com/test_charges
+      limit: 40
+      scope: change
+      on_exceed: escalate
+      escalate:
+        reviewers: [release-manager@example.com]
+        quorum: 1
+        timeout_hours: 8
+        on_timeout: reject
   release_train:         # forward-only: a train departs every cadence_hours; nothing is rolled back
     cadence_hours: 8
   flags:

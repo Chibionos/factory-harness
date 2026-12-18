@@ -33,6 +33,8 @@ Operator tools connect with the Architect role. Start with `control/status`, pic
 
 Pausing the release stage is possible but works against the forward-only train. Prefer turning one feature's flag off over pausing releases.
 
+The optional [budgets profile](budgets.md) adds `environment` and `change` scopes, and pauses that the server makes and lifts for a budget.
+
 ## Check the pause
 
 Call `control/status` and check the target in the active pauses. A claim for the paused export should return `paused`. A checkout claim outside that scope can still proceed. After resume, look for the corresponding `control_changed` event before retrying.
@@ -66,7 +68,7 @@ Policies are part of the factory configuration. The server publishes the ones co
 | `break_rate_alert` | `{limit: 0.25, window_releases: 8}` | When the rollup marks a scenario as breaking too often. |
 | `wip_limits` | none | Most leases held at once per stage. |
 | `freeze_windows` | none | Times when release claims are refused (for example, a holiday). Use sparingly: the train is meant to keep moving. |
-| `budgets` | none | Spending limits per component, e.g. model tokens or compute. Servers SHOULD report usage against them. |
+| `budgets` | none | Spending limits on agent and environment use. Defined only by the optional [budgets profile](budgets.md) (`factory-budgets/1`). Without it, only an empty object is allowed. |
 
 Gate policy is described in [gates/](../gates/README.md).
 

@@ -404,6 +404,17 @@
         },
         "model": {
           "type": "string"
+        },
+        "environment": {
+          "type": "object",
+          "description": "Budgets profile (factory-budgets/1). Side effects this run caused in the system under test, per environment unit the manifest declares. Accounting only: never the basis of a hard cap.",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/EnvironmentUnit"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
         }
       }
     },

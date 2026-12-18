@@ -35,7 +35,10 @@
             "record_rejected",
             "train_departed",
             "config_revised",
-            "component_triggered"
+            "component_triggered",
+            "budget_reserved",
+            "budget_spent",
+            "budget_exceeded"
           ]
         },
         "subject_id": {
@@ -368,6 +371,205 @@
                   },
                   "by": {
                     "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "budget_reserved"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "reservation_id",
+                  "component",
+                  "amounts",
+                  "budget_ids"
+                ],
+                "properties": {
+                  "reservation_id": {
+                    "type": "string"
+                  },
+                  "component": {
+                    "type": "string"
+                  },
+                  "environment": {
+                    "type": "string"
+                  },
+                  "change": {
+                    "type": "string",
+                    "description": "The change the run is about, e.g. a pull request URL."
+                  },
+                  "budget_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The budgets the amounts count against."
+                  },
+                  "amounts": {
+                    "$ref": "common.schema.json#/$defs/BudgetAmounts"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "budget_spent"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "reservation_id",
+                  "component",
+                  "amounts",
+                  "budget_ids"
+                ],
+                "properties": {
+                  "reservation_id": {
+                    "type": "string"
+                  },
+                  "component": {
+                    "type": "string"
+                  },
+                  "environment": {
+                    "type": "string"
+                  },
+                  "change": {
+                    "type": "string",
+                    "description": "The change the run is about, e.g. a pull request URL."
+                  },
+                  "budget_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The budgets the amounts count against."
+                  },
+                  "amounts": {
+                    "$ref": "common.schema.json#/$defs/BudgetAmounts",
+                    "description": "What counts as spent. basis says where it came from."
+                  },
+                  "reserved": {
+                    "$ref": "common.schema.json#/$defs/BudgetAmounts"
+                  },
+                  "basis": {
+                    "enum": [
+                      "reported",
+                      "metered",
+                      "unsettled",
+                      "reconciled"
+                    ],
+                    "default": "reported",
+                    "description": "reported: the plugin's usage, or the reservation if it reported none. metered: the operation boundary's count for a hard budget. unsettled: the full reservation, after the lease or reservation expired without a settle. reconciled: a corrected amount that replaces the earlier budget_spent for the same reservation."
+                  },
+                  "reported": {
+                    "$ref": "common.schema.json#/$defs/BudgetAmounts",
+                    "description": "The plugin's reported usage, when amounts came from elsewhere."
+                  },
+                  "metered": {
+                    "$ref": "common.schema.json#/$defs/BudgetAmounts",
+                    "description": "The operation boundary's count, for hard budgets."
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "budget_exceeded"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "budget_id",
+                  "unit",
+                  "limit",
+                  "spent",
+                  "on_exceed"
+                ],
+                "properties": {
+                  "budget_id": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "$ref": "common.schema.json#/$defs/BudgetUnit"
+                  },
+                  "limit": {
+                    "type": "number"
+                  },
+                  "spent": {
+                    "type": "number",
+                    "description": "Spent and reserved in the budget's current period."
+                  },
+                  "requested": {
+                    "type": "number",
+                    "description": "The amount that did not fit. Absent for an overrun."
+                  },
+                  "overrun": {
+                    "type": "boolean",
+                    "description": "True when reported usage passed the limit after the run."
+                  },
+                  "on_exceed": {
+                    "enum": [
+                      "pause",
+                      "escalate"
+                    ]
+                  },
+                  "reservation_id": {
+                    "type": "string"
+                  },
+                  "component": {
+                    "type": "string"
+                  },
+                  "environment": {
+                    "type": "string"
+                  },
+                  "change": {
+                    "type": "string",
+                    "description": "The change the run is about, e.g. a pull request URL."
                   }
                 }
               }

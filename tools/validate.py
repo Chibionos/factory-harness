@@ -17,8 +17,9 @@ Checks
   3. yaml/json pairs hold the same content (factory.* may differ only in the
      extension of its `spec` path);
   4. the factory config: gates name known handoffs (flag_flip included), gate
-     reviewers are listed, and the release_train, flags.auto_disable and
-     break_rate_alert policies are well formed;
+     and budget reviewers are listed, the release_train, flags.auto_disable,
+     break_rate_alert and budgets policies are well formed, and non-empty
+     budgets declare the factory-budgets/1 profile;
   5. every link and body reference in the sample records resolves to another
      sample record, or to a scenario or criterion in the spec;
   6. protocol rules the schemas cannot express: scenario_ids is non-empty except
@@ -64,8 +65,10 @@ SCHEMA_FOR = {
 PREFIX = {"finding": "fnd", "triage_decision": "tri", "task": "tsk", "result": "res", "validation": "val",
           "gate_decision": "gat", "release": "rel", "flag_change": "flg", "feedback": "fbk", "spec_change": "spc",
           "event": "evt"}
+BUDGETS_PROFILE = "factory-budgets/1"
 HANDOFFS = ("intake", "dispatch", "submission", "verdict", "release", "publish", "flag_flip", "spec_change")
-FACTORY_EVENT_KINDS = ("component_joined", "component_left", "control_changed", "component_triggered")
+FACTORY_EVENT_KINDS = ("component_joined", "component_left", "control_changed", "component_triggered",
+                       "budget_reserved", "budget_spent", "budget_exceeded")
 # (trigger) -> (producer role, allowed actions); "human" means an authenticated person (HumanRef).
 FLAG_TRIGGER_RULES = {"release": ("finisher", {"create"}), "fix_released": ("finisher", {"enable"}),
                       "auto_threshold": ("architect", {"disable"}),
@@ -222,12 +225,29 @@ def check_trains_and_flags(records, label):
         check(ok, f"{label}: {len(flips)} flag_flipped events replay cleanly; final {state}")
 
 
-def check_config(fj):
+def check_config(fj, validator):
     gates = fj.get("gates", [])
     check(all(g.get("handoff") in HANDOFFS for g in gates), "factory gates name known handoffs")
     reviewers = {r["principal"] for r in fj.get("reviewers", [])}
     check(all(set(g.get("reviewers", [])) <= reviewers for g in gates), "every gate reviewer is in the reviewers list")
     pol = fj.get("policies", {})
+    budgets = pol.get("budgets", {})
+    comp = validator("composition")
+    errs = schema_errors(comp.evolve(schema={"$ref": comp.schema["$id"] + "#/$defs/budgets"}), budgets)
+    check(not errs, f"policies.budgets valid against composition.schema.json ({len(budgets)} budgets)"
+          + ("" if not errs else ": " + "; ".join(errs[:3])))
+    check(all(set(b.get("escalate", {}).get("reviewers", [])) <= reviewers for b in budgets.values()),
+          "every budget reviewer is in the reviewers list")
+    profiles = fj.get("profiles", [])
+    check(not budgets or BUDGETS_PROFILE in profiles,
+          f"non-empty policies.budgets declares the {BUDGETS_PROFILE} profile")
+    one = {"b": {"kind": "agent", "unit": "tokens", "limit": 1, "scope": "run", "on_exceed": "pause"}}
+    check(not schema_errors(comp, {"budgets": {}}) and schema_errors(comp, {"budgets": one}) != []
+          and not schema_errors(comp, {"profiles": [BUDGETS_PROFILE], "budgets": one}),
+          f"a composition needs {BUDGETS_PROFILE} for non-empty budgets, not for budgets: {{}}")
+    hard_agent = {"b": dict(one["b"], hard=True)}
+    check(schema_errors(comp, {"profiles": [BUDGETS_PROFILE], "budgets": hard_agent}) != [],
+          f"only environment budgets may be hard ({sum(1 for b in budgets.values() if b.get('hard'))} hard here)")
     cadence = pol.get("release_train", {}).get("cadence_hours", 8)
     check(isinstance(cadence, (int, float)) and cadence > 0, f"policies.release_train.cadence_hours > 0 ({cadence})")
     rules = pol.get("flags", {}).get("auto_disable", [])
@@ -275,11 +295,33 @@ NEGATIVE = [  # (what must be rejected, sample type, mutation)
     ("accepted triage decision without task_id", "triage_decision", _set(["body", "task_id"], _DELETE)),
     ("needs_input result without a question", "result", _set(["body", "outcome"], "needs_input")),
     ("event id with a rel_ prefix", "event", _set(["id"], "rel_01MA4QH6W4QA6VEN3PAGY7DNQ0")),
+    ("budget_exceeded event without on_exceed", "event",
+     lambda d: d["body"].update(kind="budget_exceeded", data={"budget_id": "agent-weekly", "unit": "cost_usd",
+                                                             "limit": 200, "spent": 199.2})),
+    ("budget_spent event with an unknown basis", "event",
+     lambda d: d["body"].update(kind="budget_spent", data={"reservation_id": "res-1", "component": "demo-validator",
+                                                          "amounts": {"cost_usd": 0.4}, "budget_ids": ["agent-weekly"],
+                                                          "basis": "estimated"})),
 ]
 POSITIVE = [  # (what must be accepted, sample type, mutation)
     ("factory-scope event with empty scenario_ids", "event",
      lambda d: (d.update(scenario_ids=[], links=[]),
                 d["body"].update(kind="component_joined", subject_id="executor-1a2b3c4d", reason="initialize"),
+                d["body"].pop("from"), d["body"].pop("to"))),
+    ("budget_exceeded event for a change", "event",
+     lambda d: (d.update(links=[]),
+                d["body"].update(kind="budget_exceeded", subject_id="demo-validator", reason="budget:sandbox-charges-per-change",
+                                 data={"budget_id": "sandbox-charges-per-change", "unit": "example.com/test_charges",
+                                       "limit": 40, "spent": 36, "requested": 6, "on_exceed": "escalate",
+                                       "component": "demo-validator", "environment": "payments-sandbox",
+                                       "change": "https://code.example.com/shop/pull/41"}),
+                d["body"].pop("from"), d["body"].pop("to"))),    ("budget_spent event for a lost worker", "event",
+     lambda d: (d.update(links=[]),
+                d["body"].update(kind="budget_spent", subject_id="demo-validator", reason="lease_expired",
+                                 data={"reservation_id": "res-1", "component": "demo-validator",
+                                       "amounts": {"cost_usd": 0.4, "example.com/test_charges": 2},
+                                       "budget_ids": ["agent-weekly", "sandbox-charges-daily"], "basis": "unsettled",
+                                       "environment": "payments-sandbox"}),
                 d["body"].pop("from"), d["body"].pop("to"))),
 ]
 
@@ -403,7 +445,7 @@ def main(argv=None):
         d["spec"] = str(Path(d.get("spec", "")).with_suffix(""))
     check(fy == fj, "factory.yaml == factory.json (ignoring the spec path's extension)")
     print("\nFactory config")
-    check_config(fj)
+    check_config(fj, validator)
 
     records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((example / "records").glob("*.json"))]
     types = {r["type"] for r in records}

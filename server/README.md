@@ -166,7 +166,7 @@ All methods are JSON-RPC 2.0. Requests go from component to server unless marked
 
 ### Events
 
-Every `event` record is written by the server. Its `body.kind` says what happened and `body.data` carries the details. The kinds below have required `data` fields in [`event.schema.json`](../schema/2026-12-17/event.schema.json); the last three are *proposed* by [docs/rfc-measuring-and-hill-climbing.md](../docs/rfc-measuring-and-hill-climbing.md) (changes 2, 7 and 16).
+Every `event` record is written by the server. Its `body.kind` says what happened and `body.data` carries the details. The kinds below have required `data` fields in [`event.schema.json`](../schema/2026-12-17/event.schema.json); `record_rejected`, `train_departed` and `config_revised` are *proposed* by [docs/rfc-measuring-and-hill-climbing.md](../docs/rfc-measuring-and-hill-climbing.md) (changes 2, 7 and 16).
 
 | Kind | Required `data` | Optional `data` | Written when |
 |---|---|---|---|
@@ -176,6 +176,8 @@ Every `event` record is written by the server. Its `body.kind` says what happene
 | `train_departed` | `train_id`, `sequence`, `scheduled_at`, `departed_at`, `release_ids` (may be empty) | `scorecard` | Every scheduled train, empty or not. |
 | `component_triggered` | `component`, `guidance` | `scenario_ids`, `by` | An architect triggers a finder with `components/trigger`. `subject_id` is the target component's name. |
 | `config_revised` | `revision`, `parent_revision`, `commit`, `knob` | `value`, `task_id`, `restores_revision` | The factory configuration changes. |
+
+The optional [budgets profile](../control-plane/budgets.md) (`factory-budgets/1`) adds the `budgets/reserve` and `budgets/settle` methods, the `budget_reserved`, `budget_spent`, and `budget_exceeded` events, and the `server_capabilities.budgets` capability.
 
 ## Publishing and subscribing
 
@@ -229,6 +231,7 @@ Errors use JSON-RPC error objects. Besides the standard codes, the protocol defi
 | -32008 | `stale_spec_revision` | A spec change was written against an older spec revision. |
 | -32009 | `not_found` | No such record, lease or request. |
 | -32010 | `conflict` | The request conflicts with current state, for example a train that doesn't move forward. |
+| -32011 | `over_budget` | Budgets profile only. The run does not fit a budget. See [budgets](../control-plane/budgets.md#7-events-and-errors). |
 
 ## Deployment
 

@@ -102,6 +102,24 @@
     "finder_kind": {
       "type": "string",
       "description": "Finders only: the protocol finding kind it reports as (code, security, exploratory, production, user_report, spec_gap, drift or a namespaced kind)."
+    },
+    "consumes": {
+      "type": "object",
+      "description": "Budgets profile (factory-budgets/1). What a run may spend. See control-plane/budgets.md.",
+      "properties": {
+        "environment": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/EnvironmentUnit"
+          },
+          "description": "Environment units a run may consume. A plugin that lists none is never checked against environment budgets."
+        },
+        "estimate": {
+          "$ref": "common.schema.json#/$defs/BudgetAmounts",
+          "description": "Expected spend of one run. The host reserves it before the run."
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": true

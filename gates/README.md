@@ -70,6 +70,10 @@ A payments task reaches `release`. One listed reviewer must approve it. If nobod
 | `request_changes` | A task goes to `changes_requested`. |
 | `reject` | Per `on_reject`: `cancel` (terminal) or `return` (to `changes_requested`). A rejected flag change leaves the flag as it was. |
 
+## Budget holds
+
+The optional [budgets profile](../control-plane/budgets.md#6-budget-holds) can hold a run that does not fit a budget for people. A budget hold uses the machinery of a human gate (`gate_requested`, reviewers, quorum, and timeouts), but it is not a gate at a handoff.
+
 ## Who may decide
 
 - At a **human** gate, the `gate_decision` MUST come from an authenticated person on the gate's `reviewers` list. The gate component publishes on that person's behalf (`as_principal` in the reference binding) and the server records the person, not the component, as the producer. The server MUST reject decisions from anyone else.

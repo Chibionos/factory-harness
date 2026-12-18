@@ -819,6 +819,36 @@
           "pattern": "^[a-z0-9.-]+/[a-z0-9_-]+$"
         }
       ]
+    },
+    "EnvironmentUnit": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+/[a-z0-9_-]+$",
+      "description": "Budgets profile. A namespaced unit of side effect in the system under test, e.g. example.com/test_charges. See control-plane/budgets.md."
+    },
+    "BudgetUnit": {
+      "description": "Budgets profile. tokens or cost_usd for agent budgets; an EnvironmentUnit for environment budgets.",
+      "anyOf": [
+        {
+          "enum": [
+            "tokens",
+            "cost_usd"
+          ]
+        },
+        {
+          "$ref": "#/$defs/EnvironmentUnit"
+        }
+      ]
+    },
+    "BudgetAmounts": {
+      "type": "object",
+      "description": "Budgets profile. Amounts per budget unit, e.g. {cost_usd: 0.4, example.com/test_charges: 2}.",
+      "propertyNames": {
+        "$ref": "#/$defs/BudgetUnit"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+      }
     }
   }
 }
