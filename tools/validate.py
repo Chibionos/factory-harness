@@ -72,6 +72,7 @@ FLAG_TRIGGER_RULES = {"release": ("finisher", {"create"}), "fix_released": ("fin
                       "human": ("human", {"create", "enable", "disable", "set_rollout"})}
 AUTO_DISABLE_METRICS = ("regressions", "break_rate")
 EVIDENCE_LEVELS = ("reproduced", "observed", "consistent", "code_only")
+GATE_WHEN_RULES = ("risk_tags_any", "kinds_any", "severity_at_least", "scenario_ids", "evidence_level_below")
 BODY_REFS = ("task_id", "result_id", "subject_id", "release_id", "finding_id", "duplicate_of", "flag_change_id")
 BODY_REF_LISTS = ("finding_ids", "source_finding_ids", "task_ids", "validation_ids")
 # Event subjects may be non-record ids such as "stage:execute" for control events.
@@ -228,6 +229,8 @@ def check_config(fj):
     check(all(g.get("handoff") in HANDOFFS for g in gates), "factory gates name known handoffs")
     reviewers = {r["principal"] for r in fj.get("reviewers", [])}
     check(all(set(g.get("reviewers", [])) <= reviewers for g in gates), "every gate reviewer is in the reviewers list")
+    check(all(set(g.get("when") or {}) <= set(GATE_WHEN_RULES) for g in gates),
+          f"gate when rules are ones a server implements {list(GATE_WHEN_RULES)}")
     levels = [(g.get("when") or {}).get("evidence_level_below") for g in gates]
     check(all(lv is None or lv in EVIDENCE_LEVELS for lv in levels),
           f"gate evidence_level_below rules name known levels {list(EVIDENCE_LEVELS)}")
@@ -258,6 +261,18 @@ def _set(path, value):
 
 
 _DELETE = object()
+
+
+def _reproduced(refs=True):
+    """A finding claiming reproduced, with a reproduction and a control item (with or without refs to the runs)."""
+    def mutate(doc):
+        ref = {"refs": [{"kind": "trace", "uri": "https://traces.example.com/t/1"}]} if refs else {}
+        doc["body"]["evidence_level"] = "reproduced"
+        doc["body"]["evidence"] = [{"kind": "reproduction", "summary": "trigger", **ref},
+                                   {"kind": "control", "summary": "control", **ref}]
+    return mutate
+
+
 NEGATIVE = [  # (what must be rejected, sample type, mutation)
     ("id prefix that does not match the type", "release", _set(["id"], "tsk_01M9X066B6FRAY7Y9MTHF4ZAMK")),
     ("release without train", "release", _set(["body", "train"], _DELETE)),
@@ -280,12 +295,16 @@ NEGATIVE = [  # (what must be rejected, sample type, mutation)
     ("needs_input result without a question", "result", _set(["body", "outcome"], "needs_input")),
     ("event id with a rel_ prefix", "event", _set(["id"], "rel_01MA4QH6W4QA6VEN3PAGY7DNQ0")),
     ("finding with an unknown evidence level", "finding", _set(["body", "evidence_level"], "likely")),
+    ("reproduced finding without a reproduction and a control", "finding",
+     _set(["body", "evidence_level"], "reproduced")),
+    ("reproduced finding whose runs have no refs", "finding", _reproduced(refs=False)),
 ]
 POSITIVE = [  # (what must be accepted, sample type, mutation)
     ("factory-scope event with empty scenario_ids", "event",
      lambda d: (d.update(scenario_ids=[], links=[]),
                 d["body"].update(kind="component_joined", subject_id="executor-1a2b3c4d", reason="initialize"),
                 d["body"].pop("from"), d["body"].pop("to"))),
+    ("reproduced finding with a reproduction and a control, each with refs", "finding", _reproduced()),
 ]
 
 

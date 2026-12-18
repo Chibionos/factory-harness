@@ -96,6 +96,7 @@ Result:
     "record_types": ["finding", "triage_decision", "task", "result", "validation", "gate_decision", "release", "flag_change", "feedback", "spec_change", "event"],
     "handoffs": ["intake", "dispatch", "submission", "verdict", "release", "publish", "flag_flip", "spec_change"],
     "gates": [{ "id": "human-release-high-risk", "handoff": "release", "kind": "human" }],
+    "gate_when_rules": ["risk_tags_any", "kinds_any", "severity_at_least", "scenario_ids", "evidence_level_below"],
     "spec": { "revision": 1 },
     "policies": { "release_train": { "cadence_hours": 8 } }
   },

@@ -43,12 +43,12 @@ Use [the plugin brief](../plugins/build.md) and the [finder schema](../schema/20
 
 | Level | Meaning | Evidence it needs |
 |---|---|---|
-| `reproduced` | The finder made the problem happen on purpose in the target environment, and a control shows the same path works otherwise. | A `reproduction` item with the steps that cause it, and a second item showing the control: the same steps without the trigger, and their correct result. |
+| `reproduced` | The finder made the problem happen on purpose in the target environment, and a control shows the same path works otherwise. | A `reproduction` item with the steps that cause it, and a `control` item: the same steps without the trigger, and their correct result. Each MUST carry `refs` to its run (a build, log, trace or artifact) so a validator or a person can check it. |
 | `observed` | Seen in the environment while doing something else. Not reproduced on purpose. | A `log`, `trace`, `metric`, `screenshot` or `user_report` item from that environment. |
 | `consistent` | The environment behaves as the code predicts, but other causes aren't ruled out. | An item from the environment and an item from the code (`static_analysis`, `diff` or `note`) that explains it. |
 | `code_only` | From reading code or artifacts. Nothing was run. | A `static_analysis`, `diff` or `note` item. |
 
-A finder MUST NOT claim a level its evidence does not support. For example, the double capture is `observed` when the payment logs show it, and `reproduced` only when a double press on Pay captures twice in staging while a single press captures once.
+A finder MUST NOT claim a level its evidence does not support. A server MUST reject a `reproduced` finding without a `reproduction` item and a `control` item that each have `refs`; the label alone is not proof. For example, the double capture is `observed` when the payment logs show it, and `reproduced` only when a double press on Pay captures twice in staging while a single press captures once.
 
 A finding without `evidence_level` makes no claim. A gate policy can match on the level, for example to hold `code_only` findings at `intake` for a person. See [gates](../gates/README.md#gate-policy).
 
@@ -80,12 +80,14 @@ Schema: [`finding.schema.json`](../schema/2026-12-17/finding.schema.json).
         "kind": "reproduction",
         "summary": "Double press on Pay with the sandbox card captures twice.",
         "steps": ["Add any item to the cart", "Checkout with the sandbox card", "Press Pay twice quickly"],
+        "refs": [{ "kind": "trace", "uri": "https://traces.example.com/t/9f2c41", "label": "double press run" }],
         "untrusted": false
       },
       {
-        "kind": "reproduction",
-        "summary": "Control: a single press on Pay with the same card captures once.",
+        "kind": "control",
+        "summary": "A single press on Pay with the same card captures once.",
         "steps": ["Add any item to the cart", "Checkout with the sandbox card", "Press Pay once"],
+        "refs": [{ "kind": "trace", "uri": "https://traces.example.com/t/9f2c42", "label": "single press run" }],
         "untrusted": false
       }
     ]

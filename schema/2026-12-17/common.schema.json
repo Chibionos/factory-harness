@@ -127,7 +127,7 @@
         "consistent",
         "code_only"
       ],
-      "description": "How strong a finding's proof is, strongest first. reproduced: made to happen on purpose in the target environment, with a control. observed: seen there while doing something else. consistent: the environment behaves as the code predicts, other causes not ruled out. code_only: from reading code or artifacts, no run. See finders/README.md."
+      "description": "How strong a finding's proof is, strongest first. reproduced: made to happen on purpose in the target environment, with a control; needs a reproduction item and a control item, each with refs to its run. observed: seen there while doing something else. consistent: the environment behaves as the code predicts, other causes not ruled out. code_only: from reading code or artifacts, no run. See finders/README.md."
     },
     "RiskTag": {
       "type": "string",
@@ -247,6 +247,7 @@
             {
               "enum": [
                 "reproduction",
+                "control",
                 "log",
                 "trace",
                 "screenshot",

@@ -178,6 +178,7 @@ class ProtocolEdgesTest(unittest.TestCase):
         self.assertCode(-32002, raw.call, "initialize", {"protocol_version": "2020-01-01", "role": "finder",
                                                          "client_info": {"name": "raw"}})
         self.assertIn("server_info", self.clients["finder"].init)
+        self.assertIn("evidence_level_below", self.clients["finder"].init["server_capabilities"]["gate_when_rules"])
         self.assertEqual(self.clients["finder"].init["grants"]["publish"], ["finding", "feedback"])
 
     def test_grants_and_validation(self):
@@ -191,6 +192,15 @@ class ProtocolEdgesTest(unittest.TestCase):
                 "fingerprint": "level-test-0001", "observed_at": "2026-12-17T10:00:00Z",
                 "evidence": [{"kind": "static_analysis", "summary": "s"}], "evidence_level": "hunch"}
         self.assertCode(-32004, finder.publish, "finding", ["SCN-SEARCH-FIND-PRODUCT"], body)  # unknown level
+        trace = [{"kind": "trace", "uri": "https://traces.example.com/t/1"}]
+        body = {**body, "fingerprint": "level-test-0002", "evidence_level": "reproduced",
+                "evidence": [{"kind": "reproduction", "summary": "trigger"}]}
+        self.assertCode(-32004, finder.publish, "finding", ["SCN-SEARCH-FIND-PRODUCT"], body)  # no control
+        body["evidence"] = [{"kind": "reproduction", "summary": "trigger"}, {"kind": "control", "summary": "c"}]
+        self.assertCode(-32004, finder.publish, "finding", ["SCN-SEARCH-FIND-PRODUCT"], body)  # no refs to the runs
+        body["evidence"] = [{"kind": "reproduction", "summary": "trigger", "refs": trace},
+                            {"kind": "control", "summary": "c", "refs": trace}]
+        finder.publish("finding", ["SCN-SEARCH-FIND-PRODUCT"], body)
         self.assertCode(-32006, self.clients["executor"].call, "work/renew", {"lease_id": "lse_nope"})
 
     def test_architect_triggers_a_finder(self):
@@ -377,6 +387,48 @@ class ProtocolEdgesTest(unittest.TestCase):
             arch.call("control/policy", {"set": {"lease_ttl_seconds": 300}})
         health = arch.call("architect/rollup", {"scenario_id": "SCN-SEARCH-FIND-PRODUCT"})["scenarios"][0]
         self.assertEqual(health["status"], "amber")  # open minor work
+
+
+class GateRuleCompatibilityTest(unittest.TestCase):
+    """Configs and servers of different ages: a gate rule is enforced or refused, never silently ignored."""
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("factory_server", HERE / "factory_server.py")
+        self.fs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.fs)
+        self.cfg = json.loads(CONFIG.read_text())
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def factory(self, gates):
+        return self.fs.Factory({**self.cfg, "gates": gates}, CONFIG.parent, Path(self.tmp.name) / "ledger.jsonl")
+
+    def test_a_config_using_a_rule_the_server_lacks_is_refused(self):
+        # A config written for a newer server, loaded by this one: refused at startup, not ignored.
+        gate = {"id": "newer", "handoff": "intake", "kind": "human", "reviewers": [],
+                "when": {"severity_at_least": "major", "confidence_below": 0.5}}
+        with self.assertRaisesRegex(ValueError, "confidence_below"):
+            self.factory([gate])
+
+    def test_an_old_config_matches_as_before(self):
+        # A config written before evidence levels: the level never changes what its gates match.
+        gate = {"id": "major", "handoff": "intake", "kind": "human", "reviewers": [],
+                "when": {"severity_at_least": "major"}}
+        f = self.factory([gate])
+        for n, level in enumerate([None, "code_only", "reproduced"]):
+            for sev, held in (("major", True), ("minor", False)):
+                sid = f"fnd_{n}_{sev}"
+                body = {"kind": "code", "severity": sev, **({"evidence_level": level} if level else {})}
+                f.records[sid] = {"type": "finding", "scenario_ids": ["SCN-CHECKOUT-PAY-CARD"], "body": body}
+                self.assertEqual(f._gate_matches(f.gates[0], sid), held, (sev, level))
+
+    def test_the_server_lists_every_rule_it_enforces(self):
+        self.assertIn("evidence_level_below", self.fs.GATE_WHEN_RULES)
+        import ast
+        import re
+        validate = (ROOT / "tools" / "validate.py").read_text()
+        listed = re.search(r"^GATE_WHEN_RULES = (\(.*\))$", validate, re.M).group(1)
+        self.assertEqual(ast.literal_eval(listed), self.fs.GATE_WHEN_RULES)  # the validator checks the same rules
 
 
 class ExposureTest(unittest.TestCase):

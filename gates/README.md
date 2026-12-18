@@ -53,6 +53,8 @@ gates:
 
 When several gates match one move, the subject MUST pass all of them.
 
+A server MUST refuse to start with a gate whose `when` names a rule it does not implement, or a value it does not know (such as an unknown evidence level). Ignoring a rule would apply a different policy from the one configured. A server lists the rules it implements in `server_capabilities.gate_when_rules` ([server](../server/README.md#the-capability-handshake)). A server built before this rule existed may ignore `when` keys it doesn't know, so a deployment that relies on a newer rule, such as `evidence_level_below`, SHOULD check that every server it runs lists that rule before turning the policy on.
+
 A factory can use `evidence_level_below` at `intake` to ask for stronger proof. This gate holds `code_only` findings, and findings with no level, for a person:
 
 ```yaml

@@ -89,6 +89,9 @@ SEVERITIES = ("critical", "major", "minor", "trivial")
 SEV_RANK = {"trivial": 1, "minor": 2, "major": 3, "critical": 4}
 EVIDENCE_LEVELS = ("reproduced", "observed", "consistent", "code_only")  # strongest first
 EVIDENCE_RANK = {"code_only": 1, "consistent": 2, "observed": 3, "reproduced": 4}
+# The gate match rules this server implements. A gate naming any other rule is refused at startup:
+# ignoring a rule would apply a different policy from the one configured.
+GATE_WHEN_RULES = ("risk_tags_any", "kinds_any", "severity_at_least", "scenario_ids", "evidence_level_below")
 SEV_W = {"critical": 8, "major": 4, "minor": 2, "trivial": 1}
 REACH_W = {"all": 4, "most": 3, "some": 2, "few": 1}
 LINK_RELS = {"derived_from", "duplicate_of", "addresses", "produced_by", "validates", "gates",
@@ -314,6 +317,10 @@ class Factory:
         for g in config.get("gates", []):
             g = {"kind": "human", "when": {}, "reviewers": [], "quorum": 1, "timeout_hours": None,
                  "on_timeout": "hold", "on_reject": "cancel", **g}
+            unknown = sorted(set(g["when"] or {}) - set(GATE_WHEN_RULES))
+            if unknown:
+                raise ValueError(f"gate {g['id']}: this server does not implement the when rules {unknown}; "
+                                 f"it implements {list(GATE_WHEN_RULES)}")
             level = (g["when"] or {}).get("evidence_level_below")
             if level is not None and level not in EVIDENCE_LEVELS:
                 raise ValueError(f"gate {g['id']}: evidence_level_below must be one of {list(EVIDENCE_LEVELS)}")
@@ -450,6 +457,7 @@ class Factory:
                 "record_types": list(RECORD_TYPES),
                 "handoffs": list(HANDOFFS),
                 "gates": [{"id": g["id"], "handoff": g["handoff"], "kind": g["kind"]} for g in self.gates],
+                "gate_when_rules": list(GATE_WHEN_RULES),
                 "spec": {"revision": self.spec["revision"]},
                 "policies": {k: self.policies[k] for k in PUBLIC_POLICIES},
             },
@@ -627,6 +635,11 @@ class Factory:
             if not isinstance(b["evidence"], list) or not b["evidence"] or \
                     not all(isinstance(e, dict) and e.get("kind") and e.get("summary") for e in b["evidence"]):
                 raise FPError(INVALID_RECORD, "finding.body.evidence needs at least one {kind, summary}")
+            if b.get("evidence_level") == "reproduced":
+                for kind in ("reproduction", "control"):
+                    if not any(e.get("kind") == kind and e.get("refs") for e in b["evidence"]):
+                        raise FPError(INVALID_RECORD, f"a reproduced finding needs a {kind} evidence item "
+                                                      "with refs to the run")
             if len(str(b["fingerprint"])) < 8:
                 raise FPError(INVALID_RECORD, "finding.body.fingerprint must be at least 8 characters")
         if rtype == "task":
