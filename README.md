@@ -76,7 +76,9 @@ python3 tools/validate.py
 
 ## Open questions
 
-- **Spec drift.** The whole factory trusts the spec. If the live product changes and a scenario isn't updated, validators will pass wrong work. Keeping the spec honest is an open part of the protocol, to be designed. See [architect/](architect/README.md#open-spec-drift).
+- **Ledger replay.** How a server restarts from its ledger and snapshots is not specified yet.
+
+Spec drift, once open, is now handled by the architect: one home for the spec, server checks, declared behavior changes, a drift finder every train and a freshness date per scenario. See [architect/](architect/README.md#spec-drift).
 
 ## License
 

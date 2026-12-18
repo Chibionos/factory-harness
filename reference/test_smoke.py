@@ -215,6 +215,25 @@ class ProtocolEdgesTest(unittest.TestCase):
         self.assertEqual(after["version"], 2)
         self.assertEqual(arch.call("spec/get")["revision"], spec["revision"] + 1)
 
+    def test_spec_drift_rules(self):
+        c, scn = self.clients, "SCN-SEARCH-FIND-PRODUCT"
+        fnd = c["finder"].publish("finding", [scn], {
+            "kind": "drift", "title": "Live search no longer matches AC1", "summary": "Seen by the drift finder.",
+            "severity": "minor", "confidence": 0.8, "fingerprint": "drift-test-0001",
+            "observed_at": "2026-12-17T10:00:00Z", "criterion_ids": [f"{scn}#AC1"],
+            "evidence": [{"kind": "note", "summary": "Unit test."}]})
+        task = c["triage"].publish("task", [scn], {
+            "title": "Drift test task", "kind": "fix", "goal": "Search results appear.",
+            "criterion_ids": [f"{scn}#AC1"], "source_finding_ids": [fnd["id"]],
+            "priority": {"score": 0.1, "inputs": {"severity": "minor"}}, "max_attempts": 1})
+        silent = {"task_id": task["id"], "attempt": 1, "lease_id": "lse_none", "outcome": "submitted",
+                  "summary": "Changed what search shows.", "behavior_change": True}
+        self.assertCode(-32004, c["executor"].publish, "result", [scn], silent)
+        self.assertCode(-32004, c["executor"].publish, "result", [scn], {**silent, "spec_change_ids": [fnd["id"]]})
+        health = c["architect"].call("architect/rollup", {"scenario_id": scn})["scenarios"][0]
+        self.assertIn("last_verified", health)
+        self.assertFalse(health["stale"])
+
     def _releasing_task(self, scn, n):
         """Drive one task to `releasing` under a finisher lease, by hand. Returns (task_id, validation_id)."""
         c = self.clients

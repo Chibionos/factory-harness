@@ -13,7 +13,7 @@ Thanks for helping. The protocol is a draft, so the most useful contributions ri
 1. Changes to normative text (anything with MUST, SHOULD or MAY) or to a schema start as an issue describing the problem and the proposed change.
 2. A pull request updates, together: the RFC text, the affected schema in `schema/<revision>/`, the folder README and diagram if they show the change, the examples, and the reference implementation if it is affected.
 3. `python3 tools/validate.py` and `python3 -m unittest reference/test_smoke.py` must pass.
-4. A change that breaks existing clients needs a new protocol revision (a new date). See [RFC.md](RFC.md#versioning).
+4. A change that breaks existing clients needs a new protocol revision (a new date). See [RFC.md](RFC.md#7-versioning).
 
 ## Style
 

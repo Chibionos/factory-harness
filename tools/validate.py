@@ -229,6 +229,8 @@ def check_config(fj):
     alert = pol.get("break_rate_alert", {})
     check(0 <= alert.get("limit", 0.25) <= 1 and int(alert.get("window_releases", 8)) >= 1,
           "policies.break_rate_alert has limit within 0..1 and window_releases >= 1")
+    fresh = pol.get("spec_freshness", {}).get("max_unverified_trains", 3)
+    check(isinstance(fresh, int) and fresh >= 1, f"policies.spec_freshness.max_unverified_trains >= 1 ({fresh})")
     check(any(g.get("handoff") == "flag_flip" for g in gates), "a gate sits at the flag_flip handoff")
 
 

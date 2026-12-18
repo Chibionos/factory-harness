@@ -131,7 +131,7 @@ At initialization the client sends the newest revision it supports. If the serve
 
 ## 10. Open issues
 
-- **Open: spec drift.** If the live product changes and a scenario is not updated, validators will pass work that matches a stale spec. The protocol needs a way for the architect to detect scenarios that no longer match what is live and keep the spec honest. To be designed. See [architect/](architect/README.md#open-spec-drift).
+- **Spec drift (resolved in this revision).** The architect keeps the spec honest; there is no separate role. The spec has one home and changes only through approved `spec_change` records. The server MUST reject a `task`, `result` or `release` that cites a missing or `deprecated` scenario. A `result` that changes behavior MUST set `behavior_change` and cite its `spec_change_ids`, and a validator MUST fail an undeclared behavior change. A `drift` finder SHOULD run every active scenario's acceptance checks against the live product each train, publishing a `drift` finding per mismatch and `scenario_verified` feedback per scenario that passes. Scenarios not verified within `spec_freshness.max_unverified_trains` trains are `stale` in the rollup. See [architect/](architect/README.md#spec-drift).
 - Ledger replay and snapshot formats for restarting a server are not yet specified.
 - A standard format for the human-readable factory report is suggested but not normative.
 

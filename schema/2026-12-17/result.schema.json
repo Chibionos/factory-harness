@@ -72,21 +72,59 @@
         "question": {
           "type": "string",
           "description": "Required when outcome is needs_input."
+        },
+        "behavior_change": {
+          "type": "boolean",
+          "description": "True when the change alters what a user sees or does. Such a result MUST cite the spec_change that describes the new behavior."
+        },
+        "spec_change_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/RecordId"
+          },
+          "uniqueItems": true,
+          "description": "The spec_change records that describe the behavior this change introduces."
         }
       },
       "additionalProperties": false,
-      "if": {
-        "properties": {
-          "outcome": {
-            "const": "needs_input"
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "needs_input"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "question"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "behavior_change": {
+                "const": true
+              }
+            },
+            "required": [
+              "behavior_change"
+            ]
+          },
+          "then": {
+            "required": [
+              "spec_change_ids"
+            ],
+            "properties": {
+              "spec_change_ids": {
+                "minItems": 1
+              }
+            }
           }
         }
-      },
-      "then": {
-        "required": [
-          "question"
-        ]
-      }
+      ]
     },
     "id": {
       "type": "string",

@@ -159,7 +159,7 @@ All methods are JSON-RPC 2.0. Requests go from component to server unless marked
 
 ## Publishing and subscribing
 
-- A component **publishes** by calling `records/publish`. The record MUST conform to the schema for its type. The server MUST validate it, check grants, check that every scenario and criterion it names exists in the current spec, append it, apply any state change, and only then return.
+- A component **publishes** by calling `records/publish`. The record MUST conform to the schema for its type. The server MUST validate it, check grants, check that every scenario and criterion it names exists in the current spec (and, for a `task`, `result` or `release`, that no cited scenario is `deprecated`), append it, apply any state change, and only then return.
 - Records are **immutable**. To correct one, publish a new record that `supersedes` it.
 - A component **subscribes** with `subscriptions/set`. Filters narrow by record type, scenario, risk tag and kind. Subscriptions are only for watching; to take on work, a component MUST claim it, so that two executors never do the same task.
 - Delivery is **at least once**. Every notification carries a sequence number, and a component MUST tolerate duplicates.

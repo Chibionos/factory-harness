@@ -19,7 +19,8 @@ A scenario says:
 | `user_impact` | What breaks for the user, `severity_if_broken`, `reach` (all, most, some, few) and `criticality` (1–5). Triage ranks with these. |
 | `risk_tags` | `payments`, `privacy`, `security`, `auth`, `data_loss`, `legal`, `safety`, `accessibility`, or namespaced tags. Gates match on these. |
 | `owners`, `tags`, `related` | Who to ask, grouping, and related scenarios. |
-| `status`, `version` | `draft`, `active` or `deprecated`, and a version that rises with every accepted change. |
+| `status`, `version` | `draft`, `active` or `deprecated` (retired), and a version that rises with every accepted change. |
+| `last_verified` | When every acceptance check last passed against the live product. Kept by the server, not edited (see [Spec drift](#spec-drift)). |
 
 ```yaml
 - id: SCN-CHECKOUT-PAY-CARD
@@ -66,13 +67,14 @@ The architect's view is not a separate thing to maintain. It is the ledger group
 | `break_rate` | Share of the last N releases touching this scenario that caused a regression, an incident or a flag turned off. N is `break_rate_alert.window_releases` (default 8). |
 | `break_rate_alert` | True when `break_rate` is above `break_rate_alert.limit` (default 0.25). |
 | `flags`, `flags_off` | The scenario's flags and which are off. |
+| `last_verified`, `stale` | When the scenario last matched the live product, and whether that is older than the freshness policy allows. |
 
 Plus, for the whole factory: findings no scenario fits (`unmapped_findings`) and the latest release train.
 
 Health rules:
 
 - **red**: any open critical or major finding or task, or a regression or failed release inside its observation window;
-- **amber**: open minor or trivial work, work in flight, or an inconclusive validation;
+- **amber**: open minor or trivial work, work in flight, an inconclusive validation, or a stale scenario;
 - **green**: none of the above.
 
 Unmapped findings are a signal that the spec is missing a scenario. The architect SHOULD turn them into proposed scenarios or explain why not.
@@ -103,6 +105,22 @@ The architect SHOULD publish a human-readable report on a regular schedule, at l
 }
 ```
 
-## Open: spec drift
+## Spec drift
 
-> **Open, to be designed.** The whole factory trusts the spec. If the live product changes and nobody updates a scenario, validators will pass work that matches a stale spec. The protocol needs a way for the architect to flag scenarios that no longer match what is live, and keep the spec honest. This section is a placeholder; the mechanism is not designed yet.
+The whole factory trusts the spec. If the live product changes and nobody updates a scenario, validators pass work that matches a stale spec. Keeping the spec honest is the architect's job; it is not a separate role.
+
+Five rules keep the spec and the product in step:
+
+1. **One home.** The spec lives as scenario files in one place, normally a `spec/` folder in the product's repository, one file per scenario. It changes only through approved `spec_change` records. People and agents MUST NOT edit the files by hand; the server writes them when a `spec_change` is applied, and a hand edit is itself drift.
+2. **The server enforces it.** The server MUST reject a `task`, `result` or `release` that cites a scenario that is missing from the spec or `deprecated`. Work on a retired scenario has to wait for a `spec_change` that brings it back.
+3. **No silent behavior changes.** A change that alters what a user sees or does MUST come with a `spec_change` that describes the new behavior. The executor sets `behavior_change: true` on its `result` and lists the `spec_change_ids`; the server rejects a behavior change without them. A validator MUST fail a result whose change alters behavior that its acceptance criteria and cited spec changes don't describe, declared or not.
+4. **A drift finder.** On every release train, a finder of kind `drift` runs every active scenario's acceptance checks against the live product. Each mismatch becomes a `finding` of kind `drift`, linked to the criterion that failed. Triage routes drift findings to the architect, who decides which side is wrong: the product (a fix task) or the spec (a `spec_change`). When every check of a scenario passes, the drift finder publishes `feedback` of kind `scenario_verified` for that scenario and release.
+5. **Freshness.** The server keeps each scenario's `last_verified` time from that feedback. A scenario not verified within `spec_freshness.max_unverified_trains` trains (default 3) is `stale`: the rollup shows it amber with the reason, and the factory report lists it.
+
+```yaml
+policies:
+  spec_freshness:
+    max_unverified_trains: 3
+```
+
+A modified scenario starts unverified, because its acceptance criteria are new. `last_verified` is bookkeeping, not content: setting it does not raise the spec revision.

@@ -16,6 +16,7 @@ Finders are the part of the factory that grows the most. Start with a few kinds 
 | `user_report` | Feedback from users, collected through whatever channel the team uses. | "Export link expires before the email arrives." | On arrival. |
 | `security` | Security scans and reviews. | "Session token logged in plain text." | Scheduled. |
 | `spec_gap` | The spec itself: behaviors that have no scenario, scenarios with no way to observe them. | "No scenario covers refunds." | Weekly. |
+| `drift` | The live product against the spec: runs every active scenario's acceptance checks, publishes a finding per mismatch and `scenario_verified` feedback per scenario that passes. See [spec drift](../architect/README.md#spec-drift). | "Live checkout no longer shows the order number (AC3)." | Every release train. |
 | `example.com/…` | Anything else, under a namespace. | | |
 
 ## What a finder MUST do

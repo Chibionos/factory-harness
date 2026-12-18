@@ -27,7 +27,8 @@
             "incident",
             "metric_shift",
             "user_report",
-            "flag_flipped"
+            "flag_flipped",
+            "scenario_verified"
           ]
         },
         "summary": {

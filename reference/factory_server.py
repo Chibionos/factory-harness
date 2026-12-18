@@ -153,7 +153,7 @@ BODY_OPTIONAL = {
     "finding": ["environment", "criterion_ids", "occurrences"],
     "triage_decision": ["task_id", "duplicate_of", "defer_until", "priority"],
     "task": ["definition_of_done", "risk_tags", "constraints", "refs"],
-    "result": ["artifacts", "claims", "question"],
+    "result": ["artifacts", "claims", "question", "behavior_change", "spec_change_ids"],
     "validation": ["checks", "notes"],
     "gate_decision": ["conditions"],
     "release": ["version", "artifacts", "deliveries", "observation_window_hours"],
@@ -171,7 +171,8 @@ BODY_ENUMS = {
     ("release", "status"): ("released", "failed"),  # forward-only: no rolled_back
     ("flag_change", "action"): FLAG_ACTIONS,
     ("flag_change", "trigger"): FLAG_TRIGGERS,
-    ("feedback", "kind"): ("healthy", "regression", "incident", "metric_shift", "user_report", "flag_flipped"),
+    ("feedback", "kind"): ("healthy", "regression", "incident", "metric_shift", "user_report", "flag_flipped",
+                         "scenario_verified"),
     ("feedback", "severity"): SEVERITIES,
     ("spec_change", "action"): ("add", "modify", "deprecate"),
 }
@@ -195,10 +196,13 @@ DEFAULT_POLICIES = {
     # break_rate = share of the last window_releases releases touching a scenario that caused a regression
     # or a flag turned off. The rollup raises break_rate_alert when break_rate > limit.
     "break_rate_alert": {"limit": 0.25, "window_releases": 8},
+    # Spec drift: a scenario whose acceptance checks have not passed against the live product within
+    # max_unverified_trains trains is flagged stale in the rollup.
+    "spec_freshness": {"max_unverified_trains": 3},
 }
 # Policies a client sees at initialize.
 PUBLIC_POLICIES = ("lease_ttl_seconds", "max_attempts", "session_timeout_seconds", "observation_window_hours",
-                   "release_train", "flags", "break_rate_alert")
+                   "release_train", "flags", "break_rate_alert", "spec_freshness")
 
 # --- ULIDs and time ----------------------------------------------------------------
 _CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -291,11 +295,12 @@ class Factory:
         self.cfg = config
         self.name = config.get("server", {}).get("name", "factory")
         self.policies = {**DEFAULT_POLICIES, **config.get("policies", {})}
-        for k in ("release_train", "flags", "break_rate_alert"):  # nested defaults survive a partial config
+        for k in ("release_train", "flags", "break_rate_alert", "spec_freshness"):  # nested defaults survive a partial config
             self.policies[k] = {**DEFAULT_POLICIES[k], **(self.policies.get(k) or {})}
         spec_path = (config_dir / config.get("spec", "spec.json")).resolve()
         self.spec = load_doc(spec_path)
         self.scenarios = {s["id"]: s for s in self.spec.get("scenarios", [])}
+        self.scn_since = {sid: time.time() for sid in self.scenarios}  # when each scenario entered the spec
         self.reviewers = {r["principal"]: r for r in config.get("reviewers", [])}
         self.gates = []
         for g in config.get("gates", []):
@@ -533,6 +538,8 @@ class Factory:
                 raise FPError(INVALID_RECORD, f"bad scenario id {sid!r}")
             if sid not in self.scenarios and sid not in allowed_new:
                 raise FPError(INVALID_RECORD, f"scenario {sid} is not in the spec")
+            if rtype in ("task", "result", "release") and self.scenarios.get(sid, {}).get("status") == "deprecated":
+                raise FPError(INVALID_RECORD, f"scenario {sid} is deprecated; work may not cite it")
         unmapped_ok = rtype == "finding" or (rtype == "triage_decision" and
                                              (d.get("body") or {}).get("outcome") == "unmapped")
         if not scn and not unmapped_ok:
@@ -624,6 +631,13 @@ class Factory:
                 _check_impact(imp)
         if rtype == "result" and b["outcome"] == "needs_input" and not b.get("question"):
             raise FPError(INVALID_RECORD, "result.body.question is required when outcome is needs_input")
+        if rtype == "result":
+            ids = b.get("spec_change_ids", [])
+            if not isinstance(ids, list) or not all(isinstance(i, str) and i in self.records and
+                                                    self.records[i]["type"] == "spec_change" for i in ids):
+                raise FPError(INVALID_RECORD, "result.body.spec_change_ids must list spec_change records")
+            if b.get("behavior_change") is True and not ids:
+                raise FPError(INVALID_RECORD, "a result that changes behavior must cite its spec_change_ids")
         if rtype == "release":
             notes = b["notes"]
             if not isinstance(notes, list) or not notes:
@@ -845,6 +859,10 @@ class Factory:
             if imp["scenario_id"] not in d["scenario_ids"]:
                 raise FPError(INVALID_RECORD, f"impact on {imp['scenario_id']}, which is not in scenario_ids")
         rec = self._commit_draft(d, producer)
+        if b["kind"] == "scenario_verified":  # drift finder: every acceptance check passed on the live product
+            for scn in rec["scenario_ids"]:
+                if scn in self.scenarios:
+                    self.scenarios[scn]["last_verified"] = rec["created_at"]
         if b["kind"] == "healthy":
             rel["healthy"] = rec["id"]
             self._maybe_close(b["release_id"])
@@ -1152,6 +1170,9 @@ class Factory:
                 scn = {**old, "status": "deprecated"}
             scn["version"] = max(int(scn.get("version", 1)), int(old["version"]) + 1)
             self.spec["scenarios"] = [scn if s["id"] == scn["id"] else s for s in self.spec["scenarios"]]
+        if b["action"] != "deprecate":  # last_verified is server-kept; new criteria start unverified
+            scn.pop("last_verified", None)
+            self.scn_since[scn["id"]] = time.time()
         self.scenarios[scn["id"]] = scn
         self.spec["revision"] += 1
         self._set_state(sid, "applied", f"spec revision {self.spec['revision']}", cause)
@@ -1457,8 +1478,15 @@ class Factory:
                 if rel["status"] == "failed":
                     red = True
                     reasons.append(f"failed release {rid}")
-        status = "red" if red else "amber" if amber else "green"
         scn = self.scenarios[scn_id]
+        fresh = self.policies["spec_freshness"]
+        limit_h = float(fresh["max_unverified_trains"]) * float(self.policies["release_train"]["cadence_hours"])
+        since = parse_ts(scn["last_verified"]) if scn.get("last_verified") else self.scn_since.get(scn_id, now)
+        stale = scn.get("status") == "active" and now - since > limit_h * 3600
+        if stale:
+            amber = True
+            reasons.append(f"not verified against the live product in {fresh['max_unverified_trains']} trains")
+        status = "red" if red else "amber" if amber else "green"
         last_release = next((rid for rid in reversed(list(self.releases))
                              if scn_id in self.releases[rid]["scenario_ids"]), None)
         rate, n = self._break_rate(scn_id)
@@ -1469,6 +1497,7 @@ class Factory:
                 "last_release_id": last_release,
                 "break_rate": rate, "window_releases": n,
                 "break_rate_alert": n > 0 and rate > float(self.policies["break_rate_alert"]["limit"]),
+                "last_verified": scn.get("last_verified"), "stale": stale,
                 "flags": flags, "flags_off": [f["flag_key"] for f in flags if f["state"] == "off"]}
 
     def _break_rate(self, scn_id):

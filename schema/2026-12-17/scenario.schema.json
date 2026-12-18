@@ -4,19 +4,57 @@
   "title": "Scenario",
   "description": "One user-visible behavior of the product: what the user does, what they should see, and what it costs them when it breaks. Scenarios are the spine of the factory: every other record links to at least one.",
   "type": "object",
-  "required": ["id", "title", "version", "status", "actor", "steps", "expected", "user_impact"],
+  "required": [
+    "id",
+    "title",
+    "version",
+    "status",
+    "actor",
+    "steps",
+    "expected",
+    "user_impact"
+  ],
   "properties": {
-    "id": { "$ref": "common.schema.json#/$defs/ScenarioId" },
-    "title": { "type": "string", "minLength": 1 },
-    "version": { "type": "integer", "minimum": 1, "description": "Incremented on every accepted spec change to this scenario." },
-    "status": { "type": "string", "enum": ["draft", "active", "deprecated"] },
-    "actor": { "type": "string", "description": "Who performs the scenario, e.g. 'signed-in customer'." },
-    "goal": { "type": "string" },
-    "preconditions": { "type": "array", "items": { "type": "string" } },
+    "id": {
+      "$ref": "common.schema.json#/$defs/ScenarioId"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Incremented on every accepted spec change to this scenario."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "active",
+        "deprecated"
+      ],
+      "description": "deprecated means retired: the server rejects any task, result or release that cites it."
+    },
+    "actor": {
+      "type": "string",
+      "description": "Who performs the scenario, e.g. 'signed-in customer'."
+    },
+    "goal": {
+      "type": "string"
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "steps": {
       "type": "array",
       "minItems": 1,
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "description": "What the user does, in order."
     },
     "expected": {
@@ -25,31 +63,93 @@
       "description": "Acceptance criteria: what the user is supposed to see. Validators judge work against these.",
       "items": {
         "type": "object",
-        "required": ["id", "statement"],
+        "required": [
+          "id",
+          "statement"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^AC[0-9]+$" },
-          "statement": { "type": "string", "minLength": 1 },
-          "how_to_observe": { "type": "string", "description": "Optional hint for validators: a test, a query, a page to look at." }
+          "id": {
+            "type": "string",
+            "pattern": "^AC[0-9]+$"
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "how_to_observe": {
+            "type": "string",
+            "description": "Optional hint for validators: a test, a query, a page to look at."
+          }
         },
         "additionalProperties": false
       }
     },
     "user_impact": {
       "type": "object",
-      "required": ["description", "severity_if_broken", "reach", "criticality"],
+      "required": [
+        "description",
+        "severity_if_broken",
+        "reach",
+        "criticality"
+      ],
       "properties": {
-        "description": { "type": "string" },
-        "severity_if_broken": { "$ref": "common.schema.json#/$defs/Severity" },
-        "reach": { "type": "string", "enum": ["all", "most", "some", "few"] },
-        "criticality": { "type": "integer", "minimum": 1, "maximum": 5, "description": "Business importance, 5 highest." }
+        "description": {
+          "type": "string"
+        },
+        "severity_if_broken": {
+          "$ref": "common.schema.json#/$defs/Severity"
+        },
+        "reach": {
+          "type": "string",
+          "enum": [
+            "all",
+            "most",
+            "some",
+            "few"
+          ]
+        },
+        "criticality": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Business importance, 5 highest."
+        }
       },
       "additionalProperties": false
     },
-    "risk_tags": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/RiskTag" }, "uniqueItems": true },
-    "owners": { "type": "array", "items": { "type": "string" } },
-    "tags": { "type": "array", "items": { "type": "string" } },
-    "related": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ScenarioId" } },
-    "ext": { "$ref": "common.schema.json#/$defs/Extensions" }
+    "risk_tags": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/RiskTag"
+      },
+      "uniqueItems": true
+    },
+    "owners": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/ScenarioId"
+      }
+    },
+    "ext": {
+      "$ref": "common.schema.json#/$defs/Extensions"
+    },
+    "last_verified": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When every acceptance check of this scenario last passed against the live product. Kept by the server from the drift finder's scenario_verified feedback, not by spec changes."
+    }
   },
   "additionalProperties": false
 }

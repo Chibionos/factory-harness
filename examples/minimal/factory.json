@@ -41,6 +41,9 @@
     "break_rate_alert": {
       "limit": 0.25,
       "window_releases": 8
+    },
+    "spec_freshness": {
+      "max_unverified_trains": 3
     }
   },
   "reviewers": [

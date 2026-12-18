@@ -35,7 +35,8 @@
                 "production",
                 "user_report",
                 "spec_gap",
-                "security"
+                "security",
+                "drift"
               ]
             },
             {
