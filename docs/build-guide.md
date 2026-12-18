@@ -42,6 +42,7 @@ This guide says what to build, in what order, and how to know each step is done.
 | 20 | Escalation and `decided_by_tier` on gate events | `event.schema.json` | `decisions/16-*` |
 | 21 | `gates[].decider`, `decision_points[]` | `decider-policy.schema.json` | [rfc-decision-models.md §5](rfc-decision-models.md#5-configuration) |
 | 22 | Reserved `SCN-FACTORY-DECIDE-*` scenarios | prose | — |
+| 23 | Finder scoring on the bench | `bench-case.schema.json` (`detection`), `scorecard.schema.json` (`finder_bench`) | [`examples/bench/`](../examples/bench/) |
 
 ## Build order
 

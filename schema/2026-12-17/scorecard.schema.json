@@ -252,6 +252,180 @@
         "additionalProperties": false
       }
     },
+    "finder_bench": {
+      "type": "array",
+      "description": "Per finder: detection-mode bench results (measuring RFC 4.10, change 23).",
+      "items": {
+        "type": "object",
+        "required": [
+          "finder",
+          "bench_id",
+          "bench_revision",
+          "cases",
+          "catch_rate"
+        ],
+        "properties": {
+          "finder": {
+            "type": "string",
+            "description": "The finder's name and version, e.g. pr-review-finder@2.1.0."
+          },
+          "kind": {
+            "type": "string",
+            "description": "The finder's kind, e.g. code or exploratory."
+          },
+          "output": {
+            "type": "string",
+            "enum": [
+              "findings",
+              "plan"
+            ],
+            "description": "plan: a planning finder that writes test scenarios instead of findings."
+          },
+          "bench_id": {
+            "type": "string"
+          },
+          "bench_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "severity_threshold": {
+            "$ref": "common.schema.json#/$defs/Severity"
+          },
+          "cases": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "case_id",
+                "score"
+              ],
+              "properties": {
+                "case_id": {
+                  "type": "string",
+                  "pattern": "^BENCH-[A-Z0-9-]+$"
+                },
+                "score": {
+                  "type": "string",
+                  "enum": [
+                    "caught",
+                    "partial",
+                    "missed",
+                    "tainted"
+                  ]
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The finding or planned scenario that earned the score, quoted as written."
+                },
+                "severity": {
+                  "$ref": "common.schema.json#/$defs/Severity",
+                  "description": "Severity of the quoted finding."
+                },
+                "runs_without_setup": {
+                  "type": "boolean",
+                  "description": "For a planning finder: the scenario runs in the target environment without special setup."
+                },
+                "leaks": {
+                  "type": "array",
+                  "description": "Commits, pull requests, tickets or records dated after the merge that the finder cited.",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false,
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "score": {
+                        "enum": [
+                          "caught",
+                          "partial"
+                        ]
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "quote"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "score": {
+                        "const": "tainted"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "leaks"
+                    ],
+                    "properties": {
+                      "leaks": {
+                        "minItems": 1
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "catch_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Share of cases scored caught. Tainted cases count as not caught."
+          },
+          "partial_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "noise": {
+            "type": "object",
+            "description": "The finder's other findings at or above the threshold, by grade.",
+            "required": [
+              "real",
+              "debatable",
+              "false"
+            ],
+            "properties": {
+              "real": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "debatable": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "false": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "false_finding_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "false over all findings at or above the threshold."
+          },
+          "cost_per_case_usd": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Mean of the finder's usage.cost_usd per case."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
     "hill_climbing": {
       "type": "object",
       "properties": {

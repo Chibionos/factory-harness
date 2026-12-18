@@ -10,7 +10,7 @@
 
 A factory that cannot measure itself cannot get better on purpose. This document defines how a factory measures itself from its own ledger, and how it uses those measures to improve its own roles one change at a time. It adds one role, the **observer**, a catalog of metrics with exact definitions and defaults, a **bench** of known bugs to test changes against, and a **hill-climbing loop** in which every proposed change to the factory is benchmarked, gated by a person and shipped behind a flag like any other change.
 
-Most of the catalog is computed from records and events the protocol already writes. Sixteen small protocol additions, listed in [Protocol changes](#7-protocol-changes), cover the rest.
+Most of the catalog is computed from records and events the protocol already writes. Seventeen small protocol additions, listed in [Protocol changes](#7-protocol-changes), cover the rest.
 
 The key words MUST, SHOULD and MAY are used as in [RFC.md](../RFC.md#1-conventions).
 
@@ -210,7 +210,7 @@ The bench is the factory's test track: a fixed set of real repositories with pla
 2. **Mine real bugs.** Find merged bug-fix commits that changed tests. Check out the parent commit, apply only the test change, and keep the case if at least one test fails before the fix and passes after it (the SWE-bench method, [SWE-bench](https://ar5iv.labs.arxiv.org/html/2310.06770)). The factory's own ledger is a good source: a released fix task whose finding names its `introduced_by` change gives the fix, the scenario, the seed finding and the commit with the fault. Use only findings with a full `commit` and its `repository`, prefer those whose `method` is `bisect` or `blame`, and prove the case as in step 7 whatever the method.
 3. **Add synthetic bugs where history is thin.** Revert a merged change, or inject a fault by changing an operator or removing a condition, and keep only faults that break at least one passing test ([SWE-smith](https://arxiv.org/html/2504.21798v1)).
 4. **Write the scenario.** Make sure the spec has a scenario and acceptance criterion for the broken behavior; write one if not.
-5. **Seed the finding.** Write the finding a finder would raise, or leave it out so the bench also tests the finders.
+5. **Seed the finding.** Write the finding a finder would raise, or leave it out so the bench also tests the finders. To score finders before the fault ships, name the change that introduced it ([4.10](#410-scoring-finders-on-the-bench)).
 6. **Add the trap cases** from the case mix.
 7. **Prove each case.** The reference fix MUST pass every hidden check, and the unfixed repository MUST fail the fail-to-pass checks. Drop any case that doesn't.
 8. **Freeze it.** Pin commits and container images, and give the bench a revision. Models and prompts are not pinned: they are what is being tested.
@@ -336,6 +336,39 @@ The observer proposes; it never approves its own proposals.
 | New configuration live | `event` kind `config_revised` with the new revision |
 | Live check | `feedback` comparing live metrics before and after |
 
+### 4.10 Scoring finders on the bench
+
+The score in 4.1 asks whether a factory configuration solves a case end to end. It doesn't ask whether a finder would have flagged the fault before it shipped. A code reviewer or an exploratory finder that plans test scenarios is scored in **detection mode**.
+
+A bench case MAY carry a `detection` object. It names the change that introduced the fault, at merge time: the repository, the merge commit, the pull request if there was one, and `merged_at`. It also says what a finding must name to count (`expected_catch`: the location and the mechanism of the root cause) and MAY set a `severity_threshold`. Without one, the bench's threshold applies. An example is [BENCH-CHECKOUT-DOUBLE-PAY](../examples/bench/BENCH-CHECKOUT-DOUBLE-PAY.yaml).
+
+**Blind run.** The bench runs the finder on the introducing change as it was at merge.
+
+- The finder MUST see only the change's diff, its description, its linked ticket and the code at the merge commit.
+- The finder MUST NOT see the fix, the bug report, review comments, `expected_catch`, or anything dated after `merged_at`.
+- The bench evaluator MUST run a **leak check** on the finder's output. A citation of any commit, pull request, ticket or record dated after the merge marks the result `tainted`. A tainted catch doesn't count.
+
+**Score per case.**
+
+| Score | Means |
+| --- | --- |
+| `caught` | A finding at or above the threshold names the root cause: the same place and the same mechanism. |
+| `partial` | The right place or the right symptom with a wrong or vague mechanism, or the right finding below the threshold. |
+| `missed` | Nothing matches. |
+| `tainted` | The leak check failed. Counts as not caught. |
+
+A `caught` or `partial` score MUST quote the finding that earned it. A planning finder writes test scenarios instead of findings. For it, `caught` means a planned scenario, run as written, would fail visibly. The score MAY also record whether that scenario runs in the target environment without special setup (`runs_without_setup`).
+
+**Noise.** A finder that flags everything catches everything. The evaluator grades the finder's other findings at or above the threshold as `real`, `debatable` or `false`. The scorecard reports, per finder, the catch rate, the partial rate, the noise counts, the false-finding rate and the cost per case from `usage`, so catch rate is always read next to false findings and cost.
+
+**Limiting hindsight.** The judge knows the fault, so it can read a match into a vague finding. To limit that:
+
+- Quote the finding. A score without a quote is `missed`.
+- Match the exact mechanism, not the area. "Pay may have a race" is `partial`. "A second press sends a new idempotency key, so the provider captures twice" is `caught`.
+- Count vague hits only as `partial`. When unsure between two scores, take the lower one.
+
+When the knob in 4.5 is a finder's prompt, model or tools, the candidate is compared on catch rate, and false-finding rate and cost per case act as guardrails.
+
 ## 5. Scorecard format
 
 The scorecard is JSON with a rendered HTML page. Minimum fields:
@@ -379,7 +412,7 @@ Thresholds are acceptance criteria of factory scenarios, so the architect owns t
 
 ## 7. Protocol changes
 
-Schemas for all sixteen are written in [`schema/2026-12-17/`](../schema/2026-12-17/); the build order and an acceptance check for each are in [build-guide.md](build-guide.md). Changes 17 to 22, for decision models, are in [rfc-decision-models.md](rfc-decision-models.md#9-protocol-changes).
+Schemas for all seventeen are written in [`schema/2026-12-17/`](../schema/2026-12-17/); the build order and an acceptance check for each are in [build-guide.md](build-guide.md). Changes 17 to 22, for decision models, are in [rfc-decision-models.md](rfc-decision-models.md#9-protocol-changes).
 
 | # | Change | Why |
 | --- | --- | --- |
@@ -399,6 +432,7 @@ Schemas for all sixteen are written in [`schema/2026-12-17/`](../schema/2026-12-
 | 14 | New schema `bench-case.schema.json`. | A shared bench format. |
 | 15 | New role `observer` with the grants in section 2. RFC section 8 says new roles need a protocol change. | The observer. |
 | 16 | `event` kind `config_revised` with the configuration revision, commit, parent revision, knob and task. | Configuration as code; undo and attribution. |
+| 23 | Optional `detection` on bench cases and `finder_bench` on the scorecard. | Scoring finders and reviewers, not only fixes (4.10). |
 
 ## 8. Open questions
 
