@@ -40,6 +40,15 @@
                 "minimum": 0,
                 "maximum": 1
               },
+              "evidence_level": {
+                "enum": [
+                  "reproduced",
+                  "observed",
+                  "consistent",
+                  "code_only"
+                ],
+                "description": "How strong the proof is. The host copies it to the finding."
+              },
               "scenario_ids": {
                 "type": "array",
                 "items": {
@@ -380,7 +389,7 @@
       "properties": {
         "kind": {
           "type": "string",
-          "description": "reproduction, log, trace, test_output, metric, diff, static_analysis, user_report, note, or namespaced."
+          "description": "reproduction, control, log, trace, test_output, metric, diff, static_analysis, user_report, note, or namespaced."
         },
         "summary": {
           "type": "string"
@@ -390,6 +399,13 @@
           "items": {
             "type": "string"
           }
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/ExternalRef"
+          },
+          "description": "Where to check it, such as the run's build, log or trace. A reproduced problem needs refs on its reproduction and control items."
         }
       }
     },

@@ -87,6 +87,11 @@ CLAIM_MOVES = {"execute": ("ready", "executing"), "validate": ("submitted", "val
                "release": ("releasable", "releasing")}
 SEVERITIES = ("critical", "major", "minor", "trivial")
 SEV_RANK = {"trivial": 1, "minor": 2, "major": 3, "critical": 4}
+EVIDENCE_LEVELS = ("reproduced", "observed", "consistent", "code_only")  # strongest first
+EVIDENCE_RANK = {"code_only": 1, "consistent": 2, "observed": 3, "reproduced": 4}
+# The gate match rules this server implements. A gate naming any other rule is refused at startup:
+# ignoring a rule would apply a different policy from the one configured.
+GATE_WHEN_RULES = ("risk_tags_any", "kinds_any", "severity_at_least", "scenario_ids", "evidence_level_below")
 SEV_W = {"critical": 8, "major": 4, "minor": 2, "trivial": 1}
 REACH_W = {"all": 4, "most": 3, "some": 2, "few": 1}
 LINK_RELS = {"derived_from", "duplicate_of", "addresses", "produced_by", "validates", "gates",
@@ -155,7 +160,7 @@ BODY_REQUIRED = {
     "spec_change": ["action", "scenario", "reason", "base_revision"],
 }
 BODY_OPTIONAL = {
-    "finding": ["environment", "criterion_ids", "occurrences"],
+    "finding": ["environment", "criterion_ids", "occurrences", "evidence_level"],
     "triage_decision": ["task_id", "duplicate_of", "defer_until", "priority"],
     "task": ["definition_of_done", "risk_tags", "constraints", "refs"],
     "result": ["artifacts", "claims", "question", "behavior_change", "spec_change_ids"],
@@ -168,6 +173,7 @@ BODY_OPTIONAL = {
 }
 BODY_ENUMS = {
     ("finding", "severity"): SEVERITIES,
+    ("finding", "evidence_level"): EVIDENCE_LEVELS,
     ("triage_decision", "outcome"): ("accepted", "attached", "duplicate", "rejected", "deferred", "unmapped"),
     ("result", "outcome"): ("submitted", "cannot_complete", "needs_input"),
     ("validation", "verdict"): ("pass", "fail", "inconclusive"),
@@ -311,6 +317,13 @@ class Factory:
         for g in config.get("gates", []):
             g = {"kind": "human", "when": {}, "reviewers": [], "quorum": 1, "timeout_hours": None,
                  "on_timeout": "hold", "on_reject": "cancel", **g}
+            unknown = sorted(set(g["when"] or {}) - set(GATE_WHEN_RULES))
+            if unknown:
+                raise ValueError(f"gate {g['id']}: this server does not implement the when rules {unknown}; "
+                                 f"it implements {list(GATE_WHEN_RULES)}")
+            level = (g["when"] or {}).get("evidence_level_below")
+            if level is not None and level not in EVIDENCE_LEVELS:
+                raise ValueError(f"gate {g['id']}: evidence_level_below must be one of {list(EVIDENCE_LEVELS)}")
             self.gates.append(g)
         for principal in demo_reviewers:  # --demo-reviewer: demo only, logged loudly
             self.reviewers[principal] = {"principal": principal,
@@ -444,6 +457,7 @@ class Factory:
                 "record_types": list(RECORD_TYPES),
                 "handoffs": list(HANDOFFS),
                 "gates": [{"id": g["id"], "handoff": g["handoff"], "kind": g["kind"]} for g in self.gates],
+                "gate_when_rules": list(GATE_WHEN_RULES),
                 "spec": {"revision": self.spec["revision"]},
                 "policies": {k: self.policies[k] for k in PUBLIC_POLICIES},
             },
@@ -621,6 +635,11 @@ class Factory:
             if not isinstance(b["evidence"], list) or not b["evidence"] or \
                     not all(isinstance(e, dict) and e.get("kind") and e.get("summary") for e in b["evidence"]):
                 raise FPError(INVALID_RECORD, "finding.body.evidence needs at least one {kind, summary}")
+            if b.get("evidence_level") == "reproduced":
+                for kind in ("reproduction", "control"):
+                    if not any(e.get("kind") == kind and e.get("refs") for e in b["evidence"]):
+                        raise FPError(INVALID_RECORD, f"a reproduced finding needs a {kind} evidence item "
+                                                      "with refs to the run")
             if len(str(b["fingerprint"])) < 8:
                 raise FPError(INVALID_RECORD, "finding.body.fingerprint must be at least 8 characters")
         if rtype == "task":
@@ -1080,7 +1099,9 @@ class Factory:
             kind = b["action"]
         if rec["type"] == "flag_change":  # a gate's kinds_any matches the flag action, e.g. [enable, set_rollout]
             kind = b["action"]
-        return {"scenario_ids": scn, "risk_tags": tags, "kind": kind, "severity": sev}
+        level = b.get("evidence_level") if rec["type"] == "finding" else None
+        return {"scenario_ids": scn, "risk_tags": tags, "kind": kind, "severity": sev, "type": rec["type"],
+                "evidence_level": level}
 
     def _gate_matches(self, gate, sid):
         w, f = gate.get("when") or {}, self._facts(sid)
@@ -1091,6 +1112,10 @@ class Factory:
         if w.get("severity_at_least") and SEV_RANK.get(f["severity"], 0) < SEV_RANK[w["severity_at_least"]]:
             return False
         if w.get("scenario_ids") and not set(f["scenario_ids"]) & set(w["scenario_ids"]):
+            return False
+        # evidence_level_below matches only findings; a finding without a level counts as below every level.
+        if w.get("evidence_level_below") and (f["type"] != "finding" or EVIDENCE_RANK.get(f["evidence_level"], 0)
+                                              >= EVIDENCE_RANK[w["evidence_level_below"]]):
             return False
         return True
 

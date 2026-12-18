@@ -32,7 +32,7 @@ gates:
     kind: human                    # human | automated
     when:
       risk_tags_any: [payments, privacy, security, auth, data_loss]
-      # also: kinds_any, severity_at_least, scenario_ids
+      # also: kinds_any, severity_at_least, scenario_ids, evidence_level_below
     reviewers: [release-manager@example.com]
     quorum: 1                      # approvals needed
     timeout_hours: 24
@@ -45,13 +45,27 @@ gates:
 | `id` | Name of the gate. Appears in every request and decision. |
 | `handoff` | Where it sits. |
 | `kind` | `human`: a person decides. `automated`: a gate component decides by its own checks. |
-| `when` | Match rules, all of which must hold. `risk_tags_any` matches the risk tags of the subject's scenarios (and a task's own tags). `kinds_any` matches a finding's or task's kind, or a flag change's action. `severity_at_least` matches a finding's severity. `scenario_ids` matches listed scenarios. An empty `when` matches everything at that handoff. |
+| `when` | Match rules, all of which must hold. `risk_tags_any` matches the risk tags of the subject's scenarios (and a task's own tags). `kinds_any` matches a finding's or task's kind, or a flag change's action. `severity_at_least` matches a finding's severity. `scenario_ids` matches listed scenarios. `evidence_level_below` matches a finding whose [evidence level](../finders/README.md#evidence-levels) is weaker than the one named, or that has none. It never matches other subjects. An empty `when` matches everything at that handoff. |
 | `reviewers` | For human gates, who may decide. |
 | `quorum` | How many approvals are needed. |
 | `timeout_hours`, `on_timeout` | What happens when nobody decides in time: keep holding, or reject. |
 | `on_reject` | `cancel` the subject, or `return` it for changes. |
 
 When several gates match one move, the subject MUST pass all of them.
+
+A server MUST refuse to start with a gate whose `when` names a rule it does not implement, or a value it does not know (such as an unknown evidence level). Ignoring a rule would apply a different policy from the one configured. A server lists the rules it implements in `server_capabilities.gate_when_rules` ([server](../server/README.md#the-capability-handshake)). A server built before this rule existed may ignore `when` keys it doesn't know, so a deployment that relies on a newer rule, such as `evidence_level_below`, SHOULD check that every server it runs lists that rule before turning the policy on.
+
+A factory can use `evidence_level_below` at `intake` to ask for stronger proof. This gate holds `code_only` findings, and findings with no level, for a person:
+
+```yaml
+  - id: human-intake-code-only
+    handoff: intake
+    kind: human
+    when: { evidence_level_below: consistent }
+    reviewers: [release-manager@example.com]
+```
+
+With `when: { severity_at_least: major, evidence_level_below: reproduced }` instead, a major or critical finding waits for a person unless it was reproduced. A person can approve it or reject it.
 
 ## Read the example policy
 
