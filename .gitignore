@@ -21,3 +21,6 @@ build/
 
 # Logs
 *.log
+
+# Factories made by `factory init` (config, ledger, work dirs)
+factories/
