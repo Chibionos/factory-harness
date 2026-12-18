@@ -92,7 +92,8 @@
         "executor",
         "validator",
         "gate",
-        "finisher"
+        "finisher",
+        "observer"
       ]
     },
     "Handoff": {
