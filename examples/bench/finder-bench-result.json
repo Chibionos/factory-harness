@@ -1,0 +1,55 @@
+{
+  "_comment": "One finder_bench entry of a scorecard (scorecard.schema.json, measuring RFC 4.10). Synthetic. tools/validate.py checks it.",
+  "finder_bench": [
+    {
+      "finder": "pr-review-finder@2.1.0",
+      "kind": "code",
+      "output": "findings",
+      "bench_id": "shop",
+      "bench_revision": 3,
+      "case_set": {
+        "digest": "sha256:b7e2d4f19c06a3858e1f2d7c4b90a6e53d1c8f27e4a09b6d5c3f18e2a7b4d960",
+        "case_count": 4
+      },
+      "severity_threshold": "major",
+      "cases": [
+        {
+          "case_id": "BENCH-CHECKOUT-DOUBLE-PAY",
+          "score": "caught",
+          "severity": "major",
+          "quote": "submit_payment() now builds a new idempotency key per request, so a second press of Pay before the first returns can capture twice."
+        },
+        {
+          "case_id": "BENCH-CART-STALE-PRICE",
+          "score": "partial",
+          "severity": "major",
+          "quote": "The cart total may be computed before the price refresh finishes."
+        },
+        {
+          "case_id": "BENCH-SEARCH-EMPTY-QUERY",
+          "score": "missed"
+        },
+        {
+          "case_id": "BENCH-REFUND-ROUNDING",
+          "score": "tainted",
+          "taint": [
+            "cited_after_merge"
+          ],
+          "leaks": [
+            "PR #455 Fix refund rounding"
+          ]
+        }
+      ],
+      "catch_rate": 0.25,
+      "partial_rate": 0.25,
+      "tainted": 1,
+      "noise": {
+        "real": 2,
+        "debatable": 1,
+        "false": 3
+      },
+      "false_finding_rate": 0.38,
+      "cost_per_case_usd": 0.8
+    }
+  ]
+}

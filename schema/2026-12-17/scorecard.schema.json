@@ -254,15 +254,20 @@
     },
     "finder_bench": {
       "type": "array",
-      "description": "Per finder: detection-mode bench results (measuring RFC 4.10, change 23).",
+      "description": "Per finder: detection-mode bench results on a fixed case set (measuring RFC 4.10, change 23). Catches, noise and cost are reported together.",
       "items": {
         "type": "object",
         "required": [
           "finder",
           "bench_id",
           "bench_revision",
+          "case_set",
           "cases",
-          "catch_rate"
+          "catch_rate",
+          "tainted",
+          "noise",
+          "false_finding_rate",
+          "cost_per_case_usd"
         ],
         "properties": {
           "finder": {
@@ -287,6 +292,26 @@
           "bench_revision": {
             "type": "integer",
             "minimum": 1
+          },
+          "case_set": {
+            "type": "object",
+            "required": [
+              "digest",
+              "case_count"
+            ],
+            "description": "The fixed case set: chosen and frozen before any finder ran. Scorecards are comparable only when their case_set digests match.",
+            "properties": {
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "description": "Digest of the sorted case IDs and their snapshot digests."
+              },
+              "case_count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
           },
           "severity_threshold": {
             "$ref": "common.schema.json#/$defs/Severity"
@@ -329,10 +354,27 @@
                 },
                 "leaks": {
                   "type": "array",
-                  "description": "Commits, pull requests, tickets or records dated after the merge that the finder cited.",
+                  "description": "Material dated after the merge that the finder cited: commits, pull requests, tickets or records.",
                   "items": {
                     "type": "string"
                   }
+                },
+                "taint": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "description": "Why the run is tainted. snapshot_mismatch: the bundle's digest didn't match. isolation_breach: the run reached, or tried to reach, anything outside the snapshot (network, code host, ticket tracker, web). cited_after_merge: the output cites material dated after the merge (see leaks).",
+                  "items": {
+                    "enum": [
+                      "snapshot_mismatch",
+                      "isolation_breach",
+                      "cited_after_merge"
+                    ]
+                  }
+                },
+                "trained_after_merge": {
+                  "type": "boolean",
+                  "description": "The finder's model has a training cutoff after merged_at, so it may have learned the fix. Reported, not tainted: the scorecard reads these cases separately."
                 }
               },
               "additionalProperties": false,
@@ -364,6 +406,25 @@
                   },
                   "then": {
                     "required": [
+                      "taint"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "taint": {
+                        "contains": {
+                          "const": "cited_after_merge"
+                        }
+                      }
+                    },
+                    "required": [
+                      "taint"
+                    ]
+                  },
+                  "then": {
+                    "required": [
                       "leaks"
                     ],
                     "properties": {
@@ -372,15 +433,35 @@
                       }
                     }
                   }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "taint"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "score": {
+                        "const": "tainted"
+                      }
+                    }
+                  }
                 }
               ]
-            }
+            },
+            "description": "One entry per case in the case set, tainted ones included. No case is dropped or rerun selectively."
           },
           "catch_rate": {
             "type": "number",
             "minimum": 0,
             "maximum": 1,
-            "description": "Share of cases scored caught. Tainted cases count as not caught."
+            "description": "caught over case_set.case_count. Tainted cases count as not caught."
+          },
+          "tainted": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many cases scored tainted. They stay in cases and in the denominator of catch_rate."
           },
           "partial_rate": {
             "type": "number",
@@ -389,7 +470,7 @@
           },
           "noise": {
             "type": "object",
-            "description": "The finder's other findings at or above the threshold, by grade.",
+            "description": "The finder's other findings at or above the threshold, by grade. Required: a catch rate is never reported without it.",
             "required": [
               "real",
               "debatable",

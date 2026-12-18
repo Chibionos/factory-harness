@@ -13,11 +13,14 @@ detection:
       - kind: pull_request
         uri: https://git.example.com/shop/checkout/pull/412
         label: "PR #412 Cart refactor"
-    commit: 9b41e07
+    commit: 9b41e07c3d5a8f21e6b04d97a1c83f52e0d6b4a8
+    repository: https://git.example.com/shop/checkout
     method: blame
     note: The lines the fix changed in submit_payment() were last changed by 9b41e07.
   merged_at: "2026-12-10T15:42:00Z"
-  at_merge:
+  at_merge:   # the frozen snapshot: the run gets this bundle and nothing else
+    digest: sha256:4f6c1e0b9a27d385c2e1f08b7d4a69e3c50b2f18a7d6e94c31b0f5a28e7d6c41
+    code: snapshots/double-pay/code   # the tree at the merge commit, no later history
     diff: changes/double-pay.diff
     description: changes/double-pay.md
     ticket: changes/double-pay-ticket.md

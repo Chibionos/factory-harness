@@ -129,15 +129,16 @@
     },
     "detection": {
       "type": "object",
-      "description": "Detection mode (measuring RFC 4.10, change 23): the change that introduced the fault, so a finder can be run blind on it, and the catch it should make.",
+      "description": "Detection mode (measuring RFC 4.10, change 23): the change that introduced the fault, a frozen snapshot of what a finder could see at merge, and the catch it should make. Optional: a finder doesn't need detection mode to join a factory.",
       "required": [
         "introduced_by",
         "merged_at",
+        "at_merge",
         "expected_catch"
       ],
       "properties": {
         "introduced_by": {
-          "description": "The introducing change, in the same shape a finding uses (common.schema.json#/$defs/IntroducedBy). A bench case MUST give its commit: the finder sees the code at that commit.",
+          "description": "The introducing change, in the same shape a finding uses (common.schema.json#/$defs/IntroducedBy). A bench case MUST give its full commit and repository: the snapshot is built from that commit.",
           "allOf": [
             {
               "$ref": "common.schema.json#/$defs/IntroducedBy"
@@ -151,16 +152,26 @@
         },
         "merged_at": {
           "$ref": "common.schema.json#/$defs/Timestamp",
-          "description": "Anything dated after this is hidden from the finder and taints a catch if cited."
+          "description": "When the change merged. The snapshot holds nothing dated after this."
         },
         "at_merge": {
           "type": "object",
-          "description": "What the finder may read, as it was at merge. Paths are relative to the bench.",
+          "description": "The frozen snapshot: everything the finder may read, as it was at merge, built once when the case is built. The run gets this bundle and nothing else. Paths are relative to the bench.",
           "properties": {
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "description": "Digest of the whole bundle (code, diff, description, ticket). The runner checks it before a run; a mismatch taints the run."
+            },
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Path of the code tree at the merge commit, with no history after it: no later commits, branches or tags."
+            },
             "repo_url": {
               "type": "string",
               "minLength": 1,
-              "description": "Defaults to repo.url."
+              "description": "Defaults to repo.url. For the record only: the run has no access to it."
             },
             "diff": {
               "type": "string",
@@ -168,14 +179,19 @@
             },
             "description": {
               "type": "string",
-              "description": "Path of the change's description as it was at merge."
+              "description": "Path of the change's description as it was at merge, from its edit history. Leave it out if the history can't show that version."
             },
             "ticket": {
               "type": "string",
-              "description": "Path of the linked ticket as it was at merge."
+              "description": "Path of the linked ticket as it was at merge, from its edit history: comments and edits after merged_at removed. Leave it out if the history can't show that version."
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "required": [
+            "digest",
+            "code",
+            "diff"
+          ]
         },
         "expected_catch": {
           "type": "object",
