@@ -90,6 +90,9 @@
           "type": "integer",
           "minimum": 1,
           "default": 1
+        },
+        "introduced_by": {
+          "$ref": "common.schema.json#/$defs/IntroducedBy"
         }
       },
       "additionalProperties": false

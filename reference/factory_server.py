@@ -48,8 +48,10 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 if __package__:
+    from .provenance import FULL_COMMIT, self_consistency_problem
     from .validation import validation_problem
 else:
+    from provenance import FULL_COMMIT, self_consistency_problem
     from validation import validation_problem
 
 PROTOCOL_VERSION = "2026-12-17"
@@ -155,7 +157,7 @@ BODY_REQUIRED = {
     "spec_change": ["action", "scenario", "reason", "base_revision"],
 }
 BODY_OPTIONAL = {
-    "finding": ["environment", "criterion_ids", "occurrences"],
+    "finding": ["environment", "criterion_ids", "occurrences", "introduced_by"],
     "triage_decision": ["task_id", "duplicate_of", "defer_until", "priority"],
     "task": ["definition_of_done", "risk_tags", "constraints", "refs"],
     "result": ["artifacts", "claims", "question", "behavior_change", "spec_change_ids"],
@@ -615,6 +617,15 @@ class Factory:
             self._check_criterion(cid)
             if cid.split("#")[0] not in d["scenario_ids"]:
                 raise FPError(INVALID_RECORD, f"criterion {cid} is outside the record's scenario_ids")
+        if rtype == "finding" and "introduced_by" in b:
+            ib = b["introduced_by"]
+            if not isinstance(ib, dict) or not ib.get("refs") or not ib.get("method"):
+                raise FPError(INVALID_RECORD, "finding.body.introduced_by needs refs and a method")
+            if "commit" in ib and (not FULL_COMMIT.match(str(ib["commit"])) or not ib.get("repository")):
+                raise FPError(INVALID_RECORD, "introduced_by.commit must be a full commit ID with its repository")
+            problem = self_consistency_problem(ib)
+            if problem:
+                raise FPError(INVALID_RECORD, f"introduced_by: {problem}")
         if rtype == "finding":
             if not (isinstance(b["confidence"], (int, float)) and 0 <= b["confidence"] <= 1):
                 raise FPError(INVALID_RECORD, "finding.body.confidence must be within 0..1")

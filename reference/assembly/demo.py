@@ -73,7 +73,8 @@ class Demo:
                     "summary": problem.get("summary", problem["title"]), "severity": problem["severity"],
                     "confidence": problem.get("confidence", 1), "observed_at": iso(),
                     "fingerprint": hashlib.sha256(key.encode()).hexdigest(),
-                    "criterion_ids": problem.get("criterion_ids", []), "evidence": problem["evidence"]})
+                    "criterion_ids": problem.get("criterion_ids", []), "evidence": problem["evidence"],
+                    **({"introduced_by": problem["introduced_by"]} if "introduced_by" in problem else {})})
 
     def claim(self, role, stage):
         client = self.client(role)

@@ -56,6 +56,10 @@
                 "type": "string",
                 "description": "Stable text for de-duplication; the host fingerprints it."
               },
+              "introduced_by": {
+                "$ref": "common.schema.json#/$defs/IntroducedBy",
+                "description": "The change that introduced the problem, when the finder can tell. The host copies it to the finding."
+              },
               "evidence": {
                 "type": "array",
                 "minItems": 1,

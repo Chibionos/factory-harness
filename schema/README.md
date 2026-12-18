@@ -74,7 +74,7 @@ Scenario IDs are chosen by people and MUST NOT change once a scenario is active;
 | `spec_change` | `spc_` | [spec-change](2026-12-17/spec-change.schema.json) | architect |
 | `event` | `evt_` | [event](2026-12-17/event.schema.json) | server only |
 
-Also: [scenario](2026-12-17/scenario.schema.json), [spec-document](2026-12-17/spec-document.schema.json) and the shared [common](2026-12-17/common.schema.json) definitions (severity, risk tags, evidence, external references, handoffs).
+Also: [scenario](2026-12-17/scenario.schema.json), [spec-document](2026-12-17/spec-document.schema.json) and the shared [common](2026-12-17/common.schema.json) definitions (severity, risk tags, evidence, external references, the change that introduced a problem, handoffs).
 
 ## Linking
 
@@ -98,6 +98,8 @@ To trace a release, start with its `derived_from` links and follow each validati
 | any | `duplicate_of`, `supersedes` | an earlier record |
 
 New link relations MAY be added under a namespace, e.g. `example.com/blocks`.
+
+Links point only at records, scenarios and criteria. A finding names the commit or pull request that introduced its problem in `body.introduced_by` instead, because that change lives on the code host, not in the ledger. See [finders](../finders/README.md#the-change-that-introduced-it).
 
 ## Untrusted content
 
