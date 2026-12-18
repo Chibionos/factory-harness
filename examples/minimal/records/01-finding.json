@@ -39,6 +39,23 @@
         "untrusted": true
       }
     ],
-    "occurrences": 37
+    "occurrences": 37,
+    "introduced_by": {
+      "refs": [
+        {
+          "kind": "pull_request",
+          "uri": "https://git.example.com/shop/checkout/pull/4120",
+          "label": "PR #4120 Cart refactor"
+        },
+        {
+          "kind": "commit",
+          "uri": "https://git.example.com/shop/checkout/commit/9c4e1d7",
+          "label": "9c4e1d7"
+        }
+      ],
+      "commit": "9c4e1d7",
+      "method": "inferred",
+      "note": "No double captures in the 30 days before the release that shipped PR #4120; the first comes 40 minutes after it."
+    }
   }
 }

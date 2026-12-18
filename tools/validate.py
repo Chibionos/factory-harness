@@ -275,6 +275,8 @@ NEGATIVE = [  # (what must be rejected, sample type, mutation)
     ("accepted triage decision without task_id", "triage_decision", _set(["body", "task_id"], _DELETE)),
     ("needs_input result without a question", "result", _set(["body", "outcome"], "needs_input")),
     ("event id with a rel_ prefix", "event", _set(["id"], "rel_01MA4QH6W4QA6VEN3PAGY7DNQ0")),
+    ("introduced_by pointing at a dashboard", "finding", _set(["body", "introduced_by", "refs", 0, "kind"], "dashboard")),
+    ("introduced_by without a method", "finding", _set(["body", "introduced_by", "method"], _DELETE)),
 ]
 POSITIVE = [  # (what must be accepted, sample type, mutation)
     ("factory-scope event with empty scenario_ids", "event",

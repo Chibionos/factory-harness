@@ -224,6 +224,72 @@
       },
       "additionalProperties": false
     },
+    "IntroducedBy": {
+      "type": "object",
+      "required": [
+        "refs",
+        "method"
+      ],
+      "description": "The change that introduced the problem a finding reports: the first change after which the problem appears. See finders/README.md.",
+      "properties": {
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "description": "One change: its commit, the pull request that merged it, or both.",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/ExternalRef"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "commit",
+                          "pull_request"
+                        ]
+                      },
+                      {
+                        "pattern": "^[a-z0-9.-]+/[a-z0-9_-]+$"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$",
+          "description": "The commit ID, so a bench builder or a blame can use it without parsing a code-host URI."
+        },
+        "method": {
+          "type": "string",
+          "description": "How the finder determined the change. bisect: a check that reproduces the problem fails from this change on and passes on its parent. blame: the lines at fault, or the lines a known fix changes, were last changed by this change. stated: the change's author or owner said so. inferred: reasoned from timing, the diff or the release where the problem first appeared, without a check.",
+          "anyOf": [
+            {
+              "enum": [
+                "bisect",
+                "blame",
+                "stated",
+                "inferred"
+              ]
+            },
+            {
+              "pattern": "^[a-z0-9.-]+/[a-z0-9_-]+$"
+            }
+          ]
+        },
+        "note": {
+          "type": "string",
+          "description": "How it was determined, in a sentence a person can check."
+        }
+      },
+      "additionalProperties": false
+    },
     "Evidence": {
       "type": "object",
       "required": [

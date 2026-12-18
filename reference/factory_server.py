@@ -155,7 +155,7 @@ BODY_REQUIRED = {
     "spec_change": ["action", "scenario", "reason", "base_revision"],
 }
 BODY_OPTIONAL = {
-    "finding": ["environment", "criterion_ids", "occurrences"],
+    "finding": ["environment", "criterion_ids", "occurrences", "introduced_by"],
     "triage_decision": ["task_id", "duplicate_of", "defer_until", "priority"],
     "task": ["definition_of_done", "risk_tags", "constraints", "refs"],
     "result": ["artifacts", "claims", "question", "behavior_change", "spec_change_ids"],
