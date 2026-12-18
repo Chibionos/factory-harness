@@ -1,0 +1,169 @@
+{
+  "contract": "factory-plugin/1",
+  "fp": "2026-12-17",
+  "kind": "finder",
+  "component": "alt-text",
+  "plugin": {
+    "name": "missing-alt-text",
+    "settings": {
+      "glob": "**/*.html",
+      "severity": "minor"
+    }
+  },
+  "spec": {
+    "fp": "2026-12-17",
+    "product": "Example Shop",
+    "revision": 1,
+    "scenarios": [
+      {
+        "id": "SCN-CHECKOUT-PAY-CARD",
+        "title": "Pay for an order by card",
+        "version": 1,
+        "status": "active",
+        "actor": "signed-in customer",
+        "goal": "Buy what is in the cart with a saved or new card.",
+        "preconditions": [
+          "The cart holds at least one in-stock item.",
+          "The customer has a delivery address."
+        ],
+        "steps": [
+          "Open the cart and choose Checkout.",
+          "Pick a saved card or enter a new card number, expiry date and security code.",
+          "Complete the bank's verification step if one is shown.",
+          "Press Pay."
+        ],
+        "expected": [
+          {
+            "id": "AC1",
+            "statement": "The customer is charged exactly once, for the total shown on the Pay button.",
+            "how_to_observe": "The payment sandbox shows one capture per order id, even after a double press."
+          },
+          {
+            "id": "AC2",
+            "statement": "An order confirmation with the order number appears within 5 seconds of pressing Pay.",
+            "how_to_observe": "End-to-end checkout test measures time from Pay to the confirmation page."
+          },
+          {
+            "id": "AC3",
+            "statement": "When the card is declined, the customer sees why in plain words and can try another card without rebuilding the cart.",
+            "how_to_observe": "Use the sandbox's always-decline card and check the message and the cart."
+          }
+        ],
+        "user_impact": {
+          "description": "Customers cannot buy, or are charged twice; revenue stops and trust drops.",
+          "severity_if_broken": "critical",
+          "reach": "most",
+          "criticality": 5
+        },
+        "risk_tags": [
+          "payments"
+        ],
+        "owners": [
+          "checkout-team"
+        ],
+        "tags": [
+          "checkout"
+        ],
+        "related": [
+          "SCN-SEARCH-FIND-PRODUCT"
+        ]
+      },
+      {
+        "id": "SCN-ACCOUNT-EXPORT-DATA",
+        "title": "Export my personal data",
+        "version": 1,
+        "status": "active",
+        "actor": "signed-in customer",
+        "goal": "Get a copy of everything the shop holds about me.",
+        "preconditions": [
+          "The customer's email address is verified."
+        ],
+        "steps": [
+          "Open Account settings and choose Privacy.",
+          "Press Export my data.",
+          "Open the download link from the email the shop sends."
+        ],
+        "expected": [
+          {
+            "id": "AC1",
+            "statement": "The export holds every category of personal data listed on the privacy page.",
+            "how_to_observe": "Compare the export's sections with the categories on the privacy page for a seeded account."
+          },
+          {
+            "id": "AC2",
+            "statement": "The download link goes only to the account's verified email address and stops working after 7 days.",
+            "how_to_observe": "Check the outgoing mail log and request the link after its expiry."
+          },
+          {
+            "id": "AC3",
+            "statement": "The export is ready within 24 hours of the request.",
+            "how_to_observe": "Export job duration metric, 99th percentile."
+          }
+        ],
+        "user_impact": {
+          "description": "Customers cannot use a legal right, or their data reaches the wrong person.",
+          "severity_if_broken": "major",
+          "reach": "few",
+          "criticality": 4
+        },
+        "risk_tags": [
+          "privacy"
+        ],
+        "owners": [
+          "accounts-team"
+        ],
+        "tags": [
+          "account"
+        ]
+      },
+      {
+        "id": "SCN-SEARCH-FIND-PRODUCT",
+        "title": "Find a product by searching",
+        "version": 1,
+        "status": "active",
+        "actor": "any visitor",
+        "goal": "Find a product quickly by typing what it is called.",
+        "steps": [
+          "Type a product name or description in the search box.",
+          "Press Enter or pick a suggestion."
+        ],
+        "expected": [
+          {
+            "id": "AC1",
+            "statement": "A product searched for by its exact name is among the first three results.",
+            "how_to_observe": "Search-quality test set of exact product names."
+          },
+          {
+            "id": "AC2",
+            "statement": "Results appear within one second.",
+            "how_to_observe": "Search latency metric, 95th percentile."
+          },
+          {
+            "id": "AC3",
+            "statement": "When nothing matches, the visitor sees spelling suggestions or popular products instead of an empty page.",
+            "how_to_observe": "Search for a nonsense word and look at the page."
+          }
+        ],
+        "user_impact": {
+          "description": "Visitors leave without finding what they came for.",
+          "severity_if_broken": "major",
+          "reach": "all",
+          "criticality": 3
+        },
+        "owners": [
+          "discovery-team"
+        ],
+        "tags": [
+          "search"
+        ]
+      }
+    ]
+  },
+  "guidance": "focus on SCN-CHECKOUT-PAY-CARD",
+  "product": {
+    "name": "Example Shop",
+    "repo": "examples/site",
+    "workdir": "examples/site"
+  },
+  "item": null
+}

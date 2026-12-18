@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/plugin-manifest.schema.json",
+  "title": "Plugin manifest (plugin.json)",
+  "description": "The manifest at the root of a plugin folder. See plugins/README.md.",
+  "type": "object",
+  "required": [
+    "contract",
+    "name",
+    "kind",
+    "command"
+  ],
+  "properties": {
+    "contract": {
+      "const": "factory-plugin/1"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "description": "Unique within a library. Lower case, digits and hyphens."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "finder",
+        "triage",
+        "executor",
+        "validator",
+        "finisher",
+        "spec_writer",
+        "architect",
+        "spec_store",
+        "sink"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "description": "One or two sentences: what it does and what it needs."
+    },
+    "version": {
+      "type": "string",
+      "description": "The plugin's own version, SemVer recommended."
+    },
+    "command": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "The program and its arguments, run with the plugin folder as working directory. A first element of python or python3 means the host's Python."
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Fixed, non-secret environment variables."
+    },
+    "needs": {
+      "type": "object",
+      "properties": {
+        "checkout": {
+          "enum": [
+            "none",
+            "read",
+            "write"
+          ],
+          "description": "Access to the product checkout. Default read for finders, triage, validators, spec writers and architects; write (a disposable worktree) for executors; none for spec stores and sinks."
+        },
+        "network": {
+          "type": "boolean"
+        },
+        "env": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Names (never values) of environment variables the plugin needs, such as credentials."
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Programs it expects on PATH, such as codex, claude or node."
+        }
+      },
+      "additionalProperties": false
+    },
+    "timeout_s": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "settings": {
+      "type": "object",
+      "description": "Default settings; the composition overrides them key by key."
+    },
+    "settings_schema": {
+      "type": "object",
+      "description": "Optional JSON Schema for settings, checked by the host before each run."
+    },
+    "finder_kind": {
+      "type": "string",
+      "description": "Finders only: the protocol finding kind it reports as (code, security, exploratory, production, user_report, spec_gap, drift or a namespaced kind)."
+    }
+  },
+  "additionalProperties": true
+}

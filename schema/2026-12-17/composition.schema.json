@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/composition.schema.json",
+  "title": "Factory composition",
+  "description": "The part of a factory configuration that puts plugins together. Implementations MAY add keys.",
+  "type": "object",
+  "properties": {
+    "libraries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Plugin library folders, searched in order before the host's own."
+    },
+    "spec_store": {
+      "$ref": "#/$defs/ref"
+    },
+    "spec_writer": {
+      "$ref": "#/$defs/ref"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "role"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "architect",
+              "finder",
+              "triage",
+              "executor",
+              "validator",
+              "gate",
+              "finisher",
+              "observer"
+            ]
+          },
+          "plugin": {
+            "type": "string"
+          },
+          "settings": {
+            "type": "object"
+          },
+          "guidance": {
+            "type": "string"
+          },
+          "sinks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ref"
+            },
+            "description": "Where answers go. Default: [{plugin: factory}], the ledger."
+          },
+          "schedule": {
+            "type": "string",
+            "description": "When a finder runs on its own: continuous, per_train, on_trigger or a cron expression."
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "object",
+      "required": [
+        "plugin"
+      ],
+      "properties": {
+        "plugin": {
+          "type": "string",
+          "description": "A plugin name found in the libraries, or a path to a plugin folder."
+        },
+        "settings": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

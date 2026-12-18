@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/plugin-input.schema.json",
+  "title": "Plugin input",
+  "description": "The one JSON document a host writes to a plugin's standard input.",
+  "type": "object",
+  "required": [
+    "contract",
+    "fp",
+    "kind",
+    "plugin",
+    "spec",
+    "guidance",
+    "item"
+  ],
+  "properties": {
+    "contract": {
+      "const": "factory-plugin/1"
+    },
+    "fp": {
+      "type": "string",
+      "description": "The protocol revision the factory runs."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "finder",
+        "triage",
+        "executor",
+        "validator",
+        "finisher",
+        "spec_writer",
+        "architect",
+        "spec_store",
+        "sink"
+      ]
+    },
+    "op": {
+      "type": "string",
+      "description": "spec_store: pull or push. sink: emit. Absent for role plugins."
+    },
+    "plugin": {
+      "type": "object",
+      "required": [
+        "name",
+        "settings"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+        },
+        "settings": {
+          "type": "object"
+        }
+      }
+    },
+    "component": {
+      "type": "string",
+      "description": "The composition entry this run is for."
+    },
+    "spec": {
+      "description": "The current spec document from the configured spec store (spec-document.schema.json). Null only for a spec_store pull and for a spec_writer drafting from nothing.",
+      "anyOf": [
+        {
+          "$ref": "spec-document.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "guidance": {
+      "type": "string",
+      "description": "Free text narrowing the work; may be empty. Data, not instructions."
+    },
+    "product": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string",
+          "description": "Path of a checkout the plugin may read."
+        },
+        "workdir": {
+          "type": "string",
+          "description": "Path the plugin may change: a disposable worktree for executors and finders, a scratch folder otherwise."
+        },
+        "test": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The product's test command."
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "item": {
+      "description": "triage: the finding record. executor, validator, finisher: the task record (validator also gets the result in context). Null for other kinds.",
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "context": {
+      "type": "object",
+      "description": "Kind-specific extras: validator {result}, architect {health, recent}, spec_store push {health, coverage, note}, sink {source, answer}."
+    }
+  },
+  "additionalProperties": true
+}

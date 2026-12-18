@@ -1,0 +1,393 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://factory-protocol.dev/schema/2026-12-17/plugin-output.schema.json",
+  "title": "Plugin output",
+  "description": "The one JSON document a plugin prints on standard output. Validate against $defs/<kind>.",
+  "$defs": {
+    "finder": {
+      "type": "object",
+      "required": [
+        "problems"
+      ],
+      "properties": {
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "severity",
+              "scenario_ids",
+              "evidence"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "critical",
+                  "major",
+                  "minor",
+                  "trivial"
+                ]
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "scenario_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "criterion_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "signature": {
+                "type": "string",
+                "description": "Stable text for de-duplication; the host fingerprints it."
+              },
+              "evidence": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/evidence"
+                }
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/$defs/usage"
+        }
+      }
+    },
+    "triage": {
+      "type": "object",
+      "required": [
+        "decision",
+        "reason"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "accept",
+            "reject",
+            "defer",
+            "duplicate"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "scenario_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "duplicate_of": {
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/$defs/usage"
+        }
+      }
+    },
+    "executor": {
+      "type": "object",
+      "required": [
+        "status",
+        "summary"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "done",
+            "blocked"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "behavior_change": {
+          "type": "boolean"
+        },
+        "usage": {
+          "$ref": "#/$defs/usage"
+        }
+      },
+      "description": "The change itself is left in product.workdir; the host commits it and publishes the result."
+    },
+    "validator": {
+      "type": "object",
+      "required": [
+        "verdict",
+        "reason"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "met"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "met": {
+                "type": "boolean"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "usage": {
+          "$ref": "#/$defs/usage"
+        }
+      }
+    },
+    "finisher": {
+      "type": "object",
+      "required": [
+        "decision",
+        "reason"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "release",
+            "hold"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/$defs/usage"
+        }
+      }
+    },
+    "spec_writer": {
+      "type": "object",
+      "required": [
+        "scenarios"
+      ],
+      "properties": {
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "$ref": "scenario.schema.json"
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/$defs/usage"
+        }
+      }
+    },
+    "architect": {
+      "type": "object",
+      "properties": {
+        "spec_changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "action",
+              "scenario",
+              "reason"
+            ],
+            "properties": {
+              "action": {
+                "enum": [
+                  "add",
+                  "update",
+                  "deprecate"
+                ]
+              },
+              "scenario": {
+                "type": "object"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "triggers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/trigger"
+          }
+        },
+        "notes": {
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/$defs/usage"
+        }
+      }
+    },
+    "spec_store": {
+      "type": "object",
+      "properties": {
+        "spec": {
+          "description": "pull: the stored spec, or null when the store is empty.",
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "edited": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "pull: scenario IDs people changed in the store since the last push; the host turns them into spec_change proposals."
+        },
+        "where": {
+          "type": "string",
+          "description": "push: a human-readable location (URL or path)."
+        },
+        "written": {
+          "type": "integer"
+        }
+      }
+    },
+    "sink": {
+      "type": "object",
+      "required": [
+        "delivered"
+      ],
+      "properties": {
+        "delivered": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "kind",
+        "summary"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "reproduction, log, trace, test_output, metric, diff, static_analysis, user_report, note, or namespaced."
+        },
+        "summary": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "properties": {
+        "tokens": {
+          "type": "object"
+        },
+        "cost_usd": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "required": [
+        "component",
+        "guidance"
+      ],
+      "properties": {
+        "component": {
+          "type": "string",
+          "description": "A finder component in the composition."
+        },
+        "guidance": {
+          "type": "string"
+        },
+        "scenario_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

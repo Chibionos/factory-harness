@@ -189,6 +189,22 @@ class ProtocolEdgesTest(unittest.TestCase):
         self.assertCode(-32004, finder.publish, "finding", ["SCN-NOPE"], {})
         self.assertCode(-32006, self.clients["executor"].call, "work/renew", {"lease_id": "lse_nope"})
 
+    def test_architect_triggers_a_finder(self):
+        arch, finder = self.clients["architect"], self.clients["finder"]
+        self.assertCode(-32003, finder.call, "components/trigger", {"component": "test-finder", "guidance": "x"})
+        self.assertCode(-32602, arch.call, "components/trigger", {"component": "test-executor", "guidance": "x"})
+        out = arch.call("components/trigger", {"component": "test-finder", "guidance": "focus on search",
+                                               "scenario_ids": ["SCN-SEARCH-FIND-PRODUCT"]})
+        ev = arch.get(out["event_id"])["record"]
+        self.assertEqual((ev["body"]["kind"], ev["body"]["subject_id"]), ("component_triggered", "test-finder"))
+        self.assertEqual(ev["body"]["data"]["guidance"], "focus on search")
+        seen = []
+        for _ in range(3):
+            seen += [e for e in finder.poll_events(wait=1.0) if e.get("method") == "notifications/component/triggered"]
+            if seen:
+                break
+        self.assertEqual(seen[0]["params"]["event_id"], out["event_id"])
+
     def test_spec_change_through_human_gate(self):
         arch, gate = self.clients["architect"], self.clients["gate"]
         spec = arch.call("spec/get")

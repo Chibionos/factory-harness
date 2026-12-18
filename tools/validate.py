@@ -28,7 +28,10 @@ Checks
      which trigger; flag_flipped events replay to a consistent flag state;
   7. negative checks: mutated samples that break a rule (a wrong id prefix, a
      release without train or flags, a rollback, a flag change without its
-     threshold, ...) must be rejected by the schemas.
+     threshold, ...) must be rejected by the schemas;
+  8. plugins (plugins/README.md): every examples/plugins/*/ (or each --plugin DIR)
+     has a valid plugin.json, its examples/input.json is valid plugin input, and
+     running the plugin on that input prints an answer valid for its kind.
 Exit status is 1 when any check fails.
 """
 from __future__ import annotations
@@ -37,6 +40,7 @@ import argparse
 import copy
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -60,7 +64,7 @@ PREFIX = {"finding": "fnd", "triage_decision": "tri", "task": "tsk", "result": "
           "gate_decision": "gat", "release": "rel", "flag_change": "flg", "feedback": "fbk", "spec_change": "spc",
           "event": "evt"}
 HANDOFFS = ("intake", "dispatch", "submission", "verdict", "release", "publish", "flag_flip", "spec_change")
-FACTORY_EVENT_KINDS = ("component_joined", "component_left", "control_changed")
+FACTORY_EVENT_KINDS = ("component_joined", "component_left", "control_changed", "component_triggered")
 # (trigger) -> (producer role, allowed actions); "human" means an authenticated person (HumanRef).
 FLAG_TRIGGER_RULES = {"release": ("finisher", {"create"}), "fix_released": ("finisher", {"enable"}),
                       "auto_threshold": ("architect", {"disable"}),
@@ -319,13 +323,69 @@ def check_decision_negative(records, validator):
         check(bool(schema_errors(validator(SCHEMA_FOR[doc["type"]]), doc)), f"rejected: {what}")
 
 
+def check_plugin(folder: Path, validator):
+    """Manifest, sample input, and one real run whose answer must match the plugin's kind."""
+    label = folder.name
+    mf = folder / "plugin.json"
+    if not mf.exists():
+        check(False, f"{label}: plugin.json exists")
+        return
+    manifest = json.loads(mf.read_text(encoding="utf-8"))
+    errs = schema_errors(validator("plugin-manifest"), manifest)
+    check(not errs, f"{label}: plugin.json valid" + ("" if not errs else ": " + "; ".join(errs[:3])))
+    if errs:
+        return
+    sample = folder / "examples" / "input.json"
+    if not sample.exists():
+        check(False, f"{label}: examples/input.json exists (a sample input to try the plugin with)")
+        return
+    doc = json.loads(sample.read_text(encoding="utf-8"))
+    errs = schema_errors(validator("plugin-input"), doc)
+    check(not errs, f"{label}: examples/input.json valid plugin input" + ("" if not errs else ": " + "; ".join(errs[:3])))
+    check(doc.get("kind") == manifest["kind"], f"{label}: sample input kind matches the manifest")
+    cmd = list(manifest["command"])
+    if cmd[0] in ("python", "python3"):
+        cmd[0] = sys.executable
+    try:
+        r = subprocess.run(cmd, cwd=folder, input=json.dumps(doc), capture_output=True, text=True,
+                           encoding="utf-8", timeout=min(int(manifest.get("timeout_s", 120)), 300))
+    except (OSError, subprocess.TimeoutExpired) as e:
+        check(False, f"{label}: runs on its sample input ({e})")
+        return
+    check(r.returncode == 0, f"{label}: exits 0 on its sample input" + ("" if r.returncode == 0 else f": {r.stderr[-300:]}"))
+    answer = None
+    for line in reversed((r.stdout or "").strip().splitlines()):
+        try:
+            v = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(v, dict):
+            answer = v
+            break
+    check(answer is not None, f"{label}: prints a JSON answer on stdout")
+    if answer is None:
+        return
+    out = json.loads((SCHEMA_DIR / "plugin-output.schema.json").read_text(encoding="utf-8"))
+    kind_schema = {**out["$defs"][manifest["kind"]], "$defs": out["$defs"], "$id": out["$id"]}
+    v = validator("plugin-output").evolve(schema=kind_schema)
+    errs = schema_errors(v, answer)
+    check(not errs, f"{label}: answer valid for kind {manifest['kind']}" + ("" if not errs else ": " + "; ".join(errs[:3])))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--example", default=str(EXAMPLE), help="example directory (default examples/minimal)")
     ap.add_argument("--records", action="append", default=[], help="also check a JSONL ledger file")
+    ap.add_argument("--plugin", action="append", default=[], help="check only this plugin folder (repeatable)")
     a = ap.parse_args(argv)
     example = Path(a.example)
     validator = load_schemas()
+    if a.plugin:
+        print("Plugins")
+        for d in a.plugin:
+            check_plugin(Path(d).resolve(), validator)
+        print(f"\n{'FAILED: ' + str(len(failures)) + ' check(s)' if failures else 'All checks passed.'}")
+        return 1 if failures else 0
 
     print(f"Schemas: {SCHEMA_DIR.relative_to(ROOT)}")
     print("\nSpec documents")
@@ -358,6 +418,10 @@ def main(argv=None):
         extra = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(decisions.glob("*.json"))]
         check_records(extra, "examples/minimal/decisions", validator, spec, context=records)
         check_decision_negative(extra, validator)
+
+    print("\nPlugins")
+    for d in sorted((ROOT / "examples" / "plugins").glob("*/")):
+        check_plugin(d, validator)
 
     for ledger in a.records:
         lines = [json.loads(line) for line in Path(ledger).read_text(encoding="utf-8").splitlines() if line.strip()]

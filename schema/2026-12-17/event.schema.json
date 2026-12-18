@@ -34,7 +34,8 @@
             "flag_flipped",
             "record_rejected",
             "train_departed",
-            "config_revised"
+            "config_revised",
+            "component_triggered"
           ]
         },
         "subject_id": {
@@ -324,6 +325,49 @@
                   "restores_revision": {
                     "$ref": "common.schema.json#/$defs/ConfigRevision",
                     "description": "Set when this revision undoes a change by restoring an earlier value."
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "component_triggered"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "type": "object",
+                "required": [
+                  "component",
+                  "guidance"
+                ],
+                "properties": {
+                  "component": {
+                    "type": "string"
+                  },
+                  "guidance": {
+                    "type": "string"
+                  },
+                  "scenario_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "by": {
+                    "type": "string"
                   }
                 }
               }

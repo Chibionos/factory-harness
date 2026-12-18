@@ -1,0 +1,12 @@
+{
+  "contract": "factory-plugin/1",
+  "name": "missing-alt-text",
+  "kind": "finder",
+  "finder_kind": "code",
+  "version": "1.0.0",
+  "description": "Reports <img> tags without alt text in the product's HTML, mapped to the scenarios the guidance names.",
+  "command": ["python", "run.py"],
+  "needs": {"checkout": "read", "network": false},
+  "timeout_s": 120,
+  "settings": {"glob": "**/*.html", "severity": "minor"}
+}

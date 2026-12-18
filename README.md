@@ -20,6 +20,8 @@ A software factory turns "something is wrong or missing" into "the fix is live a
 
 All of these are clients of one **Factory Server**, the way tools plug into an MCP server. You bring the server up, and each piece connects, says what it can do, and starts working. Adding a new finder or swapping an executor changes nothing else.
 
+**The core idea: a small core and a library of plugins.** The server, ledger, spec and gates are a small core. Every other piece (finders, triage, executors, validators, finishers, the spec writer, the architect, where the spec is kept and where bugs are filed) is a **plugin**: a folder with a `plugin.json` and a program in any language that reads one JSON document (the spec, optional guidance, the work item) and prints one answer. Plugins are built separately in this one standard way and put together with configuration alone, so anyone can build one, share a library of them, and connect it, the way anyone can build and connect an MCP server. See [plugins/](plugins/README.md).
+
 ## Seven principles
 
 1. **The spec is the spine.** Every scenario has an ID (`SCN-CHECKOUT-PAY-CARD`). Every finding, task, result, validation, release, flag and piece of feedback links to one. The architect's view is just a rollup by scenario.
@@ -47,9 +49,11 @@ Read [RFC.md](RFC.md) first. It is the normative core and links to every part. E
 | [gates/](gates/) | The gate primitive: human or automated approval at any handoff |
 | [finishers/](finishers/) | The release train, feature flags, release notes and telling the right people |
 | [control-plane/](control-plane/) | Pausing, routing and policies |
+| [plugins/](plugins/) | The plugin contract: how every piece is built, given the spec and guidance, wired with sinks and spec stores, and composed by configuration |
 | [deploy/](deploy/) | Bringing a factory up with one command, a durable ledger, a token per component, TLS, and roles running on any machine |
 | [reference/](reference/) | A runnable reference server and one stub client per role |
 | [examples/minimal/](examples/minimal/) | A sample spec, factory config and one record of every type |
+| [examples/plugins/](examples/plugins/) | Example plugins, each with a sample input |
 | [docs/implementing-with-claude.md](docs/implementing-with-claude.md) | How to hand this protocol to Claude and get a working factory for your team |
 
 ## Try it

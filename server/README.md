@@ -145,6 +145,7 @@ All methods are JSON-RPC 2.0. Requests go from component to server unless marked
 | `control/pause` | `scope`, `target?`, `reason`, `drain?` | `{}` | |
 | `control/resume` | `scope`, `target?` | `{}` | |
 | `control/policy` | — | `{policies, gates}` | |
+| `components/trigger` | `component`, `guidance`, `scenario_ids?` | `{event_id}` | Architect sessions (and people through the control plane) only. Starts a run of the named finder with this guidance. See [plugins/](../plugins/README.md#9-architect-triggers). |
 
 ### Notifications (server to component)
 
@@ -157,6 +158,7 @@ All methods are JSON-RPC 2.0. Requests go from component to server unless marked
 | `notifications/gate/resolved` | `request`, `decision` | A gate request is decided or times out. |
 | `notifications/control` | `action`, `scope`, `target` | A pause, resume or policy change. |
 | `notifications/spec/revised` | `revision` | The spec changed. Components SHOULD reload it. |
+| `notifications/component/triggered` | `component`, `guidance`, `scenario_ids`, `event_id` | An architect triggered this finder. Its host SHOULD run its plugin once with the guidance. |
 
 ### Events
 
@@ -168,6 +170,7 @@ Every `event` record is written by the server. Its `body.kind` says what happene
 | `gate_resolved` | `gate_id`, `gate_kind`, `handoff`, `decision` (`approve` \| `reject` \| `request_changes` \| `timeout`), `timed_out` | `decided_by_tier`, `gate_decision_id` | A gate request is decided or times out. |
 | `record_rejected` | `error_code`, `error_name`, `rule`, `record_type` | `producer_component_id`, `record_digest` | The server refuses a published record. |
 | `train_departed` | `train_id`, `sequence`, `scheduled_at`, `departed_at`, `release_ids` (may be empty) | `scorecard` | Every scheduled train, empty or not. |
+| `component_triggered` | `component`, `guidance` | `scenario_ids`, `by` | An architect triggers a finder with `components/trigger`. `subject_id` is the target component's name. |
 | `config_revised` | `revision`, `parent_revision`, `commit`, `knob` | `value`, `task_id`, `restores_revision` | The factory configuration changes. |
 
 ## Publishing and subscribing

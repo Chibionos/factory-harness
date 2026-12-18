@@ -97,7 +97,7 @@ FLAG_GRANTS = {
     "architect": {("disable", "auto_threshold")},
 }
 # Server events about sessions or the whole factory carry no scenario.
-FACTORY_EVENT_KINDS = ("component_joined", "component_left", "control_changed")
+FACTORY_EVENT_KINDS = ("component_joined", "component_left", "control_changed", "component_triggered")
 
 RE_RECORD_ID = re.compile(r"^(fnd|tri|tsk|res|val|gat|rel|flg|fbk|spc|evt)_[0-9A-HJKMNP-TV-Z]{26}$")
 RE_FLAG_KEY = re.compile(r"^[a-z0-9]+([._-][a-z0-9]+)*$")
@@ -118,7 +118,7 @@ DEFAULT_GRANTS = {
 # Methods beyond the everyone-set, by role.
 ROLE_METHODS = {
     "architect": {"architect/rollup", "gates/pending", "gates/check", "control/status",
-                  "control/pause", "control/resume", "control/policy"},
+                  "control/pause", "control/resume", "control/policy", "components/trigger"},
     "gate": {"gates/pending"},
     "finisher": {"gates/check"},
 }
@@ -396,6 +396,7 @@ class Factory:
             "architect/rollup": self.m_rollup, "gates/pending": self.m_gates_pending,
             "gates/check": self.m_gates_check, "control/status": self.m_control_status,
             "control/pause": self.m_pause, "control/resume": self.m_resume, "control/policy": self.m_policy,
+            "components/trigger": self.m_trigger,
         }
         if method in everyone:
             return everyone[method](s, p)
@@ -1615,6 +1616,31 @@ class Factory:
         self._event({"kind": "control_changed", "subject_id": f"{pz['scope']}:{pz.get('target') or '*'}",
                      "reason": pz.get("reason") or action, "data": {"action": action, **pz}}, scn)
         self._notify_all("notifications/control", {"action": action, **pz})
+
+    def m_trigger(self, s, p):
+        """An architect starts a run of a finder with guidance (plugins/README.md section 9)."""
+        name, guidance = p.get("component"), p.get("guidance", "")
+        if not isinstance(name, str) or not isinstance(guidance, str):
+            raise FPError(INVALID_PARAMS, "components/trigger needs component and guidance (strings)")
+        listed = [e for e in self.components if e.get("name") == name]
+        live = [x for x in self.sessions.values() if x.name == name]
+        roles = {e.get("role") for e in listed} | {x.role for x in live}
+        if not roles:
+            raise FPError(INVALID_PARAMS, f"no component named {name!r}")
+        if roles != {"finder"}:
+            raise FPError(INVALID_PARAMS, f"{name!r} is not a finder; only finders can be triggered")
+        sids = [x for x in (p.get("scenario_ids") or []) if isinstance(x, str)]
+        missing = [x for x in sids if x not in self.scenarios]
+        if missing:
+            raise FPError(INVALID_PARAMS, f"unknown scenarios: {missing}")
+        data = {"component": name, "guidance": guidance, "scenario_ids": sids, "by": s.component_id}
+        ev = self._event({"kind": "component_triggered", "subject_id": name, "reason": "architect trigger",
+                          "data": data}, sids)
+        for x in live:
+            x.push("notifications/component/triggered", {**{k: data[k] for k in ("component", "guidance",
+                                                                                 "scenario_ids")},
+                                                          "event_id": ev["id"]})
+        return {"event_id": ev["id"]}
 
     def m_policy(self, s, p):
         if p.get("set"):
