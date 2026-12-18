@@ -50,7 +50,7 @@ That is the whole contract. The host does the rest: the protocol session, leases
 | Kind | Fills | Gets as `item` | Answers with (`plugin-output` `$defs/<kind>`) |
 |---|---|---|---|
 | `finder` | a finder component | null | `problems[]`: title, severity, scenario IDs, evidence |
-| `triage` | the triage component | the finding | `decision` (accept, reject, defer, duplicate), `reason` |
+| `triage` | the triage component | the finding | `decision` (accept, reject, defer, duplicate), `reason`, optional `task` |
 | `executor` | an executor | the task | `status` (done, blocked), `summary`; the change is left in `product.workdir` |
 | `validator` | a validator, or an automated gate | the task (the result is in `context.result`) | `verdict` (pass, fail, inconclusive), `reason`, per-criterion results |
 | `finisher` | a finisher | the releasable task | `decision` (release, hold), `reason` |
@@ -109,7 +109,7 @@ The host turns answers into protocol records; plugins never write records themse
 
 Each component in the composition has a list of `sinks`. Each sink is a `sink` plugin with its settings. After a successful run the host calls every sink with `op: "emit"`, `context.source` (component, kind, plugin) and `context.answer` (the plugin's answer).
 
-- The default is `[{"plugin": "factory"}]`: the answer becomes ledger records as in section 6.
+- The default is `[{"plugin": "factory"}]`: the answer becomes ledger records as in section 6. The name `factory` is reserved for this sink; the host provides it.
 - A finder configured with `[{"plugin": "factory"}, {"plugin": "jira", "settings": {"project": "SHOP"}}]` publishes its findings and also files each one in Jira. Without `factory` in the list, nothing goes to the ledger.
 - A sink MUST be idempotent per problem: it SHOULD carry the host's fingerprint into what it writes (a label, a line) and skip problems it already delivered.
 - A sink's credentials come from environment variables named in its settings or manifest `needs.env`.

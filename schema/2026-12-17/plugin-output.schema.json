@@ -103,6 +103,46 @@
         },
         "usage": {
           "$ref": "#/$defs/usage"
+        },
+        "criterion_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "task": {
+          "type": "object",
+          "description": "accept: the task the executor works from. The host fills what is missing from the finding.",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "fix",
+                "feature",
+                "cleanup",
+                "investigation",
+                "test",
+                "docs"
+              ]
+            },
+            "goal": {
+              "type": "string"
+            },
+            "definition_of_done": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "constraints": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     },
